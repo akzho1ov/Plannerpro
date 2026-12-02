@@ -3545,32 +3545,9 @@ body.light-mode .tpBar2{background:rgba(20,30,70,.08)}
 .dFocusBox .dImprInp{flex:1;min-width:0;width:0;box-sizing:border-box;font-family:var(--font-body);font-size:12.5px;font-weight:600;color:var(--text);background:rgba(255,255,255,.04);border:1px solid transparent;border-radius:8px;padding:6px 9px;outline:none;transition:.15s}
 .dFocusBox .dImprInp::placeholder{color:var(--muted);font-weight:500}
 .dFocusBox .dImprInp:focus{border-color:var(--CC);background:rgba(255,255,255,.07)}
-.dTasksWrap{display:flex;flex-direction:column;gap:7px;flex:1}
-.dTasksHead{display:flex;align-items:center;gap:8px}
-.dCnt{font-size:11px;font-weight:800;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--CC) 22%,transparent);color:var(--CC)}
-.dTasks{gap:6px;margin-top:0}
-.dTask{align-items:flex-start;gap:9px;padding:8px 9px 8px 10px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-left:3px solid var(--CC)}
-.dTask:hover{background:rgba(255,255,255,.075);padding-left:10px}
-.dTask input[type=checkbox]{width:15px;height:15px;margin-top:2px}
-.dTaskBody{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
-.dTask .dTaskInp{width:auto!important;white-space:normal!important;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;font-size:13px;font-weight:600;line-height:1.3;color:var(--text);overflow-wrap:break-word;word-break:normal;hyphens:auto;cursor:pointer}
-.dTask.isDone{opacity:.62}
-.dTask.isDone .dTaskInp{text-decoration:line-through;text-decoration-color:var(--text2)}
-.dTaskMeta{display:flex;flex-wrap:wrap;gap:4px}
-.dChipT{font-family:var(--font-mono);font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:7px;color:var(--p);background:rgba(155,143,245,.14);border:1px solid rgba(155,143,245,.28)}
-.dChipL{display:inline-flex;align-items:center;gap:4px;max-width:100%;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:7px;color:var(--lc);background:color-mix(in srgb,var(--lc) 14%,transparent);border:1px solid color-mix(in srgb,var(--lc) 32%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dChipL i{width:6px;height:6px;border-radius:50%;background:var(--lc);flex-shrink:0}
-.dChipMore{padding:1px 6px}
-.dTaskDel{opacity:.35;font-size:16px;margin-top:-2px}
-.dTask:hover .dTaskDel{opacity:.9}
-.dEmpty{font-size:12px;color:var(--muted);text-align:center;padding:14px 6px;border:1px dashed var(--border2);border-radius:11px}
-.dAddTask{font-size:12px;padding:7px;border-radius:11px;margin-top:2px}
-body.light-mode .wkSum,body.light-mode .dFocusBox,body.light-mode .dTask{background:var(--card2);border-color:var(--border)}
-body.light-mode .dTask{border-left-color:var(--CC)}
 body.light-mode .dFocusBox .dImprInp{background:var(--card)}
 body.light-mode .dSumBar{background:rgba(20,30,70,.08)}
 @media(max-width:700px){.dCard{padding:14px 12px}.wkSum{padding:10px}}
-
 /* ═══ Kanban redesign ═══ */
 .kbSum{margin-bottom:12px}
 .kbSum .tpKpis{margin-bottom:0}
@@ -3630,6 +3607,7 @@ body.light-mode .kbCol{background:linear-gradient(180deg,color-mix(in srgb,var(-
 body.light-mode .kbCard{background:#fff}
 body.light-mode .kbcChip{background:rgba(20,30,70,.05);border-color:rgba(20,30,70,.1)}
 @media(max-width:700px){.kbCol{width:86vw;max-width:320px}.kbCards{max-height:none}}
+body.light-mode .wkSum,body.light-mode .dFocusBox{background:var(--card2);border-color:var(--border)}
 </style>
 </head>
 <body>
@@ -7536,17 +7514,14 @@ function renderWP(){
     const taskRows=dayTasks.map((t)=>{
       const lbls=getTaskLabels(t);
       const col=lbls.length?lbls[0].color:'var(--border3)';
+      const timeStr=t.time?`<span style="font-size:9px;color:var(--p);font-family:var(--font-mono);flex-shrink:0">${t.time}</span>`:'';
+      const labelDots=lbls.length?`<span style="display:inline-flex;gap:2px;align-items:center;flex-shrink:0">${lbls.map(l=>`<span style="width:6px;height:6px;border-radius:50%;background:${l.color};flex-shrink:0;display:inline-block" title="${esc(l.name)}"></span>`).join('')}</span>`:'';
       const isDoneOnDate=t.repeat?((t.doneDates||[]).includes(key)):t.done;
-      const timeChip=t.time?`<span class="dChipT">${t.time}${t.endTime?'–'+t.endTime:''}</span>`:'';
-      const shown=lbls.slice(0,2).map(l=>`<span class="dChipL" style="--lc:${l.color}"><i></i>${esc(l.name)}</span>`).join('');
-      const more=lbls.length>2?`<span class="dChipL dChipMore">+${lbls.length-2}</span>`:'';
-      const meta=(timeChip||shown)?`<div class="dTaskMeta">${timeChip}${shown}${more}</div>`:'';
-      return`<div class="dTask${isDoneOnDate?' isDone':''}" style="--CC:${col}" onclick="openTaskModal('${t.id}','','${key}')">
+      return`<div class="dTask" style="border-left:2px solid ${col};padding-left:5px;border-radius:2px;--CC:${col}" onclick="openTaskModal('${t.id}','','${key}')">
       <input type="checkbox" ${isDoneOnDate?'checked':''} onchange="wTaskToggle('${t.id}',this.checked,'${key}');event.stopPropagation()" style="accent-color:${col};flex-shrink:0">
-      <div class="dTaskBody">
-        <span class="dTaskInp">${esc(t.text)||'Без названия'}</span>
-        ${meta}
-      </div>
+      <span class="dTaskInp" style="cursor:pointer;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--text);${isDoneOnDate?'text-decoration:line-through;text-decoration-color:rgba(255,255,255,.5);opacity:.7':''}">${esc(t.text)||'Без названия'}</span>
+      ${labelDots}
+      ${timeStr}
       <button class="dTaskDel" onclick="wTaskDel('${t.id}','${key}');event.stopPropagation()">×</button>
       <span class="dTaskTipData" data-col="${(col&&col.startsWith('#'))?col:'#9B8FF5'}" data-text="${esc(t.text).replace(/"/g,'&quot;')}" data-time="${t.time||''}" data-endtime="${t.endTime||''}" data-done="${t.done}" data-notes="${esc((t.notes||'').slice(0,80)).replace(/"/g,'&quot;')}" data-labels='${JSON.stringify(lbls.map(l=>({name:l.name,color:l.color})))}'></span>
     </div>`;
@@ -7581,11 +7556,11 @@ function renderWP(){
     <input class="dImprInp" value="${esc(f.t)}" placeholder="Приоритет ${j+1}" oninput="updFoc3T('${key}',${j},this.value)" style="${f.d?'text-decoration:line-through;opacity:.6':''}">
   </div>`).join('')}
 </div>
-<div class="dTasksWrap">
-  <div class="dTasksHead"><div class="dSecLbl">Задачи</div><span class="dCnt">${tot}</span></div>
-  <div class="dTasks" id="dtl-${key}">${taskRows||'<div class="dEmpty">Нет задач на этот день</div>'}</div>
-  <button class="dAddTask" onclick="wTaskAdd('${key}')">＋ добавить задачу</button>
-</div>`;
+<div>
+  <div class="dSecLbl" style="margin-bottom:6px">Задачи</div>
+  <button class="dAddTask" style="margin-bottom:6px" onclick="wTaskAdd('${key}')">+ добавить задачу</button>
+  <div class="dTasks" id="dtl-${key}">${taskRows}</div>
+</div></div>`;
     g.appendChild(card);
     wkAcc.tot+=tot;wkAcc.done+=done;
     if(isT){wkAcc.todayTot=tot;wkAcc.todayDone=done;}
