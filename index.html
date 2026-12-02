@@ -3608,6 +3608,22 @@ body.light-mode .kbCard{background:#fff}
 body.light-mode .kbcChip{background:rgba(20,30,70,.05);border-color:rgba(20,30,70,.1)}
 @media(max-width:700px){.kbCol{width:86vw;max-width:320px}.kbCards{max-height:none}}
 body.light-mode .wkSum,body.light-mode .dFocusBox{background:var(--card2);border-color:var(--border)}
+
+/* ── period switcher for monthly stats ── */
+.statBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.statNav{display:flex;align-items:center;gap:8px}
+.statNavBtn{width:32px;height:32px;border-radius:10px;border:1px solid var(--border2);background:rgba(255,255,255,.05);color:var(--text);font-size:18px;font-weight:800;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:.15s}
+.statNavBtn:hover:not(:disabled){background:var(--pdim2);border-color:var(--p);color:var(--p)}
+.statNavBtn:disabled{opacity:.3;cursor:default}
+.statLbl{font-family:var(--font-display);font-size:16px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;min-width:150px;text-align:center;color:var(--text)}
+.statNow{font-size:11.5px;font-weight:800;padding:5px 12px;border-radius:9px;border:1px solid var(--p);background:var(--pdim2);color:var(--p);cursor:pointer;transition:.15s}
+.statNow:hover{background:var(--p);color:#0a0a1a}
+.statSeg{display:inline-flex;padding:3px;gap:2px;border-radius:11px;border:1px solid var(--border2);background:rgba(255,255,255,.04)}
+.statSeg button{font-size:12px;font-weight:800;padding:5px 14px;border-radius:8px;border:none;background:transparent;color:var(--muted);cursor:pointer;transition:.15s}
+.statSeg button.on{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;box-shadow:0 2px 10px rgba(59,130,246,.4)}
+.statSeg button:hover:not(.on){color:var(--text)}
+body.light-mode .statNavBtn,body.light-mode .statSeg{background:var(--card2)}
+@media(max-width:480px){.statLbl{min-width:0;font-size:14px}.statBar{gap:8px}}
 </style>
 </head>
 <body>
@@ -4427,6 +4443,7 @@ body.light-mode .wkSum,body.light-mode .dFocusBox{background:var(--card2);border
         <button class="tvSwitchBtn" data-tab="kanban" onclick="navigateTo('kanban')"><span class="tvIco">🗂</span>Канбан</button>
       </div></div>
   <div class="card tpStatsCard">
+    <div id="tpStatBar"></div>
     <div class="tpKpis">
       <div class="tpKpi tpK-tot"><div class="tpKIco">📋</div><div class="tpKBody"><div class="tpKLbl">Всего</div><div class="tpKVal tpStatV stot" id="tpStot">0</div><div class="tpKSub" id="tpSubTot">задач в списке</div></div></div>
       <div class="tpKpi tpK-over" id="tpKover"><div class="tpKIco">🔥</div><div class="tpKBody"><div class="tpKLbl">Просрочено</div><div class="tpKVal tpStatV sover" id="tpSover">0</div><div class="tpKSub" id="tpSubOver">всё вовремя</div></div></div>
@@ -8247,19 +8264,69 @@ function getTaskListDueInfo(t, today){
 }
 
 
+
+/* ═══ Monthly statistics (shared by «Список» and «Канбан») ═══ */
+let _statY=t0().getFullYear(),_statM=t0().getMonth(),_statAll=false;
+function statShift(d){_statM+=d;if(_statM>11){_statM=0;_statY++}if(_statM<0){_statM=11;_statY--}_statAll=false;_statRefresh();}
+function statToday(){const n=t0();_statY=n.getFullYear();_statM=n.getMonth();_statAll=false;_statRefresh();}
+function statSetAll(v){_statAll=!!v;_statRefresh();}
+function _statRefresh(){try{renderTP();}catch(e){console.warn(e)}try{renderKanban();}catch(e){console.warn(e)}}
+function _statInMonth(dstr){return !!dstr&&dstr.slice(0,7)===`${_statY}-${z(_statM+1)}`;}
+function _statPeriodWord(){return _statAll?'всё время':MN[_statM].toLowerCase()+' '+_statY;}
+function _statBarHtml(){
+  const n=t0(),isNow=!_statAll&&_statY===n.getFullYear()&&_statM===n.getMonth();
+  return `<div class="statBar">
+    <div class="statNav">
+      <button class="statNavBtn" onclick="statShift(-1)" ${_statAll?'disabled':''} title="Предыдущий месяц">‹</button>
+      <span class="statLbl">${_statAll?'Всё время':MN[_statM]+' '+_statY}</span>
+      <button class="statNavBtn" onclick="statShift(1)" ${_statAll?'disabled':''} title="Следующий месяц">›</button>
+      ${(!_statAll&&!isNow)?'<button class="statNow" onclick="statToday()">Этот месяц</button>':''}
+    </div>
+    <div class="statSeg"><button class="${_statAll?'':'on'}" onclick="statSetAll(false)">Месяц</button><button class="${_statAll?'on':''}" onclick="statSetAll(true)">Всё время</button></div>
+  </div>`;
+}
+// Counts tasks for the selected period.
+// month mode: every occurrence (recurring tasks count once per day they occur) inside the month;
+// all mode: the previous behaviour (one entry per task).
+function statCompute(tasks,td){
+  const r={tot:0,done:0,over:0,inp:0,todayN:0,noDate:0};
+  const todayS=dk(td);
+  if(_statAll){
+    r.tot=tasks.length;
+    tasks.forEach(t=>{
+      const info=getTaskListDueInfo(t,td);
+      if(!info){r.inp++;r.noDate++;return;}
+      if(info.done){r.done++;return;}
+      if(info.diff<0)r.over++;else{r.inp++;if(info.diff===0)r.todayN++;}
+    });
+    return r;
+  }
+  const dim_=new Date(_statY,_statM+1,0).getDate();
+  const count=(ds,isDone)=>{
+    r.tot++;
+    if(isDone){r.done++;return;}
+    if(ds<todayS)r.over++;else{r.inp++;if(ds===todayS)r.todayN++;}
+  };
+  tasks.forEach(t=>{
+    if(!t.deadline){r.noDate++;return;}
+    if(!t.repeat){if(_statInMonth(t.deadline))count(t.deadline,!!t.done);return;}
+    for(let d=1;d<=dim_;d++){
+      const ds=`${_statY}-${z(_statM+1)}-${z(d)}`;
+      if(taskAppearsOnDate(t,ds))count(ds,(t.doneDates||[]).includes(ds));
+    }
+  });
+  return r;
+}
+
 function renderTP(){
   const tasks=tpD(),td=t0();
   const dws=['вс','пн','вт','ср','чт','пт','сб'];
   const mons=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
   renderLabelsFilterBar(); // синхронизируем фильтр меток
   document.getElementById('tpTodayLbl').textContent=`${td.getDate()} ${MG[td.getMonth()]}`;
-  let tot=tasks.length,done=0,over=0,inp=0,todayN=0,noDate=0;
-  tasks.forEach(t=>{
-    const info=getTaskListDueInfo(t,td);
-    if(!info){inp++;noDate++;return;}
-    if(info.done){done++;return;}
-    if(info.diff<0)over++;else{inp++;if(info.diff===0)todayN++;}
-  });
+  const _st=statCompute(tasks,td);
+  const {tot,done,over,inp,todayN,noDate}=_st;
+  const _sb=document.getElementById('tpStatBar');if(_sb)_sb.innerHTML=_statBarHtml();
   document.getElementById('tpStot').textContent=tot;
   document.getElementById('tpSover').textContent=over;
   document.getElementById('sinp').textContent=inp;
@@ -8271,12 +8338,12 @@ function renderTP(){
     const q=id=>document.getElementById(id);
     const ov=tot?Math.round(over/tot*100):0;
     if(q('tpFillOver')){q('tpFillOver').style.width=ov+'%';q('tpFillOver').style.display=over?'block':'none';}
-    if(q('tpSubTot'))q('tpSubTot').textContent=tot?`активных: ${over+inp}`:'список пуст';
+    if(q('tpSubTot'))q('tpSubTot').textContent=_statAll?(tot?`активных: ${over+inp}`:'список пуст'):(tot?(noDate?`без срока: ${noDate} · не в счёте`:`за ${_statPeriodWord()}`):`в ${_statPeriodWord()} задач нет`);
     if(q('tpSubOver'))q('tpSubOver').textContent=over?'сделать срочно':'всё вовремя ✓';
-    if(q('tpSubInp'))q('tpSubInp').textContent=todayN?`на сегодня: ${todayN}`:(inp?'на сегодня нет':'пусто');
+    if(q('tpSubInp'))q('tpSubInp').textContent=todayN?`на сегодня: ${todayN}`:(inp?(_statAll||(_statY===td.getFullYear()&&_statM===td.getMonth())?'на сегодня нет':'впереди'):'пусто');
     if(q('tpSubDone'))q('tpSubDone').textContent=`${pct}% выполнено`;
     if(q('tpKover'))q('tpKover').classList.toggle('hot',over>0);
-    if(q('tpViewInfo'))q('tpViewInfo').textContent=_tpHideDone?`Показаны активные · ${over+inp}`:`Показаны все · ${tot}`;
+    if(q('tpViewInfo')){const _act=tasks.filter(t=>{const i=getTaskListDueInfo(t,td);return !(i&&i.done)&&!t.done;}).length;q('tpViewInfo').textContent=_tpHideDone?`Показаны активные · ${_act}`:`Показаны все · ${tasks.length}`;}
   })();
   // Group filter (Баланс / Внимание)
   let byGroup=tasks;
@@ -10354,17 +10421,32 @@ function renderKanban(){
 }
 function _kbRenderSummary(board,allCards){
   const el=document.getElementById('kbSummary');if(!el)return;
-  const todayS=dk(t0());
+  const td=t0(),todayS=dk(td);
   const bc=allCards.filter(c=>c.boardId===board.id);
   const doneColIds=new Set(board.cols.filter(c=>c.isDone).map(c=>c.id));
-  const isDone=c=>c.done||doneColIds.has(c.col);
-  const total=bc.length,done=bc.filter(isDone).length,active=total-done;
-  const over=bc.filter(c=>!isDone(c)&&c.deadline&&c.deadline<todayS).length;
-  const today=bc.filter(c=>!isDone(c)&&c.deadline===todayS).length;
+  let r;
+  if(board.id===SMART_BOARD_ID){
+    // smart board mirrors the task list → exactly the same numbers as «Список»
+    r=statCompute(tpD(),td);
+  } else {
+    r={tot:0,done:0,over:0,inp:0,todayN:0,noDate:0};
+    bc.forEach(c=>{
+      const dn=!!c.done||doneColIds.has(c.col);
+      if(!_statAll){
+        if(!c.deadline){r.noDate++;return;}
+        if(!_statInMonth(c.deadline))return;
+      }
+      r.tot++;
+      if(dn){r.done++;return;}
+      if(c.deadline&&c.deadline<todayS)r.over++;else{r.inp++;if(c.deadline===todayS)r.todayN++;}
+    });
+  }
+  const {tot:total,done,over,inp:active,todayN:today,noDate}=r;
   const pct=total?Math.round(done/total*100):0;
-  el.innerHTML=`<div class="tpKpis kbKpis">
-    <div class="tpKpi tpK-tot"><div class="tpKIco">🗂</div><div class="tpKBody"><div class="tpKLbl">Карточек</div><div class="tpKVal">${total}</div><div class="tpKSub">в работе: ${active}</div></div></div>
-    <div class="tpKpi tpK-today"><div class="tpKIco">📍</div><div class="tpKBody"><div class="tpKLbl">На сегодня</div><div class="tpKVal">${today}</div><div class="tpKSub">${today?'нужно успеть':'свободно'}</div></div></div>
+  const isCur=_statAll||(_statY===td.getFullYear()&&_statM===td.getMonth());
+  el.innerHTML=_statBarHtml()+`<div class="tpKpis kbKpis">
+    <div class="tpKpi tpK-tot"><div class="tpKIco">🗂</div><div class="tpKBody"><div class="tpKLbl">${_statAll?'Карточек':'Задач за месяц'}</div><div class="tpKVal">${total}</div><div class="tpKSub">${noDate&&!_statAll?`без срока: ${noDate} · не в счёте`:`в работе: ${over+active}`}</div></div></div>
+    <div class="tpKpi tpK-today"><div class="tpKIco">📍</div><div class="tpKBody"><div class="tpKLbl">${isCur?'На сегодня':'Впереди'}</div><div class="tpKVal">${isCur?today:active}</div><div class="tpKSub">${isCur?(today?'нужно успеть':'свободно'):'ещё не наступило'}</div></div></div>
     <div class="tpKpi tpK-over${over?' hot':''}"><div class="tpKIco">🔥</div><div class="tpKBody"><div class="tpKLbl">Просрочено</div><div class="tpKVal">${over}</div><div class="tpKSub">${over?'сделать срочно':'всё вовремя ✓'}</div></div></div>
     <div class="tpKpi tpK-done"><div class="tpKIco">✅</div><div class="tpKBody"><div class="tpKLbl">Готово</div><div class="tpKVal">${done}</div><div class="tpKSub">${pct}% выполнено</div></div></div>
   </div>`;
