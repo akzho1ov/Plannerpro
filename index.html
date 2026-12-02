@@ -1022,7 +1022,7 @@ select.inp option{background:var(--card2);color:var(--text)}
 .wNav{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:20px;flex-wrap:wrap;position:relative;z-index:1}
 .wNavLbl{font-family:var(--font-display);font-size:18px;font-weight:800;letter-spacing:-.5px;min-width:0;text-align:center;color:var(--text);flex:1}
 .wGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:stretch;overflow:visible}
-@media(max-width:1200px){.wGrid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:1380px){.wGrid{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:700px){
   .wGrid{
     display:flex;
@@ -3511,6 +3511,65 @@ body.light-mode .plCal-priority .ck{background:#14245c;color:#fff}
 @media(max-width:480px){.tpKpi{padding:10px;gap:9px}.tpKIco{width:34px;height:34px;font-size:16px}.tpKVal{font-size:24px}.tpKSub{font-size:10.5px}}
 body.light-mode .tpStatsCard{background:var(--card)}
 body.light-mode .tpBar2{background:rgba(20,30,70,.08)}
+
+/* ═══ Weekly planner redesign ═══ */
+.wkSum{margin-bottom:14px;padding:12px 14px;border-radius:18px;border:1px solid var(--border2);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012))}
+.wkSum .tpKpis{margin-bottom:0}
+.wkKpis .tpKLbl{white-space:normal}
+@media(max-width:480px){.wkKpis .tpKLbl{font-size:9.5px;letter-spacing:.4px}}
+.tpK-today{--kc:251,191,36}.tpK-today .tpKVal{color:#fbbf24}
+.wGrid{gap:12px}
+.dCard{padding:16px 13px 13px;gap:11px;border-radius:18px;overflow:hidden}
+.dCard:hover{transform:translateY(-2px)}
+.dTopBar{position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--CC),color-mix(in srgb,var(--CC) 40%,transparent));opacity:.9}
+.dCard.dToday .dTopBar{height:5px;box-shadow:0 0 14px var(--CC)}
+.dHead2{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.dHeadL{display:flex;align-items:center;gap:10px;min-width:0}
+.dDayNum{font-family:var(--font-display);font-size:32px;line-height:1;font-weight:900;color:var(--text);min-width:38px;text-align:center}
+.dCard.dToday .dDayNum{color:#07081a;background:var(--CC);border-radius:12px;padding:5px 7px;box-shadow:0 0 16px color-mix(in srgb,var(--CC) 55%,transparent)}
+.dDayMeta{min-width:0}
+.dHead2 .dName{font-size:13px;letter-spacing:1.6px;text-shadow:none;font-weight:900}
+.dMon{font-size:12px;font-weight:600;color:var(--text2);margin-top:1px}
+.dHead2 .dTodayBadge{font-size:8.5px;margin-top:4px}
+.dRing--sm{width:46px;height:46px;margin:0;flex-shrink:0}
+.dRing--sm svg{width:46px;height:46px;filter:none}
+.dRing--sm .rTrack,.dRing--sm .rFill{stroke-width:6.5}
+.dRing--sm .dPct{font-size:10px;text-shadow:none;letter-spacing:-.3px}
+.dSumRow{display:flex;flex-direction:column;gap:5px}
+.dSumBar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+.dSumBar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--CC),color-mix(in srgb,var(--CC) 60%,#fff));transition:width .6s var(--ease)}
+.dSumTxt{font-size:12px;font-weight:600;color:var(--text2)}.dSumTxt b{color:var(--text);font-weight:800}
+.dSecLbl{font-size:10px;letter-spacing:.9px;color:var(--text2);overflow:visible;text-overflow:clip}
+.dFocusBox{padding:10px;border-radius:13px;background:rgba(255,255,255,.03);border:1px solid var(--border);display:flex;flex-direction:column;gap:6px}
+.dFocRow{display:flex;align-items:center;gap:8px}
+.dFocusBox .dImprInp{flex:1;min-width:0;width:0;box-sizing:border-box;font-family:var(--font-body);font-size:12.5px;font-weight:600;color:var(--text);background:rgba(255,255,255,.04);border:1px solid transparent;border-radius:8px;padding:6px 9px;outline:none;transition:.15s}
+.dFocusBox .dImprInp::placeholder{color:var(--muted);font-weight:500}
+.dFocusBox .dImprInp:focus{border-color:var(--CC);background:rgba(255,255,255,.07)}
+.dTasksWrap{display:flex;flex-direction:column;gap:7px;flex:1}
+.dTasksHead{display:flex;align-items:center;gap:8px}
+.dCnt{font-size:11px;font-weight:800;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--CC) 22%,transparent);color:var(--CC)}
+.dTasks{gap:6px;margin-top:0}
+.dTask{align-items:flex-start;gap:9px;padding:8px 9px 8px 10px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-left:3px solid var(--CC)}
+.dTask:hover{background:rgba(255,255,255,.075);padding-left:10px}
+.dTask input[type=checkbox]{width:15px;height:15px;margin-top:2px}
+.dTaskBody{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.dTask .dTaskInp{width:auto!important;white-space:normal!important;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;font-size:13px;font-weight:600;line-height:1.3;color:var(--text);overflow-wrap:break-word;word-break:normal;hyphens:auto;cursor:pointer}
+.dTask.isDone{opacity:.62}
+.dTask.isDone .dTaskInp{text-decoration:line-through;text-decoration-color:var(--text2)}
+.dTaskMeta{display:flex;flex-wrap:wrap;gap:4px}
+.dChipT{font-family:var(--font-mono);font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:7px;color:var(--p);background:rgba(155,143,245,.14);border:1px solid rgba(155,143,245,.28)}
+.dChipL{display:inline-flex;align-items:center;gap:4px;max-width:100%;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:7px;color:var(--lc);background:color-mix(in srgb,var(--lc) 14%,transparent);border:1px solid color-mix(in srgb,var(--lc) 32%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dChipL i{width:6px;height:6px;border-radius:50%;background:var(--lc);flex-shrink:0}
+.dChipMore{padding:1px 6px}
+.dTaskDel{opacity:.35;font-size:16px;margin-top:-2px}
+.dTask:hover .dTaskDel{opacity:.9}
+.dEmpty{font-size:12px;color:var(--muted);text-align:center;padding:14px 6px;border:1px dashed var(--border2);border-radius:11px}
+.dAddTask{font-size:12px;padding:7px;border-radius:11px;margin-top:2px}
+body.light-mode .wkSum,body.light-mode .dFocusBox,body.light-mode .dTask{background:var(--card2);border-color:var(--border)}
+body.light-mode .dTask{border-left-color:var(--CC)}
+body.light-mode .dFocusBox .dImprInp{background:var(--card)}
+body.light-mode .dSumBar{background:rgba(20,30,70,.08)}
+@media(max-width:700px){.dCard{padding:14px 12px}.wkSum{padding:10px}}
 </style>
 </head>
 <body>
@@ -4199,6 +4258,7 @@ body.light-mode .tpBar2{background:rgba(20,30,70,.08)}
       <option value="">🎯 Привязать к цели...</option>
     </select>
   </div>
+  <div id="weekSummary" class="wkSum"></div>
   <div class="wGrid" id="wGrid"></div>
 </div>
 
@@ -7394,6 +7454,7 @@ function renderWP(){
   document.getElementById('wNavLbl').textContent=`${curMon.getDate()} ${MG[curMon.getMonth()]} — ${sun.getDate()} ${MG[sun.getMonth()]} ${sun.getFullYear()}`;
   g.innerHTML='';
   const todK=dk(t0());
+  const wkAcc={tot:0,done:0,todayTot:null,todayDone:0};
   for(let i=0;i<7;i++){
     const d=new Date(curMon);d.setDate(d.getDate()+i);
     const key=dk(d),isT=key===todK;
@@ -7410,57 +7471,78 @@ function renderWP(){
     const card=document.createElement('div');
     card.className=`dCard${isT?' dToday':''}`;
     card.dataset.d=i;
+    const remain=tot-done;
+    const taskRows=dayTasks.map((t)=>{
+      const lbls=getTaskLabels(t);
+      const col=lbls.length?lbls[0].color:'var(--border3)';
+      const isDoneOnDate=t.repeat?((t.doneDates||[]).includes(key)):t.done;
+      const timeChip=t.time?`<span class="dChipT">${t.time}${t.endTime?'–'+t.endTime:''}</span>`:'';
+      const shown=lbls.slice(0,2).map(l=>`<span class="dChipL" style="--lc:${l.color}"><i></i>${esc(l.name)}</span>`).join('');
+      const more=lbls.length>2?`<span class="dChipL dChipMore">+${lbls.length-2}</span>`:'';
+      const meta=(timeChip||shown)?`<div class="dTaskMeta">${timeChip}${shown}${more}</div>`:'';
+      return`<div class="dTask${isDoneOnDate?' isDone':''}" style="--CC:${col}" onclick="openTaskModal('${t.id}','','${key}')">
+      <input type="checkbox" ${isDoneOnDate?'checked':''} onchange="wTaskToggle('${t.id}',this.checked,'${key}');event.stopPropagation()" style="accent-color:${col};flex-shrink:0">
+      <div class="dTaskBody">
+        <span class="dTaskInp">${esc(t.text)||'Без названия'}</span>
+        ${meta}
+      </div>
+      <button class="dTaskDel" onclick="wTaskDel('${t.id}','${key}');event.stopPropagation()">×</button>
+      <span class="dTaskTipData" data-col="${(col&&col.startsWith('#'))?col:'#9B8FF5'}" data-text="${esc(t.text).replace(/"/g,'&quot;')}" data-time="${t.time||''}" data-endtime="${t.endTime||''}" data-done="${t.done}" data-notes="${esc((t.notes||'').slice(0,80)).replace(/"/g,'&quot;')}" data-labels='${JSON.stringify(lbls.map(l=>({name:l.name,color:l.color})))}'></span>
+    </div>`;
+    }).join('');
     card.innerHTML=`
-<div class="dHead">
-  <div class="dName">${DS[dow]}</div>
-  <div class="dDate">${fmtDate(d)}</div>
-  ${isT?'<div class="dTodayBadge">сегодня</div>':''}
-</div>
-<div style="display:flex;flex-direction:column;align-items:center;gap:4px">
-  <div style="font-size:8px;font-weight:700;text-transform:uppercase;color:var(--CC);letter-spacing:.5px">прогресс</div>
-  <div class="dRing">
-    <svg viewBox="0 0 70 70" width="70" height="70">
+<div class="dTopBar"></div>
+<div class="dHead2">
+  <div class="dHeadL">
+    <div class="dDayNum">${d.getDate()}</div>
+    <div class="dDayMeta">
+      <div class="dName">${DS[dow]}</div>
+      <div class="dMon">${MG[d.getMonth()]}</div>
+      ${isT?'<div class="dTodayBadge">сегодня</div>':''}
+    </div>
+  </div>
+  <div class="dRing dRing--sm" title="Выполнено ${done} из ${tot}">
+    <svg viewBox="0 0 70 70" width="46" height="46">
       <circle class="rTrack" cx="35" cy="35" r="28"/>
       <circle class="rFill" cx="35" cy="35" r="28" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>
     </svg>
     <div class="dPct">${pct}%</div>
   </div>
 </div>
-<div>
-  <div class="dSecLbl" style="margin-bottom:5px">🎯 Фокус дня — 3 приоритета</div>
-  ${data.focus3.map((f,j)=>`<div style="display:flex;align-items:center;gap:5px;margin-top:4px">
-    <input type="checkbox" ${f.d?'checked':''} onchange="updFoc3D('${key}',${j},this.checked);event.stopPropagation()" style="accent-color:var(--p);flex-shrink:0;width:13px;height:13px">
-    <input class="dImprInp" value="${esc(f.t)}" placeholder="Приоритет ${j+1}..." oninput="updFoc3T('${key}',${j},this.value)" style="${f.d?'text-decoration:line-through;opacity:.5':''}">
+<div class="dSumRow">
+  <div class="dSumBar"><i style="width:${pct}%"></i></div>
+  <div class="dSumTxt">${tot?`<b>${done}</b> из ${tot} · осталось <b>${remain}</b>`:'нет задач'}</div>
+</div>
+<div class="dFocusBox">
+  <div class="dSecLbl">🎯 Фокус дня</div>
+  ${data.focus3.map((f,j)=>`<div class="dFocRow">
+    <input type="checkbox" ${f.d?'checked':''} onchange="updFoc3D('${key}',${j},this.checked);event.stopPropagation()" style="accent-color:var(--CC);flex-shrink:0;width:14px;height:14px">
+    <input class="dImprInp" value="${esc(f.t)}" placeholder="Приоритет ${j+1}" oninput="updFoc3T('${key}',${j},this.value)" style="${f.d?'text-decoration:line-through;opacity:.6':''}">
   </div>`).join('')}
 </div>
-<div class="dStats">
-  <div class="dStat"><div class="sl">готово</div><div class="sv">${done}</div></div>
-  <div class="dStat"><div class="sl">осталось</div><div class="sv">${tot-done}</div></div>
-  <div class="dStat"><div class="sl">итого</div><div class="sv">${tot}</div></div>
-</div>
-<div>
-  <div class="dSecLbl" style="margin-bottom:6px">Задачи</div>
-  <button class="dAddTask" style="margin-bottom:6px" onclick="wTaskAdd('${key}')">+ добавить задачу</button>
-  <div class="dTasks" id="dtl-${key}">${dayTasks.map((t)=>{
-    const idx=tpD().indexOf(t);
-    const lbls=getTaskLabels(t);
-    const col=lbls.length?lbls[0].color:'var(--border3)';
-    const timeStr=t.time?`<span style="font-size:9px;color:var(--p);font-family:var(--font-mono);flex-shrink:0">${t.time}</span>`:'';
-    const labelDots=lbls.length?`<span style="display:inline-flex;gap:2px;align-items:center;flex-shrink:0">${lbls.map(l=>`<span style="width:6px;height:6px;border-radius:50%;background:${l.color};flex-shrink:0;display:inline-block" title="${esc(l.name)}"></span>`).join('')}</span>`:'';
-    const label0=lbls[0];
-    const isDoneOnDate=t.repeat?((t.doneDates||[]).includes(key)):t.done;
-    return`<div class="dTask" style="border-left:2px solid ${col};padding-left:5px;border-radius:2px;--CC:${col}" onclick="openTaskModal('${t.id}','','${key}')">
-      <input type="checkbox" ${isDoneOnDate?'checked':''} onchange="wTaskToggle('${t.id}',this.checked,'${key}');event.stopPropagation()" style="accent-color:${col};flex-shrink:0">
-      <span class="dTaskInp" style="cursor:pointer;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--text);${isDoneOnDate?'text-decoration:line-through;text-decoration-color:rgba(255,255,255,.5);opacity:.7':''}">${esc(t.text)||'Без названия'}</span>
-      ${labelDots}
-      ${timeStr}
-      <button class="dTaskDel" onclick="wTaskDel('${t.id}','${key}');event.stopPropagation()">×</button>
-      <span class="dTaskTipData" data-col="${(col&&col.startsWith('#'))?col:'#9B8FF5'}" data-text="${esc(t.text).replace(/"/g,'&quot;')}" data-time="${t.time||''}" data-endtime="${t.endTime||''}" data-done="${t.done}" data-notes="${esc((t.notes||'').slice(0,80)).replace(/"/g,'&quot;')}" data-labels='${JSON.stringify(lbls.map(l=>({name:l.name,color:l.color})))}'></span>
-    </div>`;
-  }).join('')}</div>
+<div class="dTasksWrap">
+  <div class="dTasksHead"><div class="dSecLbl">Задачи</div><span class="dCnt">${tot}</span></div>
+  <div class="dTasks" id="dtl-${key}">${taskRows||'<div class="dEmpty">Нет задач на этот день</div>'}</div>
+  <button class="dAddTask" onclick="wTaskAdd('${key}')">＋ добавить задачу</button>
 </div>`;
     g.appendChild(card);
+    wkAcc.tot+=tot;wkAcc.done+=done;
+    if(isT){wkAcc.todayTot=tot;wkAcc.todayDone=done;}
   }
+  _renderWeekSummary(wkAcc);
+}
+
+function _renderWeekSummary(a){
+  const el=document.getElementById('weekSummary');if(!el)return;
+  const rem=a.tot-a.done,pct=a.tot?Math.round(a.done/a.tot*100):0;
+  const today=a.todayTot==null?{v:'—',s:'не эта неделя'}:{v:a.todayTot-a.todayDone,s:a.todayTot?`осталось из ${a.todayTot}`:'задач нет'};
+  el.innerHTML=`<div class="tpKpis wkKpis">
+    <div class="tpKpi tpK-tot"><div class="tpKIco">📋</div><div class="tpKBody"><div class="tpKLbl">Задач на неделе</div><div class="tpKVal">${a.tot}</div><div class="tpKSub">${a.tot?'запланировано':'пока пусто'}</div></div></div>
+    <div class="tpKpi tpK-done"><div class="tpKIco">✅</div><div class="tpKBody"><div class="tpKLbl">Выполнено</div><div class="tpKVal">${a.done}</div><div class="tpKSub">${pct}% от плана</div></div></div>
+    <div class="tpKpi tpK-inp"><div class="tpKIco">⏳</div><div class="tpKBody"><div class="tpKLbl">Осталось</div><div class="tpKVal">${rem}</div><div class="tpKSub">${rem?'ещё впереди':(a.tot?'всё сделано 🎉':'—')}</div></div></div>
+    <div class="tpKpi tpK-today"><div class="tpKIco">📍</div><div class="tpKBody"><div class="tpKLbl">На сегодня</div><div class="tpKVal">${today.v}</div><div class="tpKSub">${today.s}</div></div></div>
+  </div>
+  <div class="tpProg" style="margin:10px 2px 0"><div class="tpBar tpBar2"><div class="tpBarFill" style="width:${pct}%"></div></div><span class="tpPct">${pct}%</span></div>`;
 }
 
 // Weekly planner task actions — use G.tasks (unified)
