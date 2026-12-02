@@ -3484,6 +3484,33 @@ body.light-mode .plCal-priority .ck{background:#14245c;color:#fff}
 .plGrid-hNum{font-family:var(--font-body)}
 .plCal-legItem{font-size:13.5px;font-family:var(--font-body)}
 @media(max-width:700px){.plEvt-title{font-size:12px}.plEvt-time{font-size:10.5px}}
+
+/* ═══ Task list: stats header redesign ═══ */
+.tpStatsCard{padding:14px 16px 12px;margin-bottom:12px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012))}
+.tpKpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.tpKpi{--kc:130,150,200;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid rgba(var(--kc),.28);background:linear-gradient(135deg,rgba(var(--kc),.16),rgba(var(--kc),.04));min-width:0;transition:.2s}
+.tpK-tot{--kc:150,165,210}.tpK-over{--kc:248,113,113}.tpK-inp{--kc:91,149,255}.tpK-done{--kc:15,221,170;cursor:pointer}
+.tpK-done:hover{transform:translateY(-1px);border-color:rgba(var(--kc),.6)}
+.tpKpi.hot{background:linear-gradient(135deg,rgba(248,113,113,.30),rgba(248,113,113,.08));border-color:rgba(248,113,113,.7);box-shadow:0 0 18px rgba(248,113,113,.22)}
+.tpKIco{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;background:rgba(var(--kc),.20);border:1px solid rgba(var(--kc),.35)}
+.tpKBody{min-width:0}
+.tpKLbl{font-size:10.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--text2);white-space:nowrap}
+.tpKVal{font-size:28px;line-height:1.05;font-weight:900;font-family:var(--font-display);margin:2px 0}
+.tpKSub{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpK-over .tpKVal{color:var(--red)}.tpK-inp .tpKVal{color:#6ea4ff}.tpK-done .tpKVal{color:var(--green)}
+.tpK-over:not(.hot) .tpKVal{color:var(--text2)}
+.tpProg{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.tpBar2{flex:1;height:12px;border-radius:12px;display:flex;background:rgba(255,255,255,.07);box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+.tpBar2 .tpBarFill{height:100%;border-radius:12px 0 0 12px;flex-shrink:0}
+.tpBarOver{height:100%;background:linear-gradient(90deg,#fb7185,#ef4444);flex-shrink:0;display:none;margin-left:2px;border-radius:0 12px 12px 0}
+.tpPct{font-size:18px;font-weight:900;color:var(--green);font-family:var(--font-display);flex-shrink:0;min-width:48px;text-align:right}
+.tpCtl{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none}
+.tpCtlLbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);flex-shrink:0}
+.tpViewInfo{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+@media(max-width:900px){.tpKpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.tpKpi{padding:10px;gap:9px}.tpKIco{width:34px;height:34px;font-size:16px}.tpKVal{font-size:24px}.tpKSub{font-size:10.5px}}
+body.light-mode .tpStatsCard{background:var(--card)}
+body.light-mode .tpBar2{background:rgba(20,30,70,.08)}
 </style>
 </head>
 <body>
@@ -4301,26 +4328,22 @@ body.light-mode .plCal-priority .ck{background:#14245c;color:#fff}
         <button class="tvSwitchBtn" data-tab="calendar" onclick="navigateTo('calendar')"><span class="tvIco">📆</span>Календарь</button>
         <button class="tvSwitchBtn" data-tab="kanban" onclick="navigateTo('kanban')"><span class="tvIco">🗂</span>Канбан</button>
       </div></div>
-  <div class="card" style="padding:12px 14px;margin-bottom:12px">
-    <!-- Stats strip -->
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px">
-      <div class="tpSideStat"><div class="fldLbl">Всего</div><div class="tpStatV stot" id="tpStot">0</div></div>
-      <div class="tpSideStat"><div class="fldLbl">Просроч.</div><div class="tpStatV sover" id="tpSover">0</div></div>
-      <div class="tpSideStat"><div class="fldLbl">В работе</div><div class="tpStatV sinp" id="sinp">0</div></div>
-      <div class="tpSideStat"><div class="fldLbl">Готово</div><div class="tpStatV sdone" id="tpSdone">0</div></div>
+  <div class="card tpStatsCard">
+    <div class="tpKpis">
+      <div class="tpKpi tpK-tot"><div class="tpKIco">📋</div><div class="tpKBody"><div class="tpKLbl">Всего</div><div class="tpKVal tpStatV stot" id="tpStot">0</div><div class="tpKSub" id="tpSubTot">задач в списке</div></div></div>
+      <div class="tpKpi tpK-over" id="tpKover"><div class="tpKIco">🔥</div><div class="tpKBody"><div class="tpKLbl">Просрочено</div><div class="tpKVal tpStatV sover" id="tpSover">0</div><div class="tpKSub" id="tpSubOver">всё вовремя</div></div></div>
+      <div class="tpKpi tpK-inp"><div class="tpKIco">⏳</div><div class="tpKBody"><div class="tpKLbl">В работе</div><div class="tpKVal tpStatV sinp" id="sinp">0</div><div class="tpKSub" id="tpSubInp">на сегодня: 0</div></div></div>
+      <div class="tpKpi tpK-done" onclick="tpToggleDone()" title="Показать / скрыть выполненные"><div class="tpKIco">✅</div><div class="tpKBody"><div class="tpKLbl">Готово</div><div class="tpKVal tpStatV sdone" id="tpSdone">0</div><div class="tpKSub" id="tpSubDone">0% выполнено</div></div></div>
     </div>
-    <!-- Progress bar -->
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
-      <div class="tpBar" style="flex:1"><div class="tpBarFill" id="tpFill" style="width:0%"></div></div>
-      <span style="font-size:13px;font-weight:800;color:var(--green);font-family:var(--font-display);flex-shrink:0" id="tpPct">0%</span>
+    <div class="tpProg">
+      <div class="tpBar tpBar2"><div class="tpBarFill" id="tpFill" style="width:0%"></div><div class="tpBarOver" id="tpFillOver" style="width:0%"></div></div>
+      <span class="tpPct" id="tpPct">0%</span>
     </div>
-    <!-- Sort + controls — single row, no wrap -->
-    <div style="display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:1px">
-      <span style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);flex-shrink:0">Сорт:</span>
-      <button id="tpSortDate" class="btn tpSortBtn tpSortOn" style="font-size:10px;padding:3px 9px;flex-shrink:0" onclick="tpSetSort('date')">📅 По дате</button>
+    <div class="tpCtl">
+      <span class="tpCtlLbl">Сорт:</span>
+      <button id="tpSortDate" class="btn tpSortBtn tpSortOn" style="font-size:11px;padding:4px 11px;flex-shrink:0" onclick="tpSetSort('date')">📅 По дате</button>
       <div style="flex:1"></div>
-      <button class="btn btnG" style="font-size:10px;padding:3px 9px;flex-shrink:0" onclick="openLabelsModal()">⚙ Метки</button>
-      <button class="btn btnG tpToggleDoneBtn" style="font-size:10px;padding:3px 9px;flex-shrink:0" onclick="tpToggleDone()">🙈 Показать готовые</button>
+      <span class="tpViewInfo" id="tpViewInfo"></span>
     </div>
   </div>
   <!-- Labels filter bar — dropdown style -->
@@ -8112,12 +8135,12 @@ function renderTP(){
   const mons=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
   renderLabelsFilterBar(); // синхронизируем фильтр меток
   document.getElementById('tpTodayLbl').textContent=`${td.getDate()} ${MG[td.getMonth()]}`;
-  let tot=tasks.length,done=0,over=0,inp=0;
+  let tot=tasks.length,done=0,over=0,inp=0,todayN=0,noDate=0;
   tasks.forEach(t=>{
     const info=getTaskListDueInfo(t,td);
-    if(!info){inp++;return;}
+    if(!info){inp++;noDate++;return;}
     if(info.done){done++;return;}
-    info.diff<0?over++:inp++;
+    if(info.diff<0)over++;else{inp++;if(info.diff===0)todayN++;}
   });
   document.getElementById('tpStot').textContent=tot;
   document.getElementById('tpSover').textContent=over;
@@ -8126,6 +8149,17 @@ function renderTP(){
   const pct=tot?Math.round(done/tot*100):0;
   document.getElementById('tpPct').textContent=pct+'%';
   document.getElementById('tpFill').style.width=pct+'%';
+  (function(){
+    const q=id=>document.getElementById(id);
+    const ov=tot?Math.round(over/tot*100):0;
+    if(q('tpFillOver')){q('tpFillOver').style.width=ov+'%';q('tpFillOver').style.display=over?'block':'none';}
+    if(q('tpSubTot'))q('tpSubTot').textContent=tot?`активных: ${over+inp}`:'список пуст';
+    if(q('tpSubOver'))q('tpSubOver').textContent=over?'сделать срочно':'всё вовремя ✓';
+    if(q('tpSubInp'))q('tpSubInp').textContent=todayN?`на сегодня: ${todayN}`:(inp?'на сегодня нет':'пусто');
+    if(q('tpSubDone'))q('tpSubDone').textContent=`${pct}% выполнено`;
+    if(q('tpKover'))q('tpKover').classList.toggle('hot',over>0);
+    if(q('tpViewInfo'))q('tpViewInfo').textContent=_tpHideDone?`Показаны активные · ${over+inp}`:`Показаны все · ${tot}`;
+  })();
   // Group filter (Баланс / Внимание)
   let byGroup=tasks;
   if(_tpGroupFilter){
