@@ -3624,6 +3624,39 @@ body.light-mode .wkSum,body.light-mode .dFocusBox{background:var(--card2);border
 .statSeg button:hover:not(.on){color:var(--text)}
 body.light-mode .statNavBtn,body.light-mode .statSeg{background:var(--card2)}
 @media(max-width:480px){.statLbl{min-width:0;font-size:14px}.statBar{gap:8px}}
+
+/* ═══ Dashboard calm-down + structure ═══ */
+.dashCard{background:var(--card);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.04)}
+.dashCard::before{display:none}
+.dashCard:hover{transform:none;border-color:var(--border2);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.05)}
+.dashGrowthCard:hover{transform:none}
+.db-card-label,.dashCardLbl{font-size:11px;color:var(--text2);letter-spacing:1.1px}
+.dashSec{display:flex;align-items:center;gap:12px;margin:20px 2px 10px;font-size:11.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--text2)}
+.dashSec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border2),transparent)}
+.dashSec span{display:inline-flex;align-items:center;gap:8px}
+.dashSec span::before{content:'';width:4px;height:14px;border-radius:3px;background:var(--p)}
+/* KPI tiles */
+.db-kpi{--kc:155,143,245;padding:14px 16px;gap:13px;border-radius:16px;border:1px solid rgba(var(--kc),.26);background:linear-gradient(135deg,rgba(var(--kc),.13),rgba(var(--kc),.03))}
+.db-kpi:nth-child(2){--kc:18,232,172}.db-kpi:nth-child(3){--kc:251,191,36}.db-kpi:nth-child(4){--kc:248,113,113}.db-kpi:nth-child(5){--kc:34,204,232}
+.db-kpi::before{display:none}
+.db-kpi:hover{transform:none;border-color:rgba(var(--kc),.55);box-shadow:var(--shadow)}
+.db-kpi.hot{background:linear-gradient(135deg,rgba(248,113,113,.28),rgba(248,113,113,.07));border-color:rgba(248,113,113,.65);box-shadow:0 0 18px rgba(248,113,113,.2)}
+.db-kpi-icon{width:42px;height:42px;border-radius:12px;font-size:19px;background:rgba(var(--kc),.18)!important;border:1px solid rgba(var(--kc),.32)}
+.db-kpi-val{font-size:28px;letter-spacing:-.8px}
+.db-kpi-lbl{font-size:10.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--text2);margin-top:3px}
+.db-kpi-sub{font-size:11px;font-weight:600;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.db-kpi-sub:empty{display:none}
+/* hero progress */
+.dashHeroProg{display:flex;align-items:center;gap:12px;margin-top:14px;max-width:520px;position:relative;z-index:1}
+.dashHeroBar{flex:1;height:8px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden}
+.dashHeroBar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--green),var(--cyan));transition:width .6s var(--ease)}
+.dashHeroTxt{font-size:12.5px;font-weight:600;color:var(--text2);white-space:nowrap}.dashHeroTxt b{color:var(--text);font-weight:800}
+.db-header{margin-bottom:16px}
+.db-period-switcher{padding:3px;gap:2px;border-radius:12px}
+.dashPeriodBtn{border-radius:9px;border-right:none!important}
+body.light-mode .dashCard{background:var(--card)}
+body.light-mode .db-kpi{background:linear-gradient(135deg,rgba(var(--kc),.14),rgba(var(--kc),.04))}
+@media(max-width:700px){.db-kpi{padding:11px 12px;gap:10px}.db-kpi-val{font-size:23px}.db-kpi-icon{width:36px;height:36px;font-size:16px}.dashSec{margin-top:16px}}
 </style>
 </head>
 <body>
@@ -3912,6 +3945,10 @@ body.light-mode .statNavBtn,body.light-mode .statSeg{background:var(--card2)}
     <div class="dashFocusLabel"><span>Фокус дня</span></div>
     <div class="dashFocusTitle" id="dashGreetBig">Что сделаем сегодня?</div>
     <div class="dashFocusSub" id="dashFocusSub">Загружаем твой план...</div>
+    <div class="dashHeroProg" id="dashHeroProg" style="display:none">
+      <div class="dashHeroBar"><i id="dashHeroBarFill" style="width:0%"></i></div>
+      <span class="dashHeroTxt" id="dashHeroTxt"></span>
+    </div>
     <div class="dashFocusActions">
       <button class="btn btnB" style="font-size:11.5px" onclick="navigateTo('tasks')">📋 Задачи дня</button>
       <button class="btn btnG" style="font-size:11.5px" onclick="navigateTo('habits')">✅ Привычки</button>
@@ -3926,6 +3963,7 @@ body.light-mode .statNavBtn,body.light-mode .statSeg{background:var(--card2)}
       <div class="db-kpi-body">
         <div class="db-kpi-val" id="stot">0</div>
         <div class="db-kpi-lbl">Всего задач</div>
+        <div class="db-kpi-sub" id="dashKpiSubTot"></div>
       </div>
       <div class="db-kpi-trend" id="db-kpi-trend-tasks"></div>
     </div>
@@ -3934,6 +3972,7 @@ body.light-mode .statNavBtn,body.light-mode .statSeg{background:var(--card2)}
       <div class="db-kpi-body">
         <div class="db-kpi-val" style="color:var(--green)" id="sdone">0</div>
         <div class="db-kpi-lbl">Выполнено</div>
+        <div class="db-kpi-sub" id="dashKpiSubDone"></div>
       </div>
     </div>
     <div class="db-kpi" onclick="navigateTo('habits')">
@@ -3941,13 +3980,15 @@ body.light-mode .statNavBtn,body.light-mode .statSeg{background:var(--card2)}
       <div class="db-kpi-body">
         <div class="db-kpi-val" style="color:var(--gold)" id="dashStreakVal">0</div>
         <div class="db-kpi-lbl">Стрик привычек</div>
+        <div class="db-kpi-sub" id="dashKpiSubStreak"></div>
       </div>
     </div>
-    <div class="db-kpi" onclick="navigateTo('tasks')">
+    <div class="db-kpi" id="dashKpiOver" onclick="navigateTo('tasks')">
       <div class="db-kpi-icon" style="background:var(--reddim);color:var(--red)">⚡</div>
       <div class="db-kpi-body">
         <div class="db-kpi-val" style="color:var(--red)" id="sover">0</div>
         <div class="db-kpi-lbl">Просрочено</div>
+        <div class="db-kpi-sub" id="dashKpiSubOver"></div>
       </div>
     </div>
     <div class="db-kpi" id="dashWeightPill" style="display:none">
@@ -3962,6 +4003,7 @@ body.light-mode .statNavBtn,body.light-mode .statSeg{background:var(--card2)}
   <!-- ══ FOCUS NOW ══ -->
   <div id="dashFocusNow" style="margin-bottom:14px"></div>
 
+  <div class="dashSec"><span>Сегодня</span></div>
   <!-- ══ ROW 1: Score + Tasks + Habits + Sleep ══ -->
   <div class="db-grid-4">
 
@@ -4030,6 +4072,7 @@ body.light-mode .statNavBtn,body.light-mode .statSeg{background:var(--card2)}
     </div>
   </div>
 
+  <div class="dashSec"><span>План и финансы</span></div>
   <!-- ══ ROW 2: Finance + Upcoming + Kanban ══ -->
   <div class="db-grid-4" style="grid-template-columns:2fr 1fr 1fr">
 
@@ -4068,6 +4111,7 @@ body.light-mode .statNavBtn,body.light-mode .statSeg{background:var(--card2)}
     </div>
   </div>
 
+  <div class="dashSec"><span>Динамика</span></div>
   <!-- ══ ROW 3: Charts ══ -->
   <div class="db-grid-4" style="grid-template-columns:2fr 2fr 1fr">
 
@@ -4096,6 +4140,7 @@ body.light-mode .statNavBtn,body.light-mode .statSeg{background:var(--card2)}
     </div>
   </div>
 
+  <div class="dashSec"><span>Аналитика</span></div>
   <!-- ══ ROW 4: Insights + Labels + Rewards ══ -->
   <div class="db-grid-4" style="grid-template-columns:2fr 1fr 1fr">
 
@@ -4131,6 +4176,7 @@ body.light-mode .statNavBtn,body.light-mode .statSeg{background:var(--card2)}
     </div>
   </div>
 
+  <div class="dashSec"><span>История</span></div>
   <!-- ══ ROW 5: Finance chart + Activity ══ -->
   <div class="db-grid-4" style="grid-template-columns:1fr 1fr">
     <div class="dashCard">
@@ -22114,5 +22160,44 @@ function ntIndent(out){
 </script>
 
 </div><!-- /appWrap -->
+
+<script>
+/* Dashboard polish: KPI sub-lines + today's progress strip */
+function dashEnhance(){
+  const q=id=>document.getElementById(id);
+  const num=id=>parseInt((q(id)||{}).textContent)||0;
+  const tot=num('stot'),done=num('sdone'),over=num('sover'),streak=num('dashStreakVal');
+  const pct=tot?Math.round(done/tot*100):0;
+  if(q('dashKpiSubTot'))q('dashKpiSubTot').textContent=tot?`в работе: ${Math.max(tot-done,0)}`:'пока пусто';
+  if(q('dashKpiSubDone'))q('dashKpiSubDone').textContent=tot?`${pct}% от всех`:'—';
+  if(q('dashKpiSubStreak'))q('dashKpiSubStreak').textContent=streak?'дней подряд':'начни сегодня';
+  if(q('dashKpiSubOver'))q('dashKpiSubOver').textContent=over?'сделать срочно':'всё вовремя ✓';
+  if(q('dashKpiOver'))q('dashKpiOver').classList.toggle('hot',over>0);
+  // today's progress in the hero band
+  try{
+    const td=t0(),key=dk(td);let n=0,d=0;
+    tpD().forEach(t=>{
+      if(!taskAppearsOnDate(t,key))return;
+      n++;
+      if(t.repeat?((t.doneDates||[]).includes(key)):t.done)d++;
+    });
+    const box=q('dashHeroProg');
+    if(box){
+      box.style.display=n?'flex':'none';
+      const p=n?Math.round(d/n*100):0;
+      q('dashHeroBarFill').style.width=p+'%';
+      q('dashHeroTxt').innerHTML=`Сегодня: <b>${d}</b> из <b>${n}</b> · ${p}%`;
+    }
+  }catch(e){}
+}
+(function(){
+  const rd=window.renderDash;
+  if(typeof rd==='function'&&!rd.__enh){
+    const w=function(){const r=rd.apply(this,arguments);try{dashEnhance();}catch(e){console.warn(e)}return r;};
+    w.__enh=true;window.renderDash=w;
+  }
+  try{dashEnhance();}catch(e){}
+})();
+</script>
 </body>
 </html>
