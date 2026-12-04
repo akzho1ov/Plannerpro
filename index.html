@@ -3693,6 +3693,42 @@ body.light-mode .finKpis .tpKpi{background:linear-gradient(135deg,rgba(var(--kc)
 }
 
 @media(max-width:700px){.finKpis .tpKSub{white-space:normal;flex-wrap:wrap;gap:0 6px;line-height:1.3}.finSubTxt{display:none}}
+
+/* ═══ Goals redesign ═══ */
+#goalStatsStrip{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important;margin-bottom:18px!important}
+@media(max-width:900px){#goalStatsStrip{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.goalKOf{font-size:15px;font-weight:700;color:var(--muted);margin-left:2px}
+.goalKBar{display:block;width:100%;height:6px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:6px}
+.goalKBar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--purple),var(--p))}
+.goalKpis .tpKSub:has(.goalKBar){overflow:visible}
+#missionBanner{margin-bottom:16px!important;border-radius:18px!important}
+.goalCard{border-radius:18px}
+.goalCard:hover{transform:none;border-color:var(--border3);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.05)}
+.goalPhotoStripEmpty{height:60px}
+.goalNoPhotoOverlay{font-size:26px}
+.goalTitle{font-size:15px;line-height:1.35}
+.goalProg{height:7px;border-radius:7px;margin-bottom:6px}
+.goalProgFill{border-radius:7px}
+.goalProgRow{font-size:11px;margin-bottom:12px}
+.goalProgRow b{color:var(--text);font-size:13px;font-family:var(--font-display)}
+.goalMs{font-size:12px;padding:5px 0}
+.goalMs.done{color:var(--text2);opacity:.75}
+.goalFltBtn{padding:6px 14px;font-size:11.5px;font-weight:700}
+body.light-mode .goalKBar{background:rgba(20,30,70,.1)}
+
+.goalKpis .tpKBody{flex:1}
+
+/* ═══ Analytics redesign ═══ */
+#tab-analytics .anl-title{display:none}
+#tab-analytics .anl-header{margin-bottom:10px}
+#tab-analytics .anl-subtitle{font-size:12.5px;margin:0;color:var(--text2)}
+.anlKpis{margin-bottom:18px}
+.anlKpis .tpKVal{font-size:27px;font-family:var(--font-display)}
+.anlKpis .tpKSub{white-space:normal;line-height:1.35}
+.anlKDelta{margin-top:3px;font-size:11px}
+.anl-root .dashSec{margin:22px 2px 12px}
+.anl-root .chartCard,.anl-root .anl-grid>div{border-radius:18px}
+@media(max-width:700px){.anlKpis .tpKVal{font-size:22px}.anl-root .dashSec{margin-top:18px}}
 </style>
 </head>
 <body>
@@ -12123,15 +12159,23 @@ function renderGoals(){
     const doneMs=all.reduce((s,g)=>(s+(g.milestones||[]).filter(m=>m.done).length),0);
     const pctAll=totalMs?Math.round(doneMs/totalMs*100):0;
     const byHzn=k=>all.filter(g=>(g.horizon||'annual')===k).length;
+    strip.className='tpKpis goalKpis';
+    const _td=new Date();_td.setHours(0,0,0,0);
+    const _open=all.filter(g=>{const ms=g.milestones||[];return !(ms.length&&ms.every(m=>m.done));});
+    const _withDl=_open.filter(g=>g.deadline).map(g=>({g,d:Math.ceil((new Date(g.deadline+'T00:00:00')-_td)/86400000)})).sort((x,y)=>x.d-y.d);
+    const _over=_withDl.filter(x=>x.d<0).length;
+    const _next=_withDl.find(x=>x.d>=0);
+    const _reached=all.filter(g=>{const ms=g.milestones||[];return ms.length&&ms.every(m=>m.done);}).length;
+    const _arch=goalsD().filter(g=>g.archived).length;
+    const _dlTile=_over
+      ?{v:_over,l:'Просрочено целей',s:_withDl[0].g.title,cls:'tpK-over hot'}
+      :_next?{v:_next.d===0?'сегодня':_next.d+' дн.',l:'Ближайший срок',s:_next.g.title,cls:'tpK-today'}
+      :{v:'—',l:'Ближайший срок',s:'сроки не заданы',cls:'tpK-today'};
     strip.innerHTML=`
-      <div class="goalStatCard"><div class="gscV" style="color:var(--green)">${all.length}</div><div class="gscL">Всего целей</div></div>
-      <div class="goalStatCard"><div class="gscV" style="color:var(--cyan)">${byHzn('monthly')}</div><div class="gscL">📅 Месячных</div></div>
-      <div class="goalStatCard"><div class="gscV" style="color:var(--blue)">${byHzn('quarterly')}</div><div class="gscL">📆 Квартальных</div></div>
-      <div class="goalStatCard" style="position:relative;overflow:hidden">
-        <div style="position:absolute;bottom:0;left:0;height:3px;width:${pctAll}%;background:linear-gradient(90deg,var(--purple),var(--p));border-radius:0 0 14px 14px;transition:.5s"></div>
-        <div class="gscV" style="color:var(--p)">${pctAll}%</div>
-        <div class="gscL">Общий прогресс</div>
-      </div>`;
+      <div class="tpKpi tpK-done"><div class="tpKIco">🌱</div><div class="tpKBody"><div class="tpKLbl">Активных целей</div><div class="tpKVal">${all.length}</div><div class="tpKSub">${_arch?`в архиве: ${_arch}`:`достигнуто: ${_reached}`}</div></div></div>
+      <div class="tpKpi tpK-inp"><div class="tpKIco">✅</div><div class="tpKBody"><div class="tpKLbl">Шагов выполнено</div><div class="tpKVal">${doneMs}<span class="goalKOf">/${totalMs}</span></div><div class="tpKSub">${totalMs?`осталось: ${totalMs-doneMs}`:'добавь шаги к целям'}</div></div></div>
+      <div class="tpKpi ${_dlTile.cls}"><div class="tpKIco">⏰</div><div class="tpKBody"><div class="tpKLbl">${_dlTile.l}</div><div class="tpKVal">${_dlTile.v}</div><div class="tpKSub" title="${esc(_dlTile.s)}">${esc(_dlTile.s)}</div></div></div>
+      <div class="tpKpi tpK-bal"><div class="tpKIco">📈</div><div class="tpKBody"><div class="tpKLbl">Общий прогресс</div><div class="tpKVal">${pctAll}%</div><div class="tpKSub"><span class="goalKBar"><i style="width:${pctAll}%"></i></span></div></div></div>`;
   }
 
   const list=document.getElementById('goalsList');list.innerHTML='';
@@ -16064,15 +16108,14 @@ function renderAnalytics(){
     {ico:'⏳',lbl:'Фактически',val:totalActualDur,prevVal:prevActualDur,dispVal:totalActualDur?fmtMin(totalActualDur):'—',sub:totalActualDur?`${trackedTasks.length} задач записано`:'нет данных',c:'var(--cyan)',bg:'linear-gradient(145deg,rgba(34,204,232,.15),rgba(34,204,232,.05))',border:'rgba(34,204,232,.25)',glow:'rgba(34,204,232,.3)'},
     {ico:'📅',lbl:'Дней',val:days,prevVal:null,sub:`${periodFromFmt} — ${periodToFmt}`,c:'var(--gold)',bg:'linear-gradient(145deg,rgba(240,171,48,.15),rgba(240,171,48,.05))',border:'rgba(240,171,48,.25)',glow:'rgba(240,171,48,.3)'},
   ];
-  const kpiRow=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px">
-    ${kpiData.map(k=>`<div style="background:${k.bg};border:1px solid ${k.border||'rgba(255,255,255,.07)'};border-radius:16px;padding:18px 20px;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s" onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 12px 40px ${k.glow}'" onmouseout="this.style.transform='';this.style.boxShadow=''">
-      <div style="position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;background:${k.glow};filter:blur(20px);pointer-events:none"></div>
-      <div style="font-size:18px;margin-bottom:8px">${k.ico}</div>
-      <div style="font-size:24px;font-weight:800;color:${k.c};font-family:var(--font-display);line-height:1;letter-spacing:-1px">${k.dispVal!==undefined?k.dispVal:k.val}</div>
-      <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-top:6px">${k.lbl}</div>
-      <div style="font-size:10px;color:var(--muted);margin-top:2px">${k.sub}</div>
-      ${k.prevVal!==null&&k.prevVal!==undefined?anlDelta(k.val,k.prevVal):''}
-    </div>`).join('')}
+  const _kcls=['tpK-done','tpK-bal','tpK-inp','tpK-today'];
+  const kpiRow=`<div class="tpKpis anlKpis">
+    ${kpiData.map((k,i)=>`<div class="tpKpi ${_kcls[i%4]}"><div class="tpKIco">${k.ico}</div><div class="tpKBody">
+      <div class="tpKLbl">${k.lbl}</div>
+      <div class="tpKVal" style="color:${k.c}">${k.dispVal!==undefined?k.dispVal:k.val}</div>
+      <div class="tpKSub">${k.sub}</div>
+      ${k.prevVal!==null&&k.prevVal!==undefined?`<div class="anlKDelta">${anlDelta(k.val,k.prevVal)}</div>`:''}
+    </div></div>`).join('')}
   </div>`;
 
 
@@ -16393,7 +16436,7 @@ function renderAnalytics(){
       ${lblFilterBar}
     </div>
 
-    <!-- ── KPI row ── -->
+    <div class="dashSec" style="margin-top:6px"><span>Ключевые показатели</span></div>
     ${kpiRow}
 
     <!-- ── Comparison banner ── -->
@@ -16402,6 +16445,7 @@ function renderAnalytics(){
     <!-- ── Actual time tracker ── -->
     ${trackerCard}
 
+    <div class="dashSec"><span>Выполнение и время</span></div>
     <!-- ── ROW: Completion ring + Time balance ── -->
     <div class="anl-grid anl-grid-2" style="margin-bottom:16px">
       ${completionHtml?completionHtml.replace('margin-bottom:24px','margin-bottom:0'):''}
@@ -16411,6 +16455,7 @@ function renderAnalytics(){
     <!-- ── ROW: Labels pie + Label breakdown (full width) ── -->
     ${pieSection?pieSection.replace('margin-bottom:24px','margin-bottom:16px'):''}
 
+    <div class="dashSec"><span>Динамика по дням</span></div>
     <!-- ── ROW: Daily chart (full width) ── -->
     ${barChartHtml?barChartHtml.replace('margin-bottom:24px','margin-bottom:16px'):''}
 
@@ -16420,9 +16465,11 @@ function renderAnalytics(){
       ${weeklyTrendHtml?weeklyTrendHtml.replace('margin-bottom:24px','margin-bottom:0'):''}
     </div>
 
+    <div class="dashSec"><span>Закономерности</span></div>
     <!-- ── Top productive days (full width) ── -->
     ${topDaysHtml?topDaysHtml.replace('margin-bottom:24px','margin-bottom:16px'):''}
 
+    <div class="dashSec"><span>Сон, активность и рекорды</span></div>
     <!-- ── Sleep analytics ── -->
     ${buildSleepAnalyticsHTML()}
 
