@@ -3729,6 +3729,115 @@ body.light-mode .goalKBar{background:rgba(20,30,70,.1)}
 .anl-root .dashSec{margin:22px 2px 12px}
 .anl-root .chartCard,.anl-root .anl-grid>div{border-radius:18px}
 @media(max-width:700px){.anlKpis .tpKVal{font-size:22px}.anl-root .dashSec{margin-top:18px}}
+
+/* ═══ Rewards redesign ═══ */
+.rwHero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1.1fr);gap:14px;padding:18px;margin-bottom:16px;border-radius:20px;
+  border:1px solid rgba(251,191,36,.28);background:radial-gradient(520px 200px at 0% 0%,rgba(251,191,36,.16),transparent 65%),linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));box-shadow:var(--shadow)}
+.rwHeroMain{display:flex;align-items:center;gap:16px;min-width:0}
+.rwHeroCoin{width:68px;height:68px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:36px;flex-shrink:0;background:linear-gradient(145deg,rgba(251,191,36,.28),rgba(251,191,36,.07));border:1px solid rgba(251,191,36,.4);box-shadow:0 0 28px rgba(251,191,36,.18)}
+.rwHeroNum .rwPtsLabel{font-size:10.5px;letter-spacing:1.6px;color:var(--text2)}
+.rwHeroNum .rwPts{font-size:44px;letter-spacing:-1.5px;margin:2px 0 8px}
+.rwHeroChips{display:flex;gap:6px;flex-wrap:wrap}
+.rwHeroChips .rwStreak{font-size:12px;padding:4px 11px}
+.rwChip{font-size:11px;font-weight:800;border-radius:20px;padding:4px 11px}
+.rwChipGreen{color:var(--green);background:rgba(15,221,170,.12);border:1px solid rgba(15,221,170,.32)}
+.rwChipRed{color:var(--red);background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.32)}
+.rwHeroCol{padding:4px 0 4px 16px;border-left:1px solid var(--border2);display:flex;flex-direction:column;justify-content:center;min-width:0}
+.rwHeroColLbl{font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--text2);margin-bottom:8px}
+.rwHero .rwProgRow{font-size:12.5px;margin-bottom:8px}
+.rwHero .rwProgTrack{height:9px;border-radius:9px}
+.rwHero .rwProgFill{border-radius:9px;background:linear-gradient(90deg,var(--green),var(--cyan))}
+.rwNextName{font-size:15px;font-weight:800;color:var(--text);line-height:1.3}
+.rwNextMeta{font-size:12px;font-weight:600;color:var(--text2)}.rwNextMeta b{color:var(--gold);font-weight:800}
+@media(max-width:900px){.rwHero{grid-template-columns:1fr;gap:12px}.rwHeroCol{border-left:none;border-top:1px solid var(--border2);padding:12px 0 0}}
+.subTabs--gold{margin-bottom:16px}
+.rwInfoBox{border-radius:14px;padding:12px 16px;font-size:12.5px}
+.rwGroupHead{display:flex;align-items:center;gap:10px;margin:20px 2px 10px;font-size:11.5px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--text2)}
+.rwGroupHead::before{content:'';width:4px;height:14px;border-radius:3px;background:var(--gc,var(--p))}
+.rwGroupHead::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border2),transparent);order:2}
+.rwGroupHead em{order:3;font-style:normal;font-size:11px;font-weight:800;padding:2px 10px;border-radius:12px;color:var(--gc,var(--p));background:color-mix(in srgb,var(--gc,var(--p)) 14%,transparent);border:1px solid color-mix(in srgb,var(--gc,var(--p)) 30%,transparent)}
+.rwg-ob{--gc:#f87171}.rwg-ra{--gc:#fb923c}.rwg-do{--gc:#a78bfa}.rwg-gl{--gc:#12e8ac}
+.rwTaskGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.rwTaskGrid{grid-template-columns:1fr}}
+.rwTask{--tc:var(--border3);margin:0;padding:13px 14px;gap:12px;border-radius:14px;border-left:3px solid var(--tc);background:var(--card)}
+.rwTask:hover{border-color:var(--border3);border-left-color:var(--tc);background:var(--card2)}
+.rwTy-ob{--tc:#f87171}.rwTy-ra{--tc:#fb923c}.rwTy-do{--tc:#a78bfa}.rwTy-gl{--tc:#12e8ac}
+.rwTask.rwDone{background:rgba(45,212,166,.07);border-color:rgba(45,212,166,.25);border-left-color:var(--green)}
+.rwCheckbox{width:22px;height:22px;border-radius:7px}
+.rwTaskName{font-size:13.5px;font-weight:700;line-height:1.3}
+.rwTypeBadge{font-size:9.5px;letter-spacing:.7px;margin-top:3px;color:var(--tc)}
+.rwTaskPts{font-size:13px;padding:4px 11px;border-radius:20px;background:var(--golddim);border:1px solid rgba(251,191,36,.28)}
+.rwTask.rwDone .rwTaskPts{background:rgba(255,255,255,.05);border-color:var(--border2)}
+.rwQtyBtn{width:30px;height:30px;border-radius:9px}
+.rwQtyNum{font-size:15px}
+.rwQtyMax{font-size:10px;font-weight:700;color:var(--gold)}
+.rwQtyDot{width:9px;height:9px}
+/* shop */
+.rwShopGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.rwReward{margin:0;border-radius:18px;display:flex;flex-direction:column;transition:.2s}
+.rwReward.rwAfford{border-color:rgba(15,221,170,.4);background:linear-gradient(180deg,rgba(15,221,170,.07),var(--card) 60%)}
+.rwRewardTop{padding:16px 16px 12px;align-items:flex-start}
+.rwRewardIcon{width:52px;height:52px;border-radius:16px;font-size:26px;background:var(--card2)}
+.rwRewardName{font-size:14.5px;font-weight:800;line-height:1.3}
+.rwRewardCat{font-size:11.5px;margin-top:3px}
+.rwPrice{font-family:var(--font-display);font-size:13px;font-weight:800;color:var(--gold);background:var(--golddim);border:1px solid rgba(251,191,36,.3);border-radius:20px;padding:4px 11px;white-space:nowrap;flex-shrink:0}
+.rwRewardBottom{padding:0 16px 16px;margin-top:auto}
+.rwRwTrack{height:7px;border-radius:7px}.rwRwFill{border-radius:7px}
+.rwRwMeta{font-size:11px;margin-bottom:12px}
+.rwRewardClaim{width:100%;padding:10px;border-radius:12px;font-size:12.5px}
+/* stats */
+.rwStatGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.rwStatGrid{grid-template-columns:1fr 1fr}}
+.rwStatCard{padding:16px;border-radius:16px}
+.rwStatVal{font-size:28px}
+.rwStatLbl{font-size:10.5px;letter-spacing:.8px;margin-top:6px}
+.rwMultRow{border-radius:12px;padding:10px 14px}
+.rwLogItem{border-radius:12px;padding:10px 14px}
+.rwEditRow{border-radius:12px;padding:11px 14px}
+body.light-mode .rwHero{background:radial-gradient(520px 200px at 0% 0%,rgba(251,191,36,.2),transparent 65%),var(--card)}
+@media(max-width:700px){.rwHeroNum .rwPts{font-size:38px}.rwHeroCoin{width:56px;height:56px;font-size:30px}.rwHero{padding:14px}}
+
+.rwDebtClaim{background:rgba(248,113,113,.12)!important;color:var(--red)!important;border:1px solid rgba(248,113,113,.4)!important}.rwDebtClaim:hover{background:var(--red)!important;color:#fff!important}
+.rwCantClaim{border:1px solid var(--border2)!important}
+
+/* ═══ Habits redesign ═══ */
+.tpK-cy{--kc:34,204,232}.tpK-cy .tpKVal{color:var(--cyan)}
+.htKpis{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:14px}
+@media(max-width:1100px){.htKpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.htKpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.htKpis .tpKVal{font-size:26px;font-family:var(--font-display)}
+.htMonSwitch{display:flex;align-items:center;gap:8px}
+.htMonthName{font-size:17px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;color:var(--text);min-width:160px;text-align:center}
+@media(max-width:700px){.htMonthName{min-width:0;font-size:14px}}
+#tab-habits .dashSec{margin:20px 2px 10px}
+.htTodayCnt{font-style:normal;font-size:11px;font-weight:800;padding:2px 10px;border-radius:12px;color:var(--pink);background:var(--pinkdim);border:1px solid rgba(244,114,182,.3);letter-spacing:.3px;text-transform:none}
+.htTodayGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.htTodayCard{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;text-align:left;cursor:pointer;font-family:var(--font-body);color:var(--text);
+  background:var(--card);border:1px solid var(--border);transition:.18s}
+.htTodayCard:hover{border-color:rgba(244,114,182,.45);background:var(--card2)}
+.htTodayCard.on{background:linear-gradient(135deg,rgba(15,221,170,.14),rgba(15,221,170,.03));border-color:rgba(15,221,170,.45)}
+.htTodayChk{width:34px;height:34px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;color:#04130f;border:2px solid var(--border3);transition:.18s}
+.htTodayCard.on .htTodayChk{background:var(--green);border-color:var(--green);box-shadow:0 0 14px rgba(15,221,170,.4)}
+.htTodayCard:hover:not(.on) .htTodayChk{border-color:var(--pink)}
+.htTodayBody{display:flex;flex-direction:column;gap:3px;min-width:0}
+.htTodayName{font-size:13.5px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.htTodayCard.on .htTodayName{color:var(--text)}
+.htTodayStreak{font-size:11.5px;font-weight:700}
+/* table */
+.htTblWrap{border-radius:18px;border:1px solid var(--border2);background:var(--card)}
+.htTbl th,.htTbl td{border-color:rgba(255,255,255,.04)}
+.htTbl th{background:rgba(20,21,44,.98)}
+.htTbl tbody tr:hover td{background-color:rgba(255,255,255,.025)}
+.dayHdWe{background:rgba(244,114,182,.07)!important}
+.htCb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:6px;border:1.5px solid var(--border3);background:rgba(255,255,255,.03);cursor:pointer;position:relative;vertical-align:middle;transition:.15s;display:inline-block;margin:0}
+.htCb:hover:not(:disabled){border-color:var(--pink);transform:scale(1.12)}
+.htCb:checked{background:linear-gradient(135deg,#f472b6,#ec4899);border-color:#f472b6;box-shadow:0 0 8px rgba(244,114,182,.35)}
+.htCb:checked::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff;line-height:1}
+.htCb:disabled{opacity:.2}
+.htAddBtn{border-radius:14px;padding:10px;font-size:12.5px;font-weight:700}
+body.light-mode .htTodayCard{background:var(--card)}
+body.light-mode .htTbl th{background:var(--card2)}
+body.light-mode .htCb{background:#fff}
 </style>
 </head>
 <body>
@@ -4452,10 +4561,10 @@ body.light-mode .goalKBar{background:rgba(20,30,70,.1)}
       </div>
     </div>
     <div class="paneHeadActions">
-      <div style="display:flex;align-items:center;gap:6px">
-        <button class="btn btnG" onclick="htNav(-1)" style="padding:6px 10px">◀</button>
+      <div class="htMonSwitch">
+        <button class="statNavBtn" onclick="htNav(-1)" title="Предыдущий месяц">‹</button>
         <div class="htMonthName" id="htMonthName"></div>
-        <button class="btn btnG" onclick="htNav(1)" style="padding:6px 10px">▶</button>
+        <button class="statNavBtn" onclick="htNav(1)" title="Следующий месяц">›</button>
       </div>
       <button class="btn btnG" id="htViewToggle" onclick="_htToggleView()" style="font-size:11px">📊 Аналитика</button>
       <button class="btn btnE" onclick="addHabit()">+ Привычка</button>
@@ -4463,16 +4572,22 @@ body.light-mode .goalKBar{background:rgba(20,30,70,.1)}
   </header>
 
   <!-- ── KPI strip ── -->
-  <div id="htKpiStrip" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px"></div>
+  <div id="htKpiStrip" class="tpKpis htKpis"></div>
 
   <!-- ── TODAY view (default) ── -->
   <div id="htViewTracker">
+    <div id="htTodayWrap" style="display:none">
+      <div class="dashSec" style="margin-top:4px"><span>Отметить сегодня</span><em class="htTodayCnt" id="htTodayCnt"></em></div>
+      <div class="htTodayGrid" id="htTodayGrid"></div>
+    </div>
+    <div class="dashSec"><span>Весь месяц</span></div>
     <!-- Table -->
     <div class="htTblWrap"><table class="htTbl" id="htTbl"></table></div>
     <button class="htAddBtn" onclick="addHabit()" style="margin-top:8px">+ Добавить привычку</button>
 
     <!-- Progress chart -->
-    <div class="chartCard" style="margin-top:14px">
+    <div class="dashSec"><span>Динамика</span></div>
+    <div class="chartCard" style="margin-top:0">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
         <div class="secLbl">📈 Выполнение по дням</div>
         <div id="htChartLegend" style="display:flex;gap:12px;font-size:10px;color:var(--muted)"></div>
@@ -5077,19 +5192,27 @@ body.light-mode .goalKBar{background:rgba(20,30,70,.1)}
         </div>
       </div>
     </div>
-    <div class="paneHeadActions">
-      <div class="rwTopBarCompact">
-        <div><span class="rwPtsLabel" style="font-size:9px">Баллов</span><div class="rwPts" id="rw-pts" style="font-size:22px;line-height:1">0</div></div>
-        <div class="rwStreak" style="font-size:12px">🔥 <span id="rw-streak">0 дней</span></div>
-        <div id="rw-mult" style="display:none;font-size:10px;font-weight:700;color:var(--green);background:rgba(15,221,170,.12);border:1px solid rgba(15,221,170,.3);border-radius:6px;padding:2px 8px"></div>
-        <div id="rw-debt" style="display:none;font-size:10px;font-weight:700;color:var(--red);background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.3);border-radius:6px;padding:2px 8px"></div>
+  </header>
+  <!-- Hero -->
+  <div class="rwHero">
+    <div class="rwHeroMain">
+      <div class="rwHeroCoin">🪙</div>
+      <div class="rwHeroNum">
+        <div class="rwPtsLabel">Баллов</div>
+        <div class="rwPts" id="rw-pts">0</div>
+        <div class="rwHeroChips">
+          <div class="rwStreak">🔥 <span id="rw-streak">0 дней</span></div>
+          <div id="rw-mult" class="rwChip rwChipGreen" style="display:none"></div>
+          <div id="rw-debt" class="rwChip rwChipRed" style="display:none"></div>
+        </div>
       </div>
     </div>
-  </header>
-  <!-- Progress -->
-  <div class="rwProgWrap">
-    <div class="rwProgRow"><span>Обязательные сегодня</span><span id="rw-mand-txt">0 / 5</span></div>
-    <div class="rwProgTrack"><div class="rwProgFill" id="rw-mand-bar" style="width:0%"></div></div>
+    <div class="rwHeroCol">
+      <div class="rwHeroColLbl">Обязательные сегодня</div>
+      <div class="rwProgRow"><span id="rw-hero-hint">&nbsp;</span><span id="rw-mand-txt">0 / 5</span></div>
+      <div class="rwProgTrack"><div class="rwProgFill" id="rw-mand-bar" style="width:0%"></div></div>
+    </div>
+    <div class="rwHeroCol rwNext" id="rw-next"></div>
   </div>
   <!-- Sub-tabs — unified -->
   <div class="subTabs subTabs--gold">
@@ -7843,6 +7966,17 @@ function _htEnsureCreated(d){
   });
   if(changed)saveD();
 }
+/* view switch: table ⇄ analytics (was referenced but never defined) */
+var _htView='tracker';
+function _htToggleView(){
+  _htView=_htView==='analytics'?'tracker':'analytics';
+  const a=_htView==='analytics';
+  const t=document.getElementById('htViewTracker'),an=document.getElementById('htViewAnalytics'),b=document.getElementById('htViewToggle');
+  if(t)t.style.display=a?'none':'';
+  if(an)an.style.display=a?'':'none';
+  if(b)b.textContent=a?'📋 Таблица':'📊 Аналитика';
+  renderHT();
+}
 function renderHT(){
   const d=htD();
   _htEnsureCreated(d);
@@ -7862,19 +7996,36 @@ function renderHT(){
 
   const kpiStrip=document.getElementById('htKpiStrip');
   if(kpiStrip){
+    const _kc=['tpK-done','tpK-inp','tpK-bal','tpK-today','tpK-cy'];
     kpiStrip.innerHTML=[
-      {icon:'🔥',val:todayDone+'/'+hn,lbl:'Сегодня',sub:todayPct+'%',c:todayPct>=80?'var(--green)':todayPct>=50?'var(--gold)':'var(--red)'},
-      {icon:'📅',val:monthPct+'%',lbl:'За месяц',sub:monthDone+' из '+monthMax,c:monthPct>=70?'var(--green)':monthPct>=40?'var(--gold)':'var(--red)'},
-      {icon:'⚡',val:maxCurStreak,lbl:'Макс. стрик',sub:'сейчас',c:'var(--p)'},
+      {icon:'🔥',val:todayDone+'/'+hn,lbl:'Сегодня',sub:todayPct+'% выполнено',c:todayPct>=80?'var(--green)':todayPct>=50?'var(--gold)':'var(--red)'},
+      {icon:'📅',val:monthPct+'%',lbl:'За месяц',sub:monthDone+' из '+monthMax+' отметок',c:monthPct>=70?'var(--green)':monthPct>=40?'var(--gold)':'var(--red)'},
+      {icon:'⚡',val:maxCurStreak,lbl:'Макс. стрик',sub:'дней подряд сейчас',c:'var(--p)'},
       {icon:'🏆',val:bestStreak,lbl:'Рекорд',sub:'за всё время',c:'var(--gold)'},
       {icon:'⭐',val:perfectDays,lbl:'Идеальных дней',sub:'100% в этом месяце',c:'var(--cyan)'},
-    ].map(k=>`<div style="background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:14px 12px;text-align:center;position:relative;overflow:hidden">
-      <div style="font-size:20px;margin-bottom:6px">${k.icon}</div>
-      <div style="font-family:var(--font-display);font-size:22px;font-weight:900;color:${k.c};letter-spacing:-.8px;line-height:1">${k.val}</div>
-      <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-top:4px">${k.lbl}</div>
-      <div style="font-size:9px;color:var(--muted);opacity:.6;margin-top:2px">${k.sub}</div>
-    </div>`).join('');
+    ].map((k,i)=>`<div class="tpKpi ${_kc[i]}"><div class="tpKIco">${k.icon}</div><div class="tpKBody"><div class="tpKLbl">${k.lbl}</div><div class="tpKVal" style="color:${k.c}">${k.val}</div><div class="tpKSub">${k.sub}</div></div></div>`).join('');
   }
+
+  // ── TODAY quick check-in ──
+  (function(){
+    const wrap=document.getElementById('htTodayWrap'),grid=document.getElementById('htTodayGrid'),cnt=document.getElementById('htTodayCnt');
+    if(!wrap||!grid)return;
+    const n=t0();
+    if(!(htY===n.getFullYear()&&htM===n.getMonth())||!hn){wrap.style.display='none';return;}
+    wrap.style.display='';
+    const day=n.getDate();
+    if(cnt)cnt.textContent=`${todayDone} из ${hn}`;
+    grid.innerHTML=d.habits.map((h,hi)=>{
+      if(_htStartDay(h)>day)return '';
+      const on=!!d.checks[`${hi}_${day}`];
+      const {cur}=_htStreak(hi);
+      const sc=cur>=21?'var(--gold)':cur>=7?'var(--green)':cur>=3?'var(--p)':'var(--muted)';
+      return `<button class="htTodayCard${on?' on':''}" onclick="toggleH(${hi},${day},${!on})" title="${on?'Снять отметку':'Отметить выполненным'}">
+        <span class="htTodayChk">${on?'✓':''}</span>
+        <span class="htTodayBody"><span class="htTodayName">${esc(h.name)||'Без названия'}</span><span class="htTodayStreak" style="color:${sc}">${cur>0?'🔥 '+cur+' дн. подряд':'начни серию'}</span></span>
+      </button>`;
+    }).join('');
+  })();
 
   // ── TABLE ──
   const wgs=[];let gs=1;
@@ -14406,7 +14557,8 @@ function rwRenderTasks(){
   groups.forEach(g=>{
     const tasks=d.tasks.filter(t=>t.type===g.type);
     if(!tasks.length)return;
-    html+=`<div class="secLbl">${g.label}</div>`;
+    const _gDone=tasks.filter(t=>d.completedToday.includes(t.id)||((t.maxQty||1)>1&&(d.qtyToday[t.id]||0)>=(t.maxQty||1))).length;
+    html+=`<div class="rwGroupHead rwg-${g.type}"><span class="rwGroupName">${g.label}</span><em>${_gDone} / ${tasks.length}</em></div><div class="rwTaskGrid">`;
     tasks.forEach(t=>{
       const maxQty=t.maxQty||1;
       const curQty=d.qtyToday[t.id]||0;
@@ -14415,14 +14567,14 @@ function rwRenderTasks(){
       const totalPts=Math.round(ep*Math.max(curQty,1));
       if(maxQty<=1){
         // Simple checkbox mode
-        const ptsLabel=mult>1?`${t.pts}×${mult}=${ep}`:`+${t.pts}`;
-        html+=`<div class="rwTask${done?' rwDone':''}" onclick="rwToggle('${t.id}')">
+        const ptsLabel=`+${ep}`;
+        html+=`<div class="rwTask rwTy-${t.type}${done?' rwDone':''}" onclick="rwToggle('${t.id}')">
           <div class="rwCheckbox"><span class="rwCheckMark">✓</span></div>
           <div class="rwTaskBody">
             <div class="rwTaskName">${esc(t.name)}</div>
             <div class="rwTypeBadge rwt-${t.type}">${RW_TYPE_LABELS[t.type]||t.type}</div>
           </div>
-          <div class="rwTaskPts">${ptsLabel}</div>
+          <div class="rwTaskPts" title="${t.pts} × ${mult}">${ptsLabel}</div>
         </div>`;
       } else {
         // Quantity stepper mode — shows how many times completed today
@@ -14436,7 +14588,7 @@ function rwRenderTasks(){
           dots+=`<div class="rwQtyDot${di<curQty?' filled':''}"></div>`;
         }
         if(maxQty>10)dots+=`<span style="font-size:9px;color:var(--muted)">×${maxQty}</span>`;
-        html+=`<div class="rwTask" style="${curQty>0?'background:rgba(45,212,166,.06);border-color:rgba(45,212,166,'+(allDone?'0.5':'0.2')+')':''}">
+        html+=`<div class="rwTask rwTy-${t.type}" style="${curQty>0?'background:rgba(45,212,166,.06);border-color:rgba(45,212,166,'+(allDone?'0.5':'0.2')+')':''}">
           <div class="rwCheckbox" style="${curQty>0?'background:'+(allDone?'var(--green)':'rgba(45,212,166,.4)')+';border-color:'+(allDone?'var(--green)':'rgba(45,212,166,.5)'):''}">
             <span class="rwCheckMark" style="${curQty>0?'display:block':'display:none'}">${allDone?'✓':'▸'}</span>
           </div>
@@ -14454,11 +14606,12 @@ function rwRenderTasks(){
               <div class="rwQtyNum" style="${curQty>0?'color:var(--green)':''}">${curQty}</div>
               <button class="rwQtyBtn" onclick="rwQtyChange('${t.id}',1)" ${allDone?'disabled':''} style="${allDone?'opacity:.3':''}">&plus;</button>
             </div>
-            <div class="rwQtyMax">+${ptsLabel} за раз</div>
+            <div class="rwQtyMax">+${ep} за раз</div>
           </div>
         </div>`;
       }
     });
+    html+='</div>';
   });
   document.getElementById('rw-tasks-out').innerHTML=html;
 }
@@ -14471,22 +14624,25 @@ function rwRenderRewards(){
     const canAfford=avail>=r.pts&&d.debt===0;
     const hasDebt=d.debt>0;
     const btnClass=canAfford?'rwCanClaim':hasDebt?'rwCantClaim':'rwDebtClaim';
-    const btnText=canAfford?'Взять':hasDebt?'Есть долг':'Штраф x2';
-    html+=`<div class="rwReward">
+    const btnText=canAfford?'Взять награду':hasDebt?'Есть долг':'Взять со штрафом x2';
+    const left=Math.max(0,r.pts-avail);
+    html+=`<div class="rwReward${canAfford?' rwAfford':''}">
       <div class="rwRewardTop">
         <div class="rwRewardIcon">${esc(r.icon||'🎁')}</div>
         <div class="rwRewardInfo">
           <div class="rwRewardName">${esc(r.name)}</div>
-          <div class="rwRewardCat">${esc(r.cat||'')} · ${r.pts.toLocaleString('ru-RU')} баллов</div>
+          <div class="rwRewardCat">${esc(r.cat||'Награда')}</div>
         </div>
-        <button class="rwRewardClaim ${btnClass}" onclick="rwClaim('${r.id}')">${btnText}</button>
+        <div class="rwPrice">🪙 ${r.pts.toLocaleString('ru-RU')}</div>
       </div>
       <div class="rwRewardBottom">
         <div class="rwRwTrack"><div class="rwRwFill" style="width:${pct}%"></div></div>
-        <div class="rwRwMeta"><span>${avail.toLocaleString('ru-RU')} / ${r.pts.toLocaleString('ru-RU')}</span><span>${pct}%</span></div>
+        <div class="rwRwMeta"><span>${canAfford?'Хватает баллов ✓':`Не хватает ${left.toLocaleString('ru-RU')}`}</span><span>${pct}%</span></div>
+        <button class="rwRewardClaim ${btnClass}" onclick="rwClaim('${r.id}')">${btnText}</button>
       </div>
     </div>`;
   });
+  html=html?`<div class="rwShopGrid">${html}</div>`:'';
   document.getElementById('rw-rewards-out').innerHTML=html||'<div style="font-size:11px;color:var(--muted);padding:16px 0">Нет наград. Добавь в разделе Изменить.</div>';
 }
 
@@ -22287,6 +22443,42 @@ function dashEnhance(){
     w.__enh=true;window.renderDash=w;
   }
   try{dashEnhance();}catch(e){}
+})();
+</script>
+
+<script>
+/* Rewards: hero hint + next reward */
+function rwEnhance(){
+  try{
+    const d=rwD(),avail=rwGetAvail();
+    const mand=d.tasks.filter(t=>t.type==='ob');
+    const left=mand.filter(t=>!d.completedToday.includes(t.id)&&!((t.maxQty||1)>1&&(d.qtyToday[t.id]||0)>=(t.maxQty||1))).length;
+    const h=document.getElementById('rw-hero-hint');
+    if(h)h.textContent=mand.length?(left?`осталось: ${left}`:'всё выполнено 🎉'):'нет обязательных';
+    const box=document.getElementById('rw-next');if(!box)return;
+    const rs=[...d.rewards].sort((a,b)=>a.pts-b.pts);
+    if(d.debt>0){
+      box.innerHTML=`<div class="rwHeroColLbl">Долг</div><div class="rwNextName" style="color:var(--red)">⚠️ ${d.debt.toLocaleString('ru-RU')} баллов</div><div class="rwNextMeta">Заработай баллы, чтобы закрыть долг</div>`;return;
+    }
+    const nxt=rs.find(r=>r.pts>avail);
+    if(!rs.length){box.innerHTML=`<div class="rwHeroColLbl">Награды</div><div class="rwNextMeta">Добавь награды в разделе «Изменить»</div>`;return;}
+    if(!nxt){
+      const best=rs[rs.length-1];
+      box.innerHTML=`<div class="rwHeroColLbl">Магазин</div><div class="rwNextName">🎉 Доступны все награды</div><div class="rwNextMeta">Самая дорогая — ${esc(best.name)}</div>`;return;
+    }
+    const pct=Math.min(100,Math.round(avail/nxt.pts*100));
+    box.innerHTML=`<div class="rwHeroColLbl">Ближайшая награда</div>
+      <div class="rwNextName">${esc(nxt.icon||'🎁')} ${esc(nxt.name)}</div>
+      <div class="rwRwTrack" style="margin:7px 0 5px"><div class="rwRwFill" style="width:${pct}%"></div></div>
+      <div class="rwNextMeta">Осталось <b>${(nxt.pts-avail).toLocaleString('ru-RU')}</b> баллов · ${pct}%</div>`;
+  }catch(e){console.warn(e)}
+}
+(function(){
+  const f=window.rwRender;
+  if(typeof f==='function'&&!f.__enh){
+    const w=function(){const r=f.apply(this,arguments);rwEnhance();return r;};
+    w.__enh=true;window.rwRender=w;
+  }
 })();
 </script>
 </body>
