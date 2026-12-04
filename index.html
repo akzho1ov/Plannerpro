@@ -3657,6 +3657,10 @@ body.light-mode .statNavBtn,body.light-mode .statSeg{background:var(--card2)}
 body.light-mode .dashCard{background:var(--card)}
 body.light-mode .db-kpi{background:linear-gradient(135deg,rgba(var(--kc),.14),rgba(var(--kc),.04))}
 @media(max-width:700px){.db-kpi{padding:11px 12px;gap:10px}.db-kpi-val{font-size:23px}.db-kpi-icon{width:36px;height:36px;font-size:16px}.dashSec{margin-top:16px}}
+
+/* kanban: keep the add-button visually separate from scrolled cards */
+.kbCol > .kbAddBtn{margin-top:6px;background:color-mix(in srgb,var(--cc) 5%,var(--card2));position:relative}
+.kbCards{padding-bottom:6px;border-bottom:1px solid color-mix(in srgb,var(--cc) 14%,transparent)}
 </style>
 </head>
 <body>
@@ -10316,7 +10320,7 @@ function kbMigrate(){
     const task=tpD().find(t=>t.id===c.taskId);if(!task)return;
     c.title=task.text||c.title;c.deadline=task.deadline||'';c.done=!!task.done;
     c.desc=task.notes||'';c.labelId=task.labelId||'';c.labelIds=task.labelIds||[];
-    c.subtasks=task.subtasks||[];c.time=task.time||'';c.endTime=task.endTime||'';
+    c.subtasks=task.subtasks||[];c.time=task.time||'';c.endTime=task.endTime||'';c.isRepeat=!!task.repeat;
     if(task.done){c.col='done';return;}
     if(c.col==='focus')return;
     if(c.colLocked)return;
@@ -10430,7 +10434,18 @@ function renderKanban(){
       if(lbl)chips.push(`<span class="kbcChip kbcLbl" style="--lc:${lbl.color}"><i></i>${esc(lbl.name)}</span>`);
       const priN={1:'Высокий',2:'Средний',3:'Низкий'};
       if(c.priority&&priN[c.priority])chips.push(`<span class="kbcChip kbcPri kbcP${c.priority}" title="Приоритет"><i></i>${priN[c.priority]}</span>`);
-      if(c.deadline){
+      const _task=c.taskId?tpD().find(x=>x.id===c.taskId):null;
+      const _rep=_task&&_task.repeat?_task.repeat:'';
+      if(_rep){
+        // recurring task: the stored deadline is just the FIRST occurrence → show the nearest real one
+        const info=getTaskListDueInfo(_task,t0());
+        if(info){
+          const dd=new Date(info.dstr+'T00:00:00');
+          const dl=info.diff===0?(info.done?'сегодня ✓':'сегодня'):info.diff===1?'завтра':`через ${info.diff} д.`;
+          const st=info.diff===0?(info.done?'ok':'today'):info.diff===1?'soon':'far';
+          chips.push(`<span class="kbcChip kbcDl kbcDl-${st}" title="Ближайшее повторение: ${dd.getDate()} ${MG[dd.getMonth()]}">📅 ${dl}</span>`);
+        }
+      } else if(c.deadline){
         const diff=Math.floor((new Date(c.deadline+'T00:00:00')-t0())/86400000);
         const st=c.done?'ok':diff<0?'over':diff===0?'today':diff===1?'soon':'far';
         const dl=diff<0?`${-diff} д. просрочено`:diff===0?'сегодня':diff===1?'завтра':`через ${diff} д.`;
@@ -10438,7 +10453,7 @@ function renderKanban(){
         chips.push(`<span class="kbcChip kbcDl kbcDl-${st}" title="${dd.getDate()} ${MG[dd.getMonth()]}">📅 ${dl}</span>`);
       }
       if(c.time)chips.push(`<span class="kbcChip kbcTm">🕒 ${esc(c.time)}${c.endTime?'–'+esc(c.endTime):''}</span>`);
-      if(c.isRepeat)chips.push(`<span class="kbcChip kbcRep" title="Повторяется">↻</span>`);
+      if(_rep||c.isRepeat){const _rl={daily:'каждый день',weekdays:'по будням',weekly:'каждую неделю',monthly:'каждый месяц'}[_rep]||'повтор';chips.push(`<span class="kbcChip kbcRep" title="Повторяющаяся задача">↻ ${_rl}</span>`);}
       const subs=c.subtasks||[];const subsDone=subs.filter(x=>x.done).length;
       if(subs.length)chips.push(`<span class="kbcChip kbcSub">☑ ${subsDone}/${subs.length}</span>`);
       const subBar=subs.length?`<div class="kbcBar"><i style="width:${Math.round(subsDone/subs.length*100)}%"></i></div>`:'';
