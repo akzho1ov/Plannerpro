@@ -3838,6 +3838,119 @@ body.light-mode .rwHero{background:radial-gradient(520px 200px at 0% 0%,rgba(251
 body.light-mode .htTodayCard{background:var(--card)}
 body.light-mode .htTbl th{background:var(--card2)}
 body.light-mode .htCb{background:#fff}
+
+/* ═══ Rewards v2 ═══ */
+.rwHero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.05fr)}
+@media(max-width:1250px){.rwHero{grid-template-columns:1fr 1fr}.rwHeroMain{grid-column:1/-1}.rwHeroCol{border-left:none;border-top:1px solid var(--border2);padding:12px 0 0}}
+@media(max-width:700px){.rwHero{grid-template-columns:1fr}}
+.rwChipBlue{color:#7db4ff;background:rgba(91,149,255,.14);border:1px solid rgba(91,149,255,.35)}
+.rwHint{color:var(--green);font-weight:700}
+.rwGoalFill{background:linear-gradient(90deg,var(--gold),#fb923c)!important}
+.rwLvlRow{display:flex;align-items:center;gap:12px}
+.rwLvlBadge{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:22px;font-weight:900;color:#1a1200;background:linear-gradient(145deg,#fde68a,#f59e0b);box-shadow:0 0 18px rgba(251,191,36,.3);flex-shrink:0}
+.rwLvlTitle{font-size:15px;font-weight:800;color:var(--text)}
+.rwLvlSub{font-size:11.5px;font-weight:600;color:var(--text2);margin-top:1px}
+.rwLvlFill{background:linear-gradient(90deg,#a78bfa,#f472b6)!important}
+/* today banners */
+.rwTopGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media(max-width:800px){.rwTopGrid{grid-template-columns:1fr}}
+.rwTopCard{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:16px;border:1px solid var(--border2);background:var(--card)}
+.rwTopCta{border-color:rgba(251,191,36,.4);background:linear-gradient(135deg,rgba(251,191,36,.12),rgba(251,191,36,.03))}
+.rwTopIco{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;background:var(--card2);border:1px solid var(--border);flex-shrink:0}
+.rwTopBody{flex:1;min-width:0}
+.rwTopTitle{font-size:13.5px;font-weight:800;color:var(--text)}
+.rwTopSub{font-size:12px;color:var(--text2);margin-top:3px;line-height:1.45}.rwTopSub b{color:var(--text)}
+.rwTopBtn{margin-top:9px;padding:6px 14px;border-radius:10px;font-size:11.5px;font-weight:800;font-family:var(--font-body);cursor:pointer;border:1px solid var(--border3);background:var(--card2);color:var(--text2);transition:.15s}
+.rwTopBtn:hover{border-color:var(--gold);color:var(--gold)}
+.rwTopBtn.on{background:var(--gold);color:#1a1200;border-color:var(--gold)}
+.rwTopBtn.on:hover{filter:brightness(1.08);color:#1a1200}
+/* shop extras */
+.rwCatBar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.rwCatBar:empty{display:none}
+.rwCatBtn{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;font-family:var(--font-body);cursor:pointer;color:var(--text2);background:var(--card);border:1px solid var(--border2);transition:.15s}
+.rwCatBtn:hover{border-color:var(--gold);color:var(--gold)}
+.rwCatBtn.on{background:var(--golddim);border-color:rgba(251,191,36,.5);color:var(--gold)}
+.rwPinBtn{width:32px;height:32px;border-radius:10px;border:1px solid var(--border2);background:var(--card2);color:var(--muted);font-size:17px;cursor:pointer;flex-shrink:0;line-height:1;transition:.15s;font-family:var(--font-body)}
+.rwPinBtn:hover{color:var(--gold);border-color:var(--gold)}
+.rwPinBtn.on{color:#1a1200;background:var(--gold);border-color:var(--gold)}
+.rwReward.rwPinned{border-color:rgba(251,191,36,.55);box-shadow:0 0 0 1px rgba(251,191,36,.25),0 0 22px rgba(251,191,36,.12)}
+.rwPriceRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 16px 12px}
+.rwPriceRow .rwPrice{font-size:13.5px}
+.rwEta{font-size:11.5px;font-weight:700;color:var(--text2);text-align:right}
+.rwRefundBtn{border:1px solid var(--border2);background:var(--card2);color:var(--text2);border-radius:8px;padding:3px 9px;font-size:10.5px;font-weight:700;cursor:pointer;font-family:var(--font-body);flex-shrink:0;transition:.15s}
+.rwRefundBtn:hover{border-color:var(--green);color:var(--green)}
+.rwLogSpecial{border-color:rgba(251,191,36,.25)}
+/* stats */
+.rwSec{display:flex;align-items:center;gap:10px;margin:22px 2px 10px;font-size:11.5px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--text2)}
+.rwSec::before{content:'';width:4px;height:14px;border-radius:3px;background:var(--gold)}
+.rwSec em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:none;color:var(--muted)}
+.rwKpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.rwKpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rwCard{padding:16px;border-radius:18px;border:1px solid var(--border2);background:var(--card)}
+.rwBars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;align-items:end}
+.rwBarCol{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.rwBarVal{font-size:10px;font-weight:700;color:var(--muted);height:13px;font-family:var(--font-mono)}
+.rwBarTrack{position:relative;width:100%;height:120px;display:flex;align-items:flex-end;border-radius:8px;background:rgba(255,255,255,.04);overflow:hidden}
+.rwBar{width:100%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#8ea2ff,#5b7dff);min-height:0;transition:height .5s}
+.rwBar.goalhit{background:linear-gradient(180deg,#fcd34d,#f59e0b)}
+.rwBar.perfect{background:linear-gradient(180deg,#34f0c0,#0fb88a)}
+.rwGoalLine{position:absolute;left:0;right:0;height:0;border-top:1.5px dashed rgba(251,191,36,.55);z-index:2}
+.rwBarStar{height:14px;font-size:10px;line-height:14px}
+.rwBarLbl{font-size:9.5px;color:var(--muted);text-align:center;line-height:1.25;font-weight:700}
+.rwBarCol.today .rwBarLbl{color:var(--gold)}
+.rwBarLegend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:11px;color:var(--muted);font-weight:600}
+.rwBarLegend i.lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.lg.a{background:#6f8bff}.lg.b{background:#f59e0b}.lg.c{background:#12e8ac}.lg.d{background:none;border-top:2px dashed rgba(251,191,36,.7);height:0;border-radius:0}
+@media(max-width:700px){.rwBars{gap:3px}.rwBarVal{font-size:8px}.rwBarLbl{font-size:8px}.rwBarTrack{height:90px}}
+.rwWkHead{font-size:13px;color:var(--text2)}.rwWkHead b{font-size:20px;color:var(--text);font-family:var(--font-display);margin-right:4px}
+.rwWkDays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.rwWkDay{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;border-radius:12px;background:var(--card2);border:1px solid var(--border);font-size:10.5px;color:var(--muted);font-weight:700}
+.rwWkDay b{font-size:15px;line-height:1;height:16px;color:var(--text2)}
+.rwWkDay.ok{background:rgba(15,221,170,.12);border-color:rgba(15,221,170,.4);color:var(--green)}
+.rwWkDay.today{border-color:var(--gold)}
+.rwWkDay.fut{opacity:.45}
+.rwLadder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rwLadder .rwMultRow{margin:0;flex-direction:column;gap:2px;text-align:center;padding:12px 6px}
+@media(max-width:700px){.rwLadder{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rwAchGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:6px}
+.rwAch{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;border:1px solid var(--border);background:var(--card);opacity:.6;transition:.2s}
+.rwAch.on{opacity:1;border-color:rgba(251,191,36,.4);background:linear-gradient(135deg,rgba(251,191,36,.1),var(--card) 60%)}
+.rwAchIco{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;background:var(--card2);border:1px solid var(--border);flex-shrink:0;filter:grayscale(1)}
+.rwAch.on .rwAchIco{filter:none;border-color:rgba(251,191,36,.45);box-shadow:0 0 14px rgba(251,191,36,.18)}
+.rwAchBody{min-width:0;flex:1}
+.rwAchName{font-size:13px;font-weight:800;color:var(--text)}
+.rwAchDesc{font-size:11px;color:var(--text2);margin-top:1px;line-height:1.3}
+.rwAchDate{font-size:10.5px;font-weight:700;color:var(--muted);margin-top:4px}
+.rwAch.on .rwAchDate{color:var(--gold)}
+.rwAchBar{height:4px;border-radius:4px;background:var(--border2);overflow:hidden;margin-top:6px}
+.rwAchBar i{display:block;height:100%;background:linear-gradient(90deg,var(--purple),#a78bfa);border-radius:4px}
+/* settings */
+.rwCfgCard{padding:16px 18px;border-radius:18px;border:1px solid var(--border2);background:var(--card);margin-bottom:18px}
+.rwCfgHead{font-size:13px;font-weight:800;color:var(--text);margin-bottom:12px}
+.rwCfgGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.rwCfgGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rwCfgItem{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--border)}
+.rwCfgLbl{font-size:11.5px;font-weight:700;color:var(--text2)}
+.rwCfgItem input{width:100%;border:none;background:transparent;color:var(--text);font-family:var(--font-display);font-size:20px;font-weight:800;outline:none;padding:0}
+.rwCfgItem:focus-within{border-color:var(--gold)}
+.rwCfgHint{font-size:10.5px;color:var(--muted)}
+.rwCfgAuto{margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.rwCfgAuto .rwCfgGrid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px;max-width:520px}
+.rwDim{opacity:.45;pointer-events:none}
+.rwSwitch{display:flex;align-items:center;gap:12px;cursor:pointer}
+.rwSwitch input{position:absolute;opacity:0;pointer-events:none}
+.rwSwitchTrack{width:44px;height:26px;border-radius:26px;background:var(--border2);position:relative;transition:.2s;flex-shrink:0}
+.rwSwitchTrack::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.rwSwitch input:checked + .rwSwitchTrack{background:var(--green)}
+.rwSwitch input:checked + .rwSwitchTrack::after{left:21px}
+.rwSwitchTxt{display:flex;flex-direction:column;gap:2px}
+.rwSwitchTxt b{font-size:13.5px;color:var(--text)}
+.rwSwitchTxt small{font-size:11.5px;color:var(--text2);line-height:1.35}
+/* confetti */
+.rwConfetti{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
+.rwConfetti i{position:absolute;top:-24px;border-radius:2px;animation:rwFall linear forwards}
+@keyframes rwFall{to{transform:translateY(108vh) rotate(720deg);opacity:.85}}
+body.light-mode .rwTopCard,body.light-mode .rwCard,body.light-mode .rwCfgCard{background:var(--card)}
 </style>
 </head>
 <body>
@@ -5202,14 +5315,18 @@ body.light-mode .htCb{background:#fff}
         <div class="rwPts" id="rw-pts">0</div>
         <div class="rwHeroChips">
           <div class="rwStreak">🔥 <span id="rw-streak">0 дней</span></div>
+          <div id="rw-shield" class="rwChip rwChipBlue" style="display:none" title="Щит спасает серию от одного пропущенного дня"></div>
           <div id="rw-mult" class="rwChip rwChipGreen" style="display:none"></div>
           <div id="rw-debt" class="rwChip rwChipRed" style="display:none"></div>
         </div>
       </div>
     </div>
+    <div class="rwHeroCol" id="rw-level"></div>
     <div class="rwHeroCol">
-      <div class="rwHeroColLbl">Обязательные сегодня</div>
-      <div class="rwProgRow"><span id="rw-hero-hint">&nbsp;</span><span id="rw-mand-txt">0 / 5</span></div>
+      <div class="rwHeroColLbl">Сегодня</div>
+      <div class="rwProgRow"><span>Баллы дня</span><span id="rw-goal-txt">0 / 60</span></div>
+      <div class="rwProgTrack"><div class="rwProgFill rwGoalFill" id="rw-goal-bar" style="width:0%"></div></div>
+      <div class="rwProgRow" style="margin-top:12px"><span>Обязательные <span id="rw-hero-hint" class="rwHint"></span></span><span id="rw-mand-txt">0 / 5</span></div>
       <div class="rwProgTrack"><div class="rwProgFill" id="rw-mand-bar" style="width:0%"></div></div>
     </div>
     <div class="rwHeroCol rwNext" id="rw-next"></div>
@@ -5224,6 +5341,7 @@ body.light-mode .htCb{background:#fff}
   </div>
   <!-- TODAY -->
   <div class="rwPane on" id="rwp-today">
+    <div id="rw-top-out"></div>
     <div class="rwInfoBox" id="rw-mult-info">Стрик 0 дней — x1.0. Выполни все обязательные чтобы стрик рос!</div>
     <div id="rw-tasks-out"></div>
   </div>
@@ -5233,26 +5351,12 @@ body.light-mode .htCb{background:#fff}
     <div id="rw-debt-warn" style="display:none;margin-bottom:10px">
       <div style="background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);border-radius:var(--r2);padding:10px 14px;font-size:11px;color:var(--red);font-weight:600">⚠️ Есть долг <span id="rw-debt-amt">0</span> баллов — сначала закрой его зарабатывая баллы</div>
     </div>
+    <div id="rw-shop-filter" class="rwCatBar"></div>
     <div id="rw-rewards-out"></div>
   </div>
   <!-- STATS -->
   <div class="rwPane" id="rwp-stats">
-    <div class="rwStatGrid">
-      <div class="rwStatCard"><div class="rwStatVal" style="color:var(--gold)" id="rw-st-total">0</div><div class="rwStatLbl">Всего заработано</div></div>
-      <div class="rwStatCard"><div class="rwStatVal" style="color:var(--orange)" id="rw-st-streak">0</div><div class="rwStatLbl">Стрик дней</div></div>
-      <div class="rwStatCard"><div class="rwStatVal" style="color:var(--green)" id="rw-st-today">0</div><div class="rwStatLbl">Задач сегодня</div></div>
-      <div class="rwStatCard"><div class="rwStatVal" style="color:var(--red)" id="rw-st-debt">0</div><div class="rwStatLbl">Долг</div></div>
-    </div>
-    <div class="secLbl">Множитель стрика</div>
-    <div id="rw-mult-table"></div>
-    <div class="secLbl" style="margin-top:14px">Правила</div>
-    <div class="rwInfoBox">
-      <b>Обязательные задачи</b> — выполни все за день → стрик +1, множитель растёт<br>
-      <b>Пропустил обязательные</b> — стрик сброшен в 0<br>
-      <b>Взял награду без баллов</b> — штраф x2 уходит в долг<br>
-      <b>Долг есть</b> — новые награды недоступны, сначала закрой долг<br>
-      <b>Будь честен с собой</b> — система работает только так
-    </div>
+    <div id="rw-stats-out"></div>
   </div>
   <!-- HISTORY -->
   <div class="rwPane" id="rwp-history">
@@ -5260,6 +5364,7 @@ body.light-mode .htCb{background:#fff}
   </div>
   <!-- EDIT -->
   <div class="rwPane" id="rwp-edit">
+    <div id="rw-settings-out"></div>
     <div class="rwEditSection">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
         <div class="secLbl" style="margin:0">Задачи</div>
@@ -14471,7 +14576,8 @@ function rwD(){
     pts:0,debt:0,streak:0,totalEarned:0,
     completedToday:[],qtyToday:{},history:[],lastDate:null,
     tasks:JSON.parse(JSON.stringify(RW_DEFAULT_TASKS)),
-    rewards:JSON.parse(JSON.stringify(RW_DEFAULT_REWARDS))
+    rewards:JSON.parse(JSON.stringify(RW_DEFAULT_REWARDS)),
+    shields:0,days:{},ach:{}
   };
   if(!G.rewardSys.qtyToday)G.rewardSys.qtyToday={};
   if(!Array.isArray(G.rewardSys.completedToday))G.rewardSys.completedToday=[];
@@ -14486,24 +14592,6 @@ function rwD(){
     console.info('[rwD] rewards were empty — restored defaults');
   }
   return G.rewardSys;
-}
-
-function rwCheckReset(){
-  const d=rwD();const today=dk(t0());
-  // ── BUG FIX: only save when date actually changed ──
-  // Before: always called saveD() → caused infinite save loop → yellow dot forever
-  if(d.lastDate===today)return; // nothing changed, skip
-  if(d.lastDate&&d.lastDate!==today){
-    const mand=d.tasks.filter(t=>t.type==='ob');
-    const mandDone=mand.every(t=>d.completedToday.includes(t.id));
-    if(!mandDone&&d.completedToday.length>0){
-      d.streak=0;
-      rwNotif('Стрик сброшен — вчера не все обязательные выполнены','error');
-    }
-    d.completedToday=[];d.qtyToday={};
-  }
-  d.lastDate=today;
-  saveD(); // only called once per day (when date changes)
 }
 
 function rwGetMult(){
@@ -14528,6 +14616,7 @@ function rwTab(name,btn){
 
 function rwRender(){
   rwCheckReset();
+  rwEngine();
   const d=rwD();
   const avail=rwGetAvail();
   const mult=rwGetMult();
@@ -14616,36 +14705,6 @@ function rwRenderTasks(){
   document.getElementById('rw-tasks-out').innerHTML=html;
 }
 
-function rwRenderRewards(){
-  const d=rwD();const avail=rwGetAvail();
-  let html='';
-  d.rewards.forEach(r=>{
-    const pct=Math.min(100,Math.round(avail/r.pts*100));
-    const canAfford=avail>=r.pts&&d.debt===0;
-    const hasDebt=d.debt>0;
-    const btnClass=canAfford?'rwCanClaim':hasDebt?'rwCantClaim':'rwDebtClaim';
-    const btnText=canAfford?'Взять награду':hasDebt?'Есть долг':'Взять со штрафом x2';
-    const left=Math.max(0,r.pts-avail);
-    html+=`<div class="rwReward${canAfford?' rwAfford':''}">
-      <div class="rwRewardTop">
-        <div class="rwRewardIcon">${esc(r.icon||'🎁')}</div>
-        <div class="rwRewardInfo">
-          <div class="rwRewardName">${esc(r.name)}</div>
-          <div class="rwRewardCat">${esc(r.cat||'Награда')}</div>
-        </div>
-        <div class="rwPrice">🪙 ${r.pts.toLocaleString('ru-RU')}</div>
-      </div>
-      <div class="rwRewardBottom">
-        <div class="rwRwTrack"><div class="rwRwFill" style="width:${pct}%"></div></div>
-        <div class="rwRwMeta"><span>${canAfford?'Хватает баллов ✓':`Не хватает ${left.toLocaleString('ru-RU')}`}</span><span>${pct}%</span></div>
-        <button class="rwRewardClaim ${btnClass}" onclick="rwClaim('${r.id}')">${btnText}</button>
-      </div>
-    </div>`;
-  });
-  html=html?`<div class="rwShopGrid">${html}</div>`:'';
-  document.getElementById('rw-rewards-out').innerHTML=html||'<div style="font-size:11px;color:var(--muted);padding:16px 0">Нет наград. Добавь в разделе Изменить.</div>';
-}
-
 function rwQtyChange(id,delta){
   const d=rwD();const task=d.tasks.find(t=>t.id===id);if(!task)return;
   const maxQty=task.maxQty||1;const mult=rwGetMult();
@@ -14687,53 +14746,16 @@ function rwToggle(id){
     d.pts=Math.max(0,d.pts-earned);d.totalEarned=Math.max(0,d.totalEarned-earned);
     rwLog(task.name,-earned);rwNotif('Задача отменена','warn');
   } else {
-    const wasMand=mand.every(t=>d.completedToday.includes(t.id));
     d.completedToday.push(id);d.pts+=earned;d.totalEarned+=earned;
     rwLog(task.name,earned);
-    const isMand=mand.every(t=>d.completedToday.includes(t.id));
-    if(!wasMand&&isMand){
-      d.streak+=1;rwNotif('🔥 Все обязательные! Стрик '+d.streak+' дней!','success');
-    } else {
-      rwNotif('+'+(mult>1?task.pts+'×'+mult+'='+earned:earned)+' баллов','success');
-    }
-  }
-  saveD();rwRender();
-}
-
-function rwClaim(id){
-  const d=rwD();const r=d.rewards.find(x=>x.id===id);if(!r)return;
-  if(d.debt>0){rwNotif('Сначала закрой долг!','error');return;}
-  const avail=rwGetAvail();
-  if(avail>=r.pts){
-    d.pts-=r.pts;rwLog('Награда: '+r.name,-r.pts);
-    rwNotif('Получена: '+r.name+' 🎉','success');
-  } else {
-    const pen=r.pts*2;d.debt+=pen;rwLog('ДОЛГ: '+r.name+' (штраф x2)',-pen);
-    rwNotif('Штраф! Долг +'+pen+' баллов','error');
+    rwNotif('+'+(mult>1?task.pts+'×'+mult+'='+earned:earned)+' баллов','success');
   }
   saveD();rwRender();
 }
 
 function rwLog(name,pts){
   const d=rwD();const today=dk(t0());
-  d.history=[{date:today,name,pts},...d.history.slice(0,199)];
-}
-
-function rwRenderStats(){
-  const d=rwD();const mult=rwGetMult();
-  document.getElementById('rw-st-total').textContent=d.totalEarned.toLocaleString('ru-RU');
-  document.getElementById('rw-st-streak').textContent=d.streak;
-  document.getElementById('rw-st-today').textContent=d.completedToday.length;
-  document.getElementById('rw-st-debt').textContent=d.debt.toLocaleString('ru-RU');
-  let html='';
-  RW_MULTS.forEach(m=>{
-    const active=d.streak>=m.days;
-    html+=`<div class="rwMultRow${active?' active':''}">
-      <span class="rwMultDays">${m.days}+ дней${active?' ✓':''}</span>
-      <span class="rwMultX">x${m.x}</span>
-    </div>`;
-  });
-  document.getElementById('rw-mult-table').innerHTML=html;
+  d.history=[{date:today,name,pts},...d.history.slice(0,399)];
 }
 
 function rwRenderLog(){
@@ -14745,12 +14767,13 @@ function rwRenderLog(){
   </div>`;
   d.history.slice(0,200).forEach((e,i)=>{
     const pos=e.pts>0;
-    html+=`<div class="rwLogItem" style="position:relative">
+    const refundBtn=(/^(Награда:|ДОЛГ:)/.test(e.name))?`<button class="rwRefundBtn" onclick="rwRefund(${i})" title="Отменить и вернуть баллы">↩ вернуть</button>`:'';
+    html+=`<div class="rwLogItem${e.bonus||e.auto?' rwLogSpecial':''}" style="position:relative">
       <div class="rwLogDot ${pos?'rwLogPos':'rwLogNeg'}"></div>
       <div class="rwLogName">${esc(e.name)}</div>
       <div class="rwLogDate">${e.date}</div>
       <div class="rwLogPts ${pos?'rwLogPtsP':'rwLogPtsN'}">${pos?'+':''}${e.pts}</div>
-      <button onclick="rwDeleteLogEntry(${i})" style="border:none;background:none;color:var(--muted);font-size:15px;cursor:pointer;padding:0 4px;line-height:1;flex-shrink:0;transition:.15s" title="Удалить запись" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--muted)'">×</button>
+      ${refundBtn}<button onclick="rwDeleteLogEntry(${i})" style="border:none;background:none;color:var(--muted);font-size:15px;cursor:pointer;padding:0 4px;line-height:1;flex-shrink:0;transition:.15s" title="Удалить запись" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--muted)'">×</button>
     </div>`;
   });
   el.innerHTML=html;
@@ -14908,7 +14931,7 @@ function rwAdjust(field){
 
 async function rwResetDay(){
   if(!await appConfirm('Сбросить выполненные задачи сегодня?',{title:'Сбросить день',danger:false}))return;
-  const d=rwD();d.completedToday=[];saveD();rwRender();rwNotif('День сброшен','warn');
+  const d=rwD();d.completedToday=[];d.qtyToday={};saveD();rwRender();rwNotif('День сброшен','warn');
 }
 
 async function rwResetAll(){
@@ -22446,38 +22469,422 @@ function dashEnhance(){
 })();
 </script>
 
+
+
 <script>
-/* Rewards: hero hint + next reward */
+/* ═══════════════════════════════════════════════════════════════
+   REWARDS v2 — engine (streak, shields, levels, goals, bonuses,
+   auto-points, achievements) + UI helpers
+═══════════════════════════════════════════════════════════════ */
+const RW_CFG_DEFAULT={goal:60,perfectBonus:10,goalBonus:5,weekBonus:50,auto:false,autoTaskPts:3,autoHabitPts:2};
+function rwCfg(){const d=rwD();d.cfg=Object.assign({},RW_CFG_DEFAULT,d.cfg||{});return d.cfg;}
+function rwDaysBetween(a,b){return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000);}
+function rwWeekKey(ds){const x=new Date(ds+'T00:00:00');x.setDate(x.getDate()-((x.getDay()+6)%7));return dk(x);}
+function rwWeekDates(ds){const m=new Date(rwWeekKey(ds)+'T00:00:00');return Array.from({length:7},(_,i)=>{const x=new Date(m);x.setDate(m.getDate()+i);return dk(x);});}
+function rwWeekPerfect(d,ds){return rwWeekDates(ds).filter(k=>d.days&&d.days[k]&&d.days[k].p).length;}
+function rwThr(L){return L<=1?0:Math.round(100*Math.pow(L-1,1.7));}
+function rwLevelInfo(xp){
+  let L=1;while(rwThr(L+1)<=xp&&L<99)L++;
+  const cur=rwThr(L),nxt=rwThr(L+1);
+  const T=[[18,'Легенда','🏆'],[12,'Эксперт','💎'],[8,'Мастер','🥇'],[5,'Практик','⚔️'],[3,'Ученик','📘'],[1,'Новичок','🌱']].find(x=>L>=x[0]);
+  return{lvl:L,xp,cur,nxt,pct:Math.max(0,Math.min(100,Math.round((xp-cur)/(nxt-cur)*100))),title:T[1],icon:T[2]};
+}
+const RW_ACH=[
+  {id:'first',icon:'🌱',name:'Первые баллы',desc:'Заработай первые баллы',t:1,val:d=>d.totalEarned},
+  {id:'s3',icon:'🔥',name:'Разгон',desc:'Серия 3 дня',t:3,val:d=>d.bestStreak||0},
+  {id:'s7',icon:'🔥',name:'Неделя огня',desc:'Серия 7 дней',t:7,val:d=>d.bestStreak||0},
+  {id:'s14',icon:'💪',name:'Две недели',desc:'Серия 14 дней',t:14,val:d=>d.bestStreak||0},
+  {id:'s30',icon:'🏆',name:'Месяц силы',desc:'Серия 30 дней',t:30,val:d=>d.bestStreak||0},
+  {id:'pd1',icon:'⭐',name:'Идеальный день',desc:'Выполни все обязательные',t:1,val:d=>d.perfectDays||0},
+  {id:'pd10',icon:'🌟',name:'10 идеальных дней',desc:'Идеальных дней всего',t:10,val:d=>d.perfectDays||0},
+  {id:'g7',icon:'🎯',name:'Снайпер',desc:'Выполни цель дня 7 раз',t:7,val:d=>d.goalDays||0},
+  {id:'bd',icon:'⚡',name:'Рекордный день',desc:'100+ баллов за день',t:100,val:d=>d.bestDay||0},
+  {id:'w1',icon:'📅',name:'Идеальная неделя',desc:'Выполни челлендж недели',t:1,val:d=>d.weekWins||0},
+  {id:'p1000',icon:'💰',name:'Тысячник',desc:'Заработай 1 000 баллов',t:1000,val:d=>d.totalEarned},
+  {id:'p5000',icon:'💎',name:'Пять тысяч',desc:'Заработай 5 000 баллов',t:5000,val:d=>d.totalEarned},
+  {id:'p10000',icon:'👑',name:'Десять тысяч',desc:'Заработай 10 000 баллов',t:10000,val:d=>d.totalEarned},
+  {id:'c1',icon:'🎁',name:'Первая награда',desc:'Получи награду из магазина',t:1,val:d=>d.claimedCount||0},
+  {id:'c5',icon:'🛍',name:'Коллекционер',desc:'Получи 5 наград',t:5,val:d=>d.claimedCount||0},
+  {id:'sh',icon:'🛡',name:'Серия спасена',desc:'Щит защитил твою серию',t:1,val:d=>d.shieldUsed||0},
+  {id:'l5',icon:'📘',name:'Уровень 5',desc:'Достигни 5 уровня',t:5,val:d=>d.level||1},
+  {id:'l10',icon:'🥇',name:'Уровень 10',desc:'Достигни 10 уровня',t:10,val:d=>d.level||1},
+];
+
+/* ── day rollover: shields + streak protection ── */
+function rwCheckReset(){
+  const d=rwD();const today=dk(t0());
+  if(d.lastDate===today)return;
+  if(d.lastDate){
+    const gap=Math.max(1,rwDaysBetween(d.lastDate,today));
+    const mand=d.tasks.filter(t=>t.type==='ob');
+    const mandDone=mand.length===0||mand.every(t=>d.completedToday.includes(t.id));
+    const misses=mand.length?((mandDone?0:1)+(gap-1)):0;
+    if(misses>0&&d.streak>0){
+      const sh=d.shields||0;
+      if(sh>=misses){
+        d.shields=sh-misses;d.shieldUsed=(d.shieldUsed||0)+misses;
+        rwNotif('🛡 Щит спас серию '+d.streak+' дн. (осталось щитов: '+d.shields+')','warn');
+      } else {
+        d.streak=0;
+        rwNotif(gap>1?'Серия сброшена — были пропущенные дни':'Серия сброшена — вчера не все обязательные выполнены','error');
+      }
+    }
+    d.completedToday=[];d.qtyToday={};d.streakDate=null;
+  }
+  d.lastDate=today;
+  saveD();
+}
+
+function rwTodayEarned(){
+  const d=rwD(),today=dk(t0());
+  return d.history.filter(e=>e.date===today&&!e.bonus&&!/^(Награда:|ДОЛГ:)/.test(e.name)).reduce((a,e)=>a+e.pts,0);
+}
+function rwPace(){
+  const d=rwD();let sum=0,n=0;
+  for(let i=0;i<=7;i++){const x=new Date(t0());x.setDate(x.getDate()-i);const r=(d.days||{})[dk(x)];if(r&&(i>0||r.e>0)){sum+=r.e;n++;}}
+  return n?sum/n:0;
+}
+function rwLogBonus(name,pts,kind){const d=rwD();d.history=[{date:dk(t0()),name,pts,bonus:kind},...d.history.slice(0,399)];}
+function rwRemoveBonus(kind){const d=rwD(),today=dk(t0());const i=d.history.findIndex(e=>e.bonus===kind&&e.date===today);if(i>=0)d.history.splice(i,1);}
+
+/* ── the engine: idempotent, runs on every rwRender ── */
+function rwEngine(){
+  const d=rwD(),cfg=rwCfg(),today=dk(t0());let ch=false;
+  const first=!d.engineInit;
+  const mult=rwGetMult();
+  const mand=d.tasks.filter(t=>t.type==='ob');
+  const mandAll=mand.length>0&&mand.every(t=>d.completedToday.includes(t.id));
+  if(!d.days)d.days={};if(!d.ach)d.ach={};
+  if(d.streakDate===undefined){d.streakDate=mandAll?today:null;ch=true;}   // legacy data: today already counted
+
+  // 1) automatic points from the app's tasks & habits
+  if(cfg.auto){
+    let nT=0,nH=0;
+    try{tpD().forEach(t=>{if(!taskAppearsOnDate(t,today))return;const dn=t.repeat?((t.doneDates||[]).includes(today)):t.done;if(dn)nT++;});}catch(e){}
+    try{const n=t0();const m=G[`ht_${n.getFullYear()}_${n.getMonth()}`];if(m&&m.habits)m.habits.forEach((h,hi)=>{if(m.checks&&(m.checks[`${hi}_${n.getDate()}`]||m.checks[`${hi}_${today}`]))nH++;});}catch(e){}
+    const target=Math.round((nT*cfg.autoTaskPts+nH*cfg.autoHabitPts)*mult);
+    const a=(d.auto&&d.auto.date===today)?d.auto:(d.auto={date:today,earned:0,t:0,h:0});
+    if(a.earned!==target||a.t!==nT||a.h!==nH){
+      const diff=target-a.earned;
+      d.pts=Math.max(0,d.pts+diff);d.totalEarned=Math.max(0,d.totalEarned+diff);
+      a.earned=target;a.t=nT;a.h=nH;
+      const i=d.history.findIndex(e=>e.auto&&e.date===today);if(i>=0)d.history.splice(i,1);
+      if(target>0)d.history.unshift({date:today,name:`Авто: задачи ${nT} · привычки ${nH}`,pts:target,auto:true});
+      ch=true;
+    }
+  }
+
+  // 2) streak: +1 once per day, revoked if the day stops being perfect
+  if(mandAll&&d.streakDate!==today){
+    d.streak+=1;d.streakDate=today;ch=true;
+    if(d.streak>(d.bestStreak||0))d.bestStreak=d.streak;
+    if(!first){
+      if(d.streak%7===0&&(d.shields||0)<2&&d.shieldGrantedFor!==d.streak){d.shields=(d.shields||0)+1;d.shieldGrantedFor=d.streak;rwNotif('🛡 Серия '+d.streak+' дн.! Получен щит','success');}
+      else rwNotif('🔥 Все обязательные! Серия '+d.streak+' дн.','success');
+      rwConfetti();
+    }
+  } else if(!mandAll&&d.streakDate===today){
+    if(d.shieldGrantedFor===d.streak&&(d.shields||0)>0){d.shields--;d.shieldGrantedFor=0;}
+    d.streak=Math.max(0,d.streak-1);d.streakDate=null;ch=true;
+  }
+  if((d.bestStreak||0)<d.streak){d.bestStreak=d.streak;ch=true;}
+
+  // 3) bonuses (perfect day / daily goal)
+  const bt=(d.bonusToday&&d.bonusToday.date===today)?d.bonusToday:(d.bonusToday={date:today,perfect:false,goal:false},ch=true,d.bonusToday);
+  if(mandAll&&!bt.perfect){
+    bt.perfect=true;bt.pAmt=cfg.perfectBonus;d.pts+=bt.pAmt;d.totalEarned+=bt.pAmt;d.perfectDays=(d.perfectDays||0)+1;
+    if(bt.pAmt)rwLogBonus('Бонус: идеальный день',bt.pAmt,'perfect');ch=true;
+  } else if(!mandAll&&bt.perfect){
+    bt.perfect=false;d.pts=Math.max(0,d.pts-(bt.pAmt||0));d.totalEarned=Math.max(0,d.totalEarned-(bt.pAmt||0));d.perfectDays=Math.max(0,(d.perfectDays||0)-1);rwRemoveBonus('perfect');ch=true;
+  }
+  const earned=rwTodayEarned();
+  const goalHit=cfg.goal>0&&earned>=cfg.goal;
+  if(goalHit&&!bt.goal){
+    bt.goal=true;bt.gAmt=cfg.goalBonus;d.pts+=bt.gAmt;d.totalEarned+=bt.gAmt;d.goalDays=(d.goalDays||0)+1;
+    if(bt.gAmt)rwLogBonus('Бонус: цель дня выполнена',bt.gAmt,'goal');
+    if(!first){rwNotif('🎯 Цель дня выполнена!'+(bt.gAmt?' +'+bt.gAmt:''),'success');rwConfetti();}
+    ch=true;
+  } else if(!goalHit&&bt.goal){
+    bt.goal=false;d.pts=Math.max(0,d.pts-(bt.gAmt||0));d.totalEarned=Math.max(0,d.totalEarned-(bt.gAmt||0));d.goalDays=Math.max(0,(d.goalDays||0)-1);rwRemoveBonus('goal');ch=true;
+  }
+
+  // 4) day record (chart, pace, weekly challenge)
+  const np={e:rwTodayEarned(),p:mandAll?1:0,g:bt.goal?1:0};
+  const rec=d.days[today];
+  if(!rec||rec.e!==np.e||rec.p!==np.p||rec.g!==np.g){d.days[today]=np;ch=true;}
+  if(np.e>(d.bestDay||0)){d.bestDay=np.e;ch=true;}
+  const keys=Object.keys(d.days);
+  if(keys.length>150){keys.sort().slice(0,keys.length-120).forEach(k=>delete d.days[k]);ch=true;}
+
+  // 5) weekly challenge
+  const wk=rwWeekKey(today);
+  if(rwWeekPerfect(d,today)>=5&&d.weekBonusKey!==wk){
+    d.weekBonusKey=wk;d.weekWins=(d.weekWins||0)+1;
+    d.pts+=cfg.weekBonus;d.totalEarned+=cfg.weekBonus;
+    if(cfg.weekBonus)rwLogBonus('Бонус: идеальная неделя',cfg.weekBonus,'week');
+    if(!first){rwNotif('🏁 Челлендж недели выполнен! +'+cfg.weekBonus,'success');rwConfetti();}
+    ch=true;
+  }
+
+  // 6) level + achievements
+  const li=rwLevelInfo(d.totalEarned);
+  if(d.level===undefined){d.level=li.lvl;ch=true;}
+  else if(li.lvl>d.level){d.level=li.lvl;ch=true;rwNotif('🎉 Уровень '+li.lvl+' — '+li.title+'!','success');rwConfetti();}
+  else if(li.lvl<d.level){d.level=li.lvl;ch=true;}
+  const fresh=[];
+  RW_ACH.forEach(a=>{if(!d.ach[a.id]&&a.val(d)>=a.t){d.ach[a.id]=today;fresh.push(a);ch=true;}});
+  if(fresh.length&&!first){rwNotif('🏅 Достижение: '+fresh[0].name,'success');rwConfetti();}
+  if(first){d.engineInit=true;ch=true;}
+  if(ch)saveD();
+}
+
+/* ── confetti ── */
+function rwConfetti(){
+  try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){}
+  const colors=['#fbbf24','#12e8ac','#a78bfa','#f472b6','#60a5fa','#fb923c'];
+  const box=document.createElement('div');box.className='rwConfetti';
+  for(let i=0;i<48;i++){
+    const p=document.createElement('i');
+    p.style.cssText=`left:${Math.random()*100}%;background:${colors[i%6]};width:${6+Math.random()*6}px;height:${9+Math.random()*9}px;animation-delay:${Math.random()*.3}s;animation-duration:${1.2+Math.random()*1}s`;
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);setTimeout(()=>box.remove(),2600);
+}
+
+/* ── settings ── */
+function rwSetCfg(key,val){
+  const d=rwD(),cfg=rwCfg();
+  if(key==='auto')cfg.auto=!!val;
+  else{const n=Math.max(0,Math.round(parseFloat(val)||0));cfg[key]=n;}
+  d.cfg=cfg;saveD();rwRender();rwRenderSettings();
+  rwNotif(key==='auto'?(cfg.auto?'⚡ Автобаллы включены':'Автобаллы выключены'):'Сохранено','success');
+}
+function rwRenderSettings(){
+  const el=document.getElementById('rw-settings-out');if(!el)return;
+  const c=rwCfg();
+  const num=(k,lbl,hint)=>`<label class="rwCfgItem"><span class="rwCfgLbl">${lbl}</span><input type="number" min="0" inputmode="numeric" value="${c[k]}" onchange="rwSetCfg('${k}',this.value)">${hint?`<span class="rwCfgHint">${hint}</span>`:''}</label>`;
+  el.innerHTML=`<div class="rwCfgCard">
+    <div class="rwCfgHead">⚙️ Настройки системы</div>
+    <div class="rwCfgGrid">
+      ${num('goal','Цель дня, баллов','0 — отключить')}
+      ${num('perfectBonus','Бонус: идеальный день','все обязательные')}
+      ${num('goalBonus','Бонус: цель дня','за выполнение цели')}
+      ${num('weekBonus','Бонус: идеальная неделя','5 идеальных дней')}
+    </div>
+    <div class="rwCfgAuto">
+      <label class="rwSwitch"><input type="checkbox" ${c.auto?'checked':''} onchange="rwSetCfg('auto',this.checked)"><span class="rwSwitchTrack"></span><span class="rwSwitchTxt"><b>⚡ Автобаллы</b><small>баллы за задачи из раздела «Задачи» и отметки привычек начисляются сами</small></span></label>
+      <div class="rwCfgGrid ${c.auto?'':'rwDim'}">
+        ${num('autoTaskPts','За выполненную задачу дня','баллов')}
+        ${num('autoHabitPts','За отмеченную привычку','баллов')}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ── shop ── */
+let _rwCat='all',_rwCats=[];
+function rwSetCat(i){_rwCat=i<0?'all':_rwCats[i];rwRenderRewards();}
+function rwTogglePin(id){
+  const d=rwD();const r=d.rewards.find(x=>x.id===id);if(!r)return;
+  const was=!!r.pinned;d.rewards.forEach(x=>{x.pinned=false;});r.pinned=!was;
+  saveD();rwRender();rwNotif(r.pinned?'⭐ Цель закреплена: '+r.name:'Цель откреплена','success');
+}
+function rwRenderRewards(){
+  const d=rwD();const avail=rwGetAvail();const pace=rwPace();
+  _rwCats=[...new Set(d.rewards.map(r=>r.cat||'Другое'))];
+  if(_rwCat!=='all'&&!_rwCats.includes(_rwCat))_rwCat='all';
+  const f=document.getElementById('rw-shop-filter');
+  if(f)f.innerHTML=_rwCats.length>1?`<button class="rwCatBtn${_rwCat==='all'?' on':''}" onclick="rwSetCat(-1)">Все</button>`+_rwCats.map((c,i)=>`<button class="rwCatBtn${_rwCat===c?' on':''}" onclick="rwSetCat(${i})">${esc(c)}</button>`).join(''):'';
+  const list=d.rewards.filter(r=>_rwCat==='all'||(r.cat||'Другое')===_rwCat).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||a.pts-b.pts);
+  let html='';
+  list.forEach(r=>{
+    const pct=Math.min(100,Math.round(avail/r.pts*100));
+    const canAfford=avail>=r.pts&&d.debt===0;
+    const hasDebt=d.debt>0;
+    const btnClass=canAfford?'rwCanClaim':hasDebt?'rwCantClaim':'rwDebtClaim';
+    const btnText=canAfford?'Взять награду':hasDebt?'Есть долг':'Взять со штрафом x2';
+    const left=Math.max(0,r.pts-avail);
+    const eta=(!canAfford&&!hasDebt&&left>0&&pace>0)?` · ≈ ${Math.ceil(left/pace)} дн.`:'';
+    html+=`<div class="rwReward${canAfford?' rwAfford':''}${r.pinned?' rwPinned':''}">
+      <div class="rwRewardTop">
+        <div class="rwRewardIcon">${esc(r.icon||'🎁')}</div>
+        <div class="rwRewardInfo">
+          <div class="rwRewardName">${esc(r.name)}</div>
+          <div class="rwRewardCat">${esc(r.cat||'Награда')}</div>
+        </div>
+        <button class="rwPinBtn${r.pinned?' on':''}" onclick="rwTogglePin('${r.id}')" title="${r.pinned?'Открепить':'Сделать главной целью'}">${r.pinned?'★':'☆'}</button>
+      </div>
+      <div class="rwPriceRow"><span class="rwPrice">🪙 ${r.pts.toLocaleString('ru-RU')}</span><span class="rwEta">${canAfford?'Хватает баллов ✓':`Не хватает ${left.toLocaleString('ru-RU')}${eta}`}</span></div>
+      <div class="rwRewardBottom">
+        <div class="rwRwTrack"><div class="rwRwFill" style="width:${pct}%"></div></div>
+        <div class="rwRwMeta"><span>${avail.toLocaleString('ru-RU')} / ${r.pts.toLocaleString('ru-RU')}</span><span>${pct}%</span></div>
+        <button class="rwRewardClaim ${btnClass}" onclick="rwClaim('${r.id}')">${btnText}</button>
+      </div>
+    </div>`;
+  });
+  document.getElementById('rw-rewards-out').innerHTML=html?`<div class="rwShopGrid">${html}</div>`:'<div style="font-size:12px;color:var(--muted);padding:16px 0">Нет наград. Добавь их во вкладке «Изменить».</div>';
+}
+async function rwClaim(id){
+  const d=rwD();const r=d.rewards.find(x=>x.id===id);if(!r)return;
+  if(d.debt>0){rwNotif('Сначала закрой долг!','error');return;}
+  const avail=rwGetAvail();
+  if(avail>=r.pts){
+    if(!await appConfirm(`Взять «${r.name}» за ${r.pts.toLocaleString('ru-RU')} баллов?\nОстанется: ${(avail-r.pts).toLocaleString('ru-RU')}`,{title:'Взять награду',okText:'Взять'}))return;
+    d.pts-=r.pts;d.claimedCount=(d.claimedCount||0)+1;rwLog('Награда: '+r.name,-r.pts);
+    rwNotif('Получена: '+r.name+' 🎉','success');rwConfetti();
+  } else {
+    const pen=r.pts*2;
+    if(!await appConfirm(`Баллов не хватает. Если взять «${r.name}» сейчас, долг составит ${pen.toLocaleString('ru-RU')} баллов (штраф x2), и награды будут закрыты, пока его не закроешь. Подождать будет выгоднее.`,{title:'Взять со штрафом?',okText:'Взять со штрафом'}))return;
+    d.debt+=pen;rwLog('ДОЛГ: '+r.name+' (штраф x2)',-pen);
+    rwNotif('Штраф! Долг +'+pen+' баллов','error');
+  }
+  saveD();rwRender();
+}
+function rwRefund(idx){
+  const d=rwD();const e=d.history[idx];if(!e)return;
+  if(/^Награда:/.test(e.name)){d.pts+=-e.pts;d.claimedCount=Math.max(0,(d.claimedCount||0)-1);}
+  else if(/^ДОЛГ:/.test(e.name)){d.debt=Math.max(0,d.debt+e.pts);}
+  else return;
+  d.history.splice(idx,1);saveD();rwRender();rwRenderLog();rwNotif('Возвращено ↩','success');
+}
+
+/* ── stats tab ── */
+function rwRenderStats(){
+  const el=document.getElementById('rw-stats-out');if(!el)return;
+  const d=rwD(),cfg=rwCfg(),today=dk(t0()),mult=rwGetMult();
+  const li=rwLevelInfo(d.totalEarned);
+  // 14-day chart
+  const days=Array.from({length:14},(_,i)=>{const x=new Date(t0());x.setDate(x.getDate()-(13-i));return dk(x);});
+  const max=Math.max(cfg.goal*1.15,...days.map(k=>(d.days[k]||{}).e||0),10);
+  const bars=days.map(k=>{
+    const r=d.days[k]||{e:0,p:0,g:0};const x=new Date(k+'T00:00:00');
+    const h=Math.round(Math.max(0,r.e)/max*100);
+    return `<div class="rwBarCol${k===today?' today':''}" title="${k}: ${r.e} баллов${r.p?' · идеальный день':''}">
+      <div class="rwBarVal">${r.e||''}</div>
+      <div class="rwBarTrack">${cfg.goal>0?`<i class="rwGoalLine" style="bottom:${Math.round(cfg.goal/max*100)}%"></i>`:''}<div class="rwBar${r.p?' perfect':''}${r.g?' goalhit':''}" style="height:${Math.max(h,r.e>0?4:0)}%"></div></div>
+      <div class="rwBarStar">${r.p?'⭐':''}</div>
+      <div class="rwBarLbl">${DS[x.getDay()]}<br>${x.getDate()}</div></div>`;
+  }).join('');
+  const last7=days.slice(7);
+  const sum7=last7.reduce((a,k)=>a+((d.days[k]||{}).e||0),0);
+  const perf7=last7.filter(k=>(d.days[k]||{}).p).length;
+  // weekly challenge
+  const wDates=rwWeekDates(today),wPerf=rwWeekPerfect(d,today),wDone=d.weekBonusKey===rwWeekKey(today);
+  const wDots=wDates.map(k=>{const r=d.days[k];const x=new Date(k+'T00:00:00');const fut=k>today;return `<div class="rwWkDay${r&&r.p?' ok':''}${k===today?' today':''}${fut?' fut':''}"><span>${DS[x.getDay()]}</span><b>${r&&r.p?'⭐':(k<today?'·':'')}</b></div>`;}).join('');
+  // multiplier ladder
+  const nextM=RW_MULTS.find(m=>d.streak<m.days);
+  const ladder=RW_MULTS.map(m=>{const a=d.streak>=m.days;return `<div class="rwMultRow${a?' active':''}"><span class="rwMultDays">${m.days}+ дней${a?' ✓':''}</span><span class="rwMultX">x${m.x}</span></div>`;}).join('');
+  // achievements
+  const unlocked=RW_ACH.filter(a=>d.ach[a.id]).length;
+  const ach=RW_ACH.map(a=>{
+    const on=!!d.ach[a.id];const v=Math.min(a.val(d),a.t);const pct=Math.round(v/a.t*100);
+    return `<div class="rwAch${on?' on':''}" title="${esc(a.desc)}"><div class="rwAchIco">${a.icon}</div><div class="rwAchBody"><div class="rwAchName">${esc(a.name)}</div><div class="rwAchDesc">${esc(a.desc)}</div>${on?`<div class="rwAchDate">✓ ${d.ach[a.id]}</div>`:`<div class="rwAchBar"><i style="width:${pct}%"></i></div><div class="rwAchDate">${v.toLocaleString('ru-RU')} / ${a.t.toLocaleString('ru-RU')}</div>`}</div></div>`;
+  }).join('');
+  el.innerHTML=`
+    <div class="tpKpis rwKpis">
+      <div class="tpKpi tpK-today"><div class="tpKIco">🪙</div><div class="tpKBody"><div class="tpKLbl">Всего заработано</div><div class="tpKVal">${d.totalEarned.toLocaleString('ru-RU')}</div><div class="tpKSub">уровень ${li.lvl} · ${li.title}</div></div></div>
+      <div class="tpKpi tpK-over"><div class="tpKIco">🔥</div><div class="tpKBody"><div class="tpKLbl">Серия</div><div class="tpKVal" style="color:var(--orange)">${d.streak}</div><div class="tpKSub">рекорд: ${d.bestStreak||d.streak}</div></div></div>
+      <div class="tpKpi tpK-done"><div class="tpKIco">⭐</div><div class="tpKBody"><div class="tpKLbl">Идеальных дней</div><div class="tpKVal">${d.perfectDays||0}</div><div class="tpKSub">за неделю: ${perf7}</div></div></div>
+      <div class="tpKpi tpK-bal"><div class="tpKIco">🎁</div><div class="tpKBody"><div class="tpKLbl">Наград получено</div><div class="tpKVal">${d.claimedCount||0}</div><div class="tpKSub">${d.debt>0?'долг: '+d.debt.toLocaleString('ru-RU'):'долгов нет ✓'}</div></div></div>
+    </div>
+    <div class="rwSec"><span>Последние 14 дней</span><em>за 7 дн.: ${sum7.toLocaleString('ru-RU')} баллов</em></div>
+    <div class="rwCard"><div class="rwBars">${bars}</div><div class="rwBarLegend"><span><i class="lg a"></i>баллы за день</span><span><i class="lg b"></i>цель дня достигнута</span><span><i class="lg c"></i>идеальный день ⭐</span><span><i class="lg d"></i>линия цели (${cfg.goal})</span></div></div>
+    <div class="rwSec"><span>Челлендж недели</span><em>${wDone?'выполнен ✓':`награда +${cfg.weekBonus}`}</em></div>
+    <div class="rwCard"><div class="rwWkHead"><b>${wPerf} / 5</b> идеальных дней на этой неделе</div><div class="rwWkDays">${wDots}</div><div class="rwProgTrack" style="margin-top:12px"><div class="rwProgFill" style="width:${Math.min(100,Math.round(wPerf/5*100))}%"></div></div></div>
+    <div class="rwSec"><span>Множитель серии</span><em>сейчас x${mult}</em></div>
+    ${nextM?`<div class="rwInfoBox" style="margin-bottom:8px">До множителя <b>x${nextM.x}</b> осталось <b>${nextM.days-d.streak}</b> дн. серии</div>`:'<div class="rwInfoBox" style="margin-bottom:8px">🔥 Максимальный множитель достигнут!</div>'}
+    <div class="rwLadder">${ladder}</div>
+    <div class="rwSec"><span>Достижения</span><em>${unlocked} / ${RW_ACH.length}</em></div>
+    <div class="rwAchGrid">${ach}</div>
+    <div class="rwSec"><span>Правила</span></div>
+    <div class="rwInfoBox">
+      <b>Обязательные задачи</b> — выполни все за день: серия +1, бонус «идеальный день».<br>
+      <b>Пропуск дня</b> — серия сбрасывается. 🛡 <b>Щит</b> (за каждые 7 дней серии, максимум 2) защищает от одного пропуска.<br>
+      <b>Цель дня</b> — набери нужное число баллов, получи бонус. 5 идеальных дней за неделю — бонус недели.<br>
+      <b>Уровень</b> растёт от всех заработанных баллов — траты его не уменьшают.<br>
+      <b>Награда без баллов</b> — штраф x2 уходит в долг; пока он есть, награды закрыты.<br>
+      <b>⚡ Автобаллы</b> (в «Изменить») — баллы за задачи и привычки приложения начисляются сами.
+    </div>`;
+}
+
+/* ── hero / today banners (runs after every rwRender) ── */
 function rwEnhance(){
   try{
-    const d=rwD(),avail=rwGetAvail();
+    const d=rwD(),cfg=rwCfg(),avail=rwGetAvail(),mult=rwGetMult(),today=dk(t0());
+    const q=id=>document.getElementById(id);
+    // shield chip
+    const sh=q('rw-shield');if(sh){sh.style.display=(d.shields||0)>0?'block':'none';sh.textContent='🛡 ×'+(d.shields||0);}
+    // level column
+    const li=rwLevelInfo(d.totalEarned);
+    const lv=q('rw-level');
+    if(lv)lv.innerHTML=`<div class="rwHeroColLbl">Уровень</div>
+      <div class="rwLvlRow"><span class="rwLvlBadge">${li.lvl}</span><div><div class="rwLvlTitle">${li.icon} ${li.title}</div><div class="rwLvlSub">${d.totalEarned.toLocaleString('ru-RU')} / ${li.nxt.toLocaleString('ru-RU')} XP</div></div></div>
+      <div class="rwProgTrack" style="margin-top:10px"><div class="rwProgFill rwLvlFill" style="width:${li.pct}%"></div></div>
+      <div class="rwNextMeta" style="margin-top:6px">До уровня ${li.lvl+1}: <b>${(li.nxt-d.totalEarned).toLocaleString('ru-RU')}</b> XP</div>`;
+    // goal column
+    const earned=Math.max(0,rwTodayEarned());
+    if(q('rw-goal-txt'))q('rw-goal-txt').textContent=cfg.goal>0?`${earned} / ${cfg.goal}`:`+${earned}`;
+    if(q('rw-goal-bar'))q('rw-goal-bar').style.width=(cfg.goal>0?Math.min(100,Math.round(earned/cfg.goal*100)):0)+'%';
     const mand=d.tasks.filter(t=>t.type==='ob');
-    const left=mand.filter(t=>!d.completedToday.includes(t.id)&&!((t.maxQty||1)>1&&(d.qtyToday[t.id]||0)>=(t.maxQty||1))).length;
-    const h=document.getElementById('rw-hero-hint');
-    if(h)h.textContent=mand.length?(left?`осталось: ${left}`:'всё выполнено 🎉'):'нет обязательных';
-    const box=document.getElementById('rw-next');if(!box)return;
-    const rs=[...d.rewards].sort((a,b)=>a.pts-b.pts);
-    if(d.debt>0){
-      box.innerHTML=`<div class="rwHeroColLbl">Долг</div><div class="rwNextName" style="color:var(--red)">⚠️ ${d.debt.toLocaleString('ru-RU')} баллов</div><div class="rwNextMeta">Заработай баллы, чтобы закрыть долг</div>`;return;
+    const left=mand.filter(t=>!d.completedToday.includes(t.id)).length;
+    if(q('rw-hero-hint'))q('rw-hero-hint').textContent=mand.length?(left?`· ещё ${left}`:'· готово 🎉'):'';
+    // next reward (pinned first) with ETA
+    const box=q('rw-next');
+    if(box){
+      const rs=[...d.rewards].sort((a,b)=>a.pts-b.pts);
+      const pace=rwPace();
+      if(d.debt>0){
+        box.innerHTML=`<div class="rwHeroColLbl">Долг</div><div class="rwNextName" style="color:var(--red)">⚠️ ${d.debt.toLocaleString('ru-RU')} баллов</div><div class="rwNextMeta">Заработай баллы, чтобы закрыть долг</div>`;
+      } else if(!rs.length){
+        box.innerHTML=`<div class="rwHeroColLbl">Награды</div><div class="rwNextMeta">Добавь награды во вкладке «Изменить»</div>`;
+      } else {
+        const pinned=rs.find(r=>r.pinned);
+        const nxt=pinned||rs.find(r=>r.pts>avail);
+        if(!nxt){
+          box.innerHTML=`<div class="rwHeroColLbl">Магазин</div><div class="rwNextName">🎉 Доступны все награды</div><div class="rwNextMeta">Самая дорогая — ${esc(rs[rs.length-1].name)}</div>`;
+        } else {
+          const pct=Math.min(100,Math.round(avail/nxt.pts*100)),left2=Math.max(0,nxt.pts-avail);
+          const eta=left2>0&&pace>0?` · ≈ ${Math.ceil(left2/pace)} дн.`:'';
+          box.innerHTML=`<div class="rwHeroColLbl">${pinned?'★ Моя цель':'Ближайшая награда'}</div>
+            <div class="rwNextName">${esc(nxt.icon||'🎁')} ${esc(nxt.name)}</div>
+            <div class="rwRwTrack" style="margin:7px 0 5px"><div class="rwRwFill" style="width:${pct}%"></div></div>
+            <div class="rwNextMeta">${left2>0?`Осталось <b>${left2.toLocaleString('ru-RU')}</b> баллов · ${pct}%${eta}`:'<b>Можно брать!</b> Загляни в магазин ✓'}</div>`;
+        }
+      }
     }
-    const nxt=rs.find(r=>r.pts>avail);
-    if(!rs.length){box.innerHTML=`<div class="rwHeroColLbl">Награды</div><div class="rwNextMeta">Добавь награды в разделе «Изменить»</div>`;return;}
-    if(!nxt){
-      const best=rs[rs.length-1];
-      box.innerHTML=`<div class="rwHeroColLbl">Магазин</div><div class="rwNextName">🎉 Доступны все награды</div><div class="rwNextMeta">Самая дорогая — ${esc(best.name)}</div>`;return;
+    // multiplier info
+    const info=q('rw-mult-info');
+    if(info){
+      const nm=RW_MULTS.find(m=>d.streak<m.days);
+      info.style.borderLeft=mult>1?'3px solid var(--green)':'';info.style.color=mult>1?'var(--green)':'';
+      info.textContent=(mult>1?`Серия ${d.streak} дн. — каждое задание x${mult}! `:`Серия ${d.streak} дн. — x1.0. Выполни все обязательные, чтобы серия росла. `)+(nm?`До x${nm.x} — ещё ${nm.days-d.streak} дн.`:'Максимальный множитель 🔥');
     }
-    const pct=Math.min(100,Math.round(avail/nxt.pts*100));
-    box.innerHTML=`<div class="rwHeroColLbl">Ближайшая награда</div>
-      <div class="rwNextName">${esc(nxt.icon||'🎁')} ${esc(nxt.name)}</div>
-      <div class="rwRwTrack" style="margin:7px 0 5px"><div class="rwRwFill" style="width:${pct}%"></div></div>
-      <div class="rwNextMeta">Осталось <b>${(nxt.pts-avail).toLocaleString('ru-RU')}</b> баллов · ${pct}%</div>`;
-  }catch(e){console.warn(e)}
+    // today banners
+    const top=q('rw-top-out');
+    if(top){
+      const wPerf=rwWeekPerfect(d,today),wDone=d.weekBonusKey===rwWeekKey(today);
+      const week=`<div class="rwTopCard"><div class="rwTopIco">🏁</div><div class="rwTopBody"><div class="rwTopTitle">Челлендж недели</div><div class="rwTopSub">${wDone?'Выполнен! Бонус получен ✓':`Идеальных дней: <b>${wPerf} / 5</b> · награда +${cfg.weekBonus}`}</div><div class="rwProgTrack" style="margin-top:7px"><div class="rwProgFill" style="width:${Math.min(100,Math.round(wPerf/5*100))}%"></div></div></div></div>`;
+      let auto;
+      if(cfg.auto){
+        const a=(d.auto&&d.auto.date===today)?d.auto:{t:0,h:0,earned:0};
+        auto=`<div class="rwTopCard"><div class="rwTopIco">⚡</div><div class="rwTopBody"><div class="rwTopTitle">Автобаллы включены</div><div class="rwTopSub">Задачи: <b>${a.t}</b> · привычки: <b>${a.h}</b> → <b>+${a.earned}</b> сегодня</div><button class="rwTopBtn" onclick="rwTab('edit',document.querySelectorAll('#tab-rewards .subTab')[4])">Настроить</button></div></div>`;
+      } else {
+        auto=`<div class="rwTopCard rwTopCta"><div class="rwTopIco">⚡</div><div class="rwTopBody"><div class="rwTopTitle">Подключи задачи и привычки</div><div class="rwTopSub">Баллы будут начисляться сами за выполненные задачи и отмеченные привычки — без двойной отметки.</div><button class="rwTopBtn on" onclick="rwSetCfg('auto',true)">Включить автобаллы</button></div></div>`;
+      }
+      top.innerHTML=`<div class="rwTopGrid">${week}${auto}</div>`;
+    }
+  }catch(e){console.warn('rwEnhance',e)}
 }
 (function(){
   const f=window.rwRender;
   if(typeof f==='function'&&!f.__enh){
     const w=function(){const r=f.apply(this,arguments);rwEnhance();return r;};
     w.__enh=true;window.rwRender=w;
+  }
+  const g=window.rwRenderEdit;
+  if(typeof g==='function'&&!g.__enh){
+    const w2=function(){const r=g.apply(this,arguments);rwRenderSettings();return r;};
+    w2.__enh=true;window.rwRenderEdit=w2;
   }
 })();
 </script>
