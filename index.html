@@ -4111,6 +4111,164 @@ body.light-mode .rwTopCard,body.light-mode .rwCard,body.light-mode .rwCfgCard{ba
 }
 body.light-mode .ntTb{box-shadow:0 6px 18px rgba(20,30,70,.1)}
 body.light-mode .ntRich code{color:#be185d}
+
+/* ═══ Growth v2: principles · kaizen · diary ═══ */
+.gwHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.gwTitle{font-family:var(--font-display);font-size:24px;font-weight:900;letter-spacing:-.5px}
+.gwTitle.gold{background:linear-gradient(90deg,var(--gold),var(--orange));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.gwTitle.blue{background:linear-gradient(90deg,#8ea2ff,#22d3ee);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.gwTitle.purple{background:linear-gradient(90deg,#c4b5fd,#f472b6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.gwSub{font-size:12.5px;color:var(--text2);margin-top:3px;max-width:560px;line-height:1.4}.gwGold{color:var(--gold);font-weight:800}
+.gwActs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.gwActs .btn{border-radius:11px;font-size:12px}
+.gwSearch{position:relative;min-width:0}
+.gwSearch span{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:12px;opacity:.6;pointer-events:none}
+.gwSearch input{padding-left:30px;width:190px;font-size:12px;border-radius:11px}
+.gwKpis{margin:0 0 16px}
+.gwTwo{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;margin-bottom:6px;align-items:stretch}
+.gwTwo:has(#jMemory:empty){grid-template-columns:1fr}
+@media(max-width:900px){.gwTwo{grid-template-columns:1fr}}
+.gwChips{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
+.gwChips:empty{display:none}
+.gwChip{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid var(--border2);background:var(--card);color:var(--text2);transition:.15s;--cc:var(--p)}
+.gwChip i{width:8px;height:8px;border-radius:50%;background:var(--cc)}
+.gwChip b{font-size:10.5px;opacity:.65;font-weight:800}
+.gwChip:hover{border-color:var(--cc);color:var(--text)}
+.gwChip.on{background:color-mix(in srgb,var(--cc) 18%,transparent);border-color:var(--cc);color:var(--cc)}
+.gwChip.mood{font-size:16px;padding:3px 11px}
+.gwSeg{margin-left:auto;display:inline-flex;padding:3px;gap:2px;border-radius:11px;border:1px solid var(--border2);background:var(--card)}
+.gwSeg button{width:32px;height:28px;border:none;border-radius:8px;background:none;color:var(--muted);font-size:14px;cursor:pointer}
+.gwSeg button.on{background:var(--pdim);color:var(--p)}
+.gwSec{display:flex;align-items:center;gap:10px;margin:22px 2px 12px;font-size:11.5px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--text2);--cc:var(--p)}
+.gwSec::before{content:'';width:4px;height:14px;border-radius:3px;background:var(--cc)}
+.gwSec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border2),transparent);order:2}
+.gwSec em{order:3;font-style:normal;font-size:11px;font-weight:800;padding:2px 10px;border-radius:12px;color:var(--cc);background:color-mix(in srgb,var(--cc) 14%,transparent)}
+.gwCard{padding:16px 18px;border-radius:18px;border:1px solid var(--border2);background:var(--card);height:100%}
+.gwCardT{font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--text2);margin-bottom:12px}
+.gwCardHint{font-size:10.5px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted);margin-left:8px}
+.gwEmpty{text-align:center;padding:46px 20px;color:var(--text2);border:1.5px dashed var(--border2);border-radius:18px}
+.gwEmptyI{font-size:38px;margin-bottom:8px}.gwEmptyT{font-weight:700;font-size:15px;color:var(--text);margin-bottom:6px}.gwEmptyS{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.gwMuted{font-size:12px;color:var(--muted)}
+.gwMore{display:block;margin:14px auto 0;border-radius:11px}
+.gwIconBtn{width:30px;height:30px;border-radius:9px;border:1px solid var(--border);background:var(--card2);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:.15s;padding:0}
+.gwIconBtn:hover{border-color:var(--p)}.gwIconBtn.d:hover{border-color:var(--red);background:var(--reddim)}
+.gwLink{border:none;background:none;color:var(--p);font-weight:700;font-size:12px;cursor:pointer;padding:0;margin-top:8px;font-family:var(--font-body)}
+.gwText{font-size:13.5px;line-height:1.65;color:var(--text);white-space:pre-line;overflow-wrap:anywhere}
+.gwClamp{font-size:13.5px;line-height:1.65;color:var(--text);white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;position:relative}
+.gwClamp.open{display:block;-webkit-line-clamp:unset}
+.gwQuick{padding:18px 20px;border-radius:20px;margin-bottom:16px;border:1px solid var(--border-glow);background:radial-gradient(500px 160px at 0% 0%,var(--pdim),transparent 70%),var(--card)}
+.gwQuick.done{border-color:rgba(15,221,170,.35);background:linear-gradient(135deg,rgba(15,221,170,.09),var(--card) 60%)}
+.gwQT{font-size:15px;font-weight:800;color:var(--text)}.gwQS{font-size:12.5px;color:var(--text2);margin:4px 0 12px}
+.gwTa{width:100%;min-height:72px;resize:vertical;border-radius:13px;border:1px solid var(--border2);background:var(--card2);color:var(--text);font-family:var(--font-body);font-size:14px;line-height:1.55;padding:11px 14px;outline:none;box-sizing:border-box}
+.gwTa:focus{border-color:var(--p)}
+.gwQAct{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.gwQAct .btn{border-radius:11px}
+/* principles */
+.prHero{position:relative;padding:22px 26px;border-radius:24px;margin-bottom:16px;overflow:hidden;border:1px solid color-mix(in srgb,var(--pc) 40%,var(--border2));background:radial-gradient(600px 240px at 0% 0%,color-mix(in srgb,var(--pc) 22%,transparent),transparent 70%),radial-gradient(500px 200px at 100% 100%,color-mix(in srgb,var(--pc) 12%,transparent),transparent 70%),var(--card);box-shadow:var(--shadow)}
+.prHeroTop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.prHeroTag{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--pc)}
+.prHeroCat{font-size:11px;font-weight:800;padding:3px 12px;border-radius:20px;color:var(--pc);background:color-mix(in srgb,var(--pc) 16%,transparent);border:1px solid color-mix(in srgb,var(--pc) 35%,transparent)}
+.prHeroBody{display:flex;align-items:center;gap:20px}
+.prHeroIco{width:76px;height:76px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:40px;flex-shrink:0;background:color-mix(in srgb,var(--pc) 16%,var(--card2));border:1px solid color-mix(in srgb,var(--pc) 35%,transparent);box-shadow:0 0 30px color-mix(in srgb,var(--pc) 20%,transparent)}
+.prHeroText{font-family:var(--font-display);font-size:clamp(19px,2.4vw,27px);font-weight:700;line-height:1.4;letter-spacing:-.3px;color:var(--text);overflow-wrap:anywhere}
+.prHeroActs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.prBtn{padding:10px 18px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer;font-family:var(--font-body);border:1px solid var(--pc,var(--p));background:var(--pc,var(--p));color:#0a0a1a;transition:.15s}
+.prBtn:hover{filter:brightness(1.1)}
+.prBtn.on{background:rgba(15,221,170,.16);border-color:rgba(15,221,170,.55);color:var(--green)}
+.prBtn.ghost{background:var(--card2);border-color:var(--border2);color:var(--text2)}
+.prBtn.ghost:hover{border-color:var(--pc,var(--p));color:var(--text)}
+@media(max-width:700px){.prHero{padding:16px}.prHeroBody{flex-direction:column;align-items:flex-start;gap:12px}.prHeroIco{width:58px;height:58px;font-size:30px;border-radius:17px}}
+.pcGrid{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-bottom:6px}
+.pcCard{--pc:var(--p);display:flex;flex-direction:column;gap:10px;padding:14px 16px 12px;border-radius:18px;border:1px solid var(--border);background:var(--card);position:relative;overflow:hidden;transition:.18s}
+.pcCard::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--pc)}
+.pcCard:hover{border-color:color-mix(in srgb,var(--pc) 45%,var(--border2));background:var(--card2)}
+.pcCard.done{border-color:rgba(15,221,170,.4);background:linear-gradient(135deg,rgba(15,221,170,.07),var(--card) 60%)}
+.pcTop{display:flex;align-items:center;justify-content:space-between}
+.pcNum{font-family:var(--font-display);font-size:11px;font-weight:800;color:var(--pc);letter-spacing:.5px}
+.pcFav{border:none;background:none;font-size:18px;line-height:1;cursor:pointer;color:var(--muted);padding:0 2px;transition:.15s}
+.pcFav:hover{color:var(--gold);transform:scale(1.15)}.pcFav.on{color:var(--gold)}
+.pcBody{display:flex;gap:12px;align-items:flex-start;cursor:pointer;flex:1}
+.pcIco{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:color-mix(in srgb,var(--pc) 14%,var(--card2));border:1px solid color-mix(in srgb,var(--pc) 28%,transparent)}
+.pcText{font-size:14px;font-weight:600;line-height:1.55;color:var(--text);overflow-wrap:anywhere}
+.pcFoot{display:flex;align-items:center;gap:8px}
+.pcCat{font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;padding:3px 10px;border-radius:20px;color:var(--pc);background:color-mix(in srgb,var(--pc) 14%,transparent)}
+.pcCnt{font-size:11px;font-weight:800;color:var(--muted)}
+.pcApply{margin-left:auto;padding:5px 12px;border-radius:10px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:var(--font-body);border:1px solid var(--border2);background:var(--card2);color:var(--text2);transition:.15s}
+.pcApply:hover{border-color:var(--green);color:var(--green)}
+.pcApply.on{background:rgba(15,221,170,.16);border-color:rgba(15,221,170,.5);color:var(--green)}
+.prRead{position:fixed;inset:0;z-index:10050;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:22px 20px calc(26px + env(safe-area-inset-bottom));background:radial-gradient(900px 500px at 50% 35%,color-mix(in srgb,var(--pc,#a78bfa) 20%,transparent),transparent 70%),rgba(6,7,20,.97);backdrop-filter:blur(10px);animation:prFade .25s}
+@keyframes prFade{from{opacity:0}to{opacity:1}}
+.prReadTop{width:100%;max-width:760px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:var(--muted)}
+.prReadTop button{width:40px;height:40px;border-radius:12px;border:1px solid var(--border2);background:var(--card);color:var(--text);font-size:16px;cursor:pointer}
+.prReadMid{max-width:760px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:22px;padding:10px}
+.prReadIco{font-size:64px;line-height:1}
+.prReadText{font-family:var(--font-display);font-size:clamp(24px,4.2vw,40px);font-weight:700;line-height:1.35;letter-spacing:-.5px;color:var(--text);overflow-wrap:anywhere}
+.prReadCat{font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;padding:5px 16px;border-radius:20px;color:var(--pc);background:color-mix(in srgb,var(--pc) 16%,transparent);border:1px solid color-mix(in srgb,var(--pc) 35%,transparent)}
+.prReadBar{display:flex;align-items:center;gap:10px}
+.prNav{width:52px;height:52px;border-radius:16px;border:1px solid var(--border2);background:var(--card);color:var(--text);font-size:28px;cursor:pointer;line-height:1;padding:0 0 3px}
+.prNav:hover{border-color:var(--pc);color:var(--pc)}
+.prReadHint{font-size:11px;color:var(--muted);margin-top:8px}
+@media(max-width:700px){.prReadHint{display:none}.prReadIco{font-size:50px}}
+/* kaizen */
+.kzScoreRow{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.kzSc{height:40px;border-radius:11px;border:1px solid var(--border2);background:var(--card2);color:var(--text2);font-family:var(--font-display);font-size:15px;font-weight:800;cursor:pointer;transition:.15s;padding:0}
+.kzSc:hover{border-color:var(--c);color:var(--c)}
+.kzSc.on{background:var(--c);border-color:var(--c);color:#0a0a1a;box-shadow:0 0 14px color-mix(in srgb,var(--c) 40%,transparent)}
+@media(max-width:600px){.kzScoreRow{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.kzBars{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:4px;align-items:end}
+.kzBarCol{display:flex;flex-direction:column;align-items:center;gap:4px}
+.kzBarTrack{width:100%;height:96px;display:flex;align-items:flex-end;border-radius:6px;background:rgba(255,255,255,.04);overflow:hidden}
+.kzBar{width:100%;border-radius:5px 5px 0 0;min-height:0;transition:height .5s}
+.kzBarCol.today .kzBarTrack{outline:1.5px solid var(--gold);outline-offset:1px}
+.kzBarLbl{font-size:9.5px;color:var(--muted);height:11px;font-weight:700}
+@media(max-width:700px){.kzBars{gap:2px}.kzBarTrack{height:70px}}
+.kzEnt{--sc:var(--p);padding:14px 16px;border-radius:18px;margin-bottom:10px;border:1px solid var(--border);background:var(--card);border-left:4px solid var(--sc)}
+.kzEnt:hover{border-color:var(--border3);border-left-color:var(--sc)}
+.kzEntHead{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.kzBadge{min-width:52px;height:44px;padding:0 8px;border-radius:13px;display:flex;align-items:baseline;justify-content:center;gap:1px;padding-top:7px;box-sizing:border-box;font-family:var(--font-display);font-size:21px;font-weight:900;color:var(--sc);background:color-mix(in srgb,var(--sc) 14%,var(--card2));border:1px solid color-mix(in srgb,var(--sc) 32%,transparent)}
+.kzBadge small{font-size:10px;color:var(--muted);font-weight:700}
+.kzEntMeta{flex:1;min-width:0}
+.kzEntDate{font-size:13px;font-weight:800;color:var(--text);text-transform:capitalize}
+.kzEntBar{height:5px;border-radius:5px;background:var(--border2);overflow:hidden;margin-top:6px;max-width:220px}
+.kzEntBar i{display:block;height:100%;background:var(--sc);border-radius:5px}
+.kzQA{margin-top:10px;padding-left:12px;border-left:2px solid var(--border2)}
+.kzQ{font-size:10.5px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+/* diary */
+.jqMoodRow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.jqMood{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px;border-radius:14px;border:1px solid var(--border2);background:var(--card2);cursor:pointer;transition:.15s;font-family:var(--font-body)}
+.jqMood span{font-size:25px;line-height:1}.jqMood small{font-size:10.5px;font-weight:700;color:var(--muted)}
+.jqMood:hover{border-color:var(--purple)}
+.jqMood.on{background:var(--purpledim);border-color:var(--purple)}.jqMood.on small{color:var(--purple)}
+@media(max-width:600px){.jqMoodRow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.jcHead,.jcGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.jcHead{margin-bottom:6px}.jcHead span{text-align:center;font-size:10.5px;font-weight:800;color:var(--muted)}
+.jcDay{position:relative;aspect-ratio:1.25;border-radius:11px;border:1px solid var(--border);background:var(--card2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;padding:0;font-family:var(--font-body)}
+.jcDay small{position:absolute;top:3px;left:6px;font-size:9.5px;font-weight:700;color:var(--muted)}
+.jcDay span{font-size:20px;line-height:1}
+.jcDay.has{background:var(--purpledim);border-color:rgba(155,143,245,.4)}
+.jcDay:hover:not(:disabled){border-color:var(--purple);transform:scale(1.05)}
+.jcDay.today{outline:2px solid var(--gold);outline-offset:1px}
+.jcDay.fut{opacity:.3;cursor:default}
+.jMem{padding:18px 20px;border-radius:18px;height:100%;box-sizing:border-box;border:1px solid rgba(251,191,36,.3);background:linear-gradient(135deg,rgba(251,191,36,.09),var(--card) 65%)}
+.jMemT{font-size:11.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.jMemQ{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.jMemA{font-size:14px;line-height:1.6;color:var(--text);white-space:pre-line;overflow-wrap:anywhere}
+.jEnt{display:flex;gap:14px;padding:14px 16px;border-radius:18px;margin-bottom:10px;border:1px solid var(--border);background:var(--card)}
+.jEnt:hover{border-color:var(--border3)}
+.jEntMood{width:50px;height:50px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;background:var(--purpledim);border:1px solid rgba(155,143,245,.3);flex-shrink:0}
+.jEntMain{flex:1;min-width:0}
+.jEntHead2{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.jEntDate2{flex:1;font-size:13.5px;font-weight:800;color:var(--text);text-transform:capitalize}
+@media(max-width:600px){.jEnt{gap:10px;padding:12px}.jEntMood{width:40px;height:40px;font-size:22px;border-radius:13px}}
+body.light-mode .gwCard,body.light-mode .gwQuick,body.light-mode .pcCard,body.light-mode .kzEnt,body.light-mode .jEnt{background:var(--card)}
+body.light-mode .kzBarTrack{background:rgba(20,30,70,.06)}
+
+.jcDay{aspect-ratio:auto;height:52px}
+.gwTwo{margin-bottom:16px}
+#kzChart{margin-bottom:16px}
+.kzEntDate,.jEntDate2{text-transform:none!important}
+.kzEntDate::first-letter,.jEntDate2::first-letter{text-transform:uppercase}
+@media(max-width:600px){.jcDay{height:44px}.jcDay span{font-size:17px}}
 </style>
 </head>
 <body>
@@ -5334,50 +5492,50 @@ body.light-mode .ntRich code{color:#be185d}
 
   <!-- PRINCIPLES tab -->
   <div id="gst-principles" style="display:none">
-    <!-- Header -->
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
-      <div>
-        <div style="font-family:var(--font-display);font-size:22px;font-weight:800;letter-spacing:-.4px;color:var(--gold)">⚡ Мои принципы</div>
-        <div style="font-size:12px;color:var(--text2);margin-top:2px">Правила жизни · <span id="princCount" style="color:var(--gold);font-weight:700">0</span> принципов</div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <input class="inp" id="princSearch" placeholder="🔍 Поиск..." style="width:180px;font-size:12px" oninput="princRenderList()">
+    <div class="gwHead">
+      <div><div class="gwTitle gold">⚡ Мои принципы</div><div class="gwSub">Правила жизни · <span id="princCount" class="gwGold">0</span> принципов · читай каждое утро и отмечай, что применил</div></div>
+      <div class="gwActs">
+        <div class="gwSearch"><span>🔍</span><input class="inp" id="princSearch" placeholder="Поиск…" oninput="princRenderList()"></div>
+        <button class="btn btnG" onclick="princRead(0,false)">📖 Читать</button>
         <button class="btn btnO" onclick="princOpenModal(null)">+ Принцип</button>
       </div>
     </div>
-    <!-- Category filter chips -->
-    <div id="princCatFilter" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px"></div>
-    <!-- Cards grid -->
+    <div id="princHero"></div>
+    <div id="princKpis" class="tpKpis gwKpis"></div>
+    <div id="princCatFilter" class="gwChips"></div>
     <div id="princList"></div>
   </div>
 
   <!-- KAIZEN tab -->
   <div id="gst-kaizen" style="display:none">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
-      <div>
-        <div style="font-family:var(--font-display);font-size:20px;font-weight:700;letter-spacing:-.4px;color:var(--p)">🧠 Кайдзен</div>
-        <div style="font-size:12px;color:var(--text2);margin-top:2px">1% улучшений каждый день = 37× за год</div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btnG" style="font-size:11px" onclick="kzOpenQuestions()">⚙ Кайдзен вопросы</button>
-        <button class="btn btnB" onclick="kzOpenModal(null)">+ Кайдзен</button>
+    <div class="gwHead">
+      <div><div class="gwTitle blue">🧠 Кайдзен</div><div class="gwSub">1% улучшений каждый день = 37× рост за год</div></div>
+      <div class="gwActs">
+        <button class="btn btnG" onclick="kzOpenQuestions()">⚙ Вопросы</button>
+        <button class="btn btnB" onclick="kzOpenModal(null)">+ Запись</button>
       </div>
     </div>
+    <div id="kzToday"></div>
+    <div id="kzKpis" class="tpKpis gwKpis"></div>
+    <div id="kzChart"></div>
+    <div id="kzFilters" class="gwChips"></div>
     <div id="kzList"></div>
   </div>
 
   <!-- DIARY tab -->
   <div id="gst-diary" style="display:none">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
-      <div>
-        <div style="font-family:var(--font-display);font-size:20px;font-weight:700;letter-spacing:-.4px;color:var(--purple)">📓 Дневник роста</div>
-        <div style="font-size:12px;color:var(--text2);margin-top:2px">Ежедневные размышления и рефлексия</div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btnG" style="font-size:11px" onclick="openJournalQuestionsEditor()">📝 Вопросы дневника</button>
+    <div class="gwHead">
+      <div><div class="gwTitle purple">📓 Дневник роста</div><div class="gwSub">Ежедневные размышления и рефлексия</div></div>
+      <div class="gwActs">
+        <button class="btn btnG" onclick="jExport()" title="Скачать все записи в Markdown">⬇ Экспорт</button>
+        <button class="btn btnG" onclick="openJournalQuestionsEditor()">📝 Вопросы</button>
         <button class="btn btnP" onclick="openJournalModal()">+ Запись</button>
       </div>
     </div>
+    <div id="jToday"></div>
+    <div id="jKpis" class="tpKpis gwKpis"></div>
+    <div class="gwTwo"><div id="jCal"></div><div id="jMemory"></div></div>
+    <div id="jFilters" class="gwChips"></div>
     <div id="journalList"></div>
   </div>
 
@@ -23712,6 +23870,322 @@ document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='ntRich'){con
 
 /* initial render if notes tab already built */
 try{if(document.getElementById("ntEditor")&&typeof ntCur==="function"&&document.getElementById("ntEditor").innerHTML.trim())renderNotes();}catch(e){}
+</script>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   GROWTH v2 — Принципы · Кайдзен · Дневник
+═══════════════════════════════════════════════════════════════ */
+const gwToday=()=>dk(t0());
+function gwStreak(set){const d=new Date(t0());if(!set.has(dk(d)))d.setDate(d.getDate()-1);let n=0;while(set.has(dk(d))){n++;d.setDate(d.getDate()-1);}return n;}
+function gwRel(ds){
+  const d=Math.round((new Date(gwToday()+'T00:00:00')-new Date(ds+'T00:00:00'))/864e5);
+  if(d===0)return 'Сегодня';if(d===1)return 'Вчера';
+  return new Date(ds+'T00:00:00').toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'});
+}
+function gwMonthLbl(ds){const d=new Date(ds+'T00:00:00');return MN[d.getMonth()]+' '+d.getFullYear();}
+function gwKpi(cls,ico,lbl,val,sub){return `<div class="tpKpi ${cls}"><div class="tpKIco">${ico}</div><div class="tpKBody"><div class="tpKLbl">${lbl}</div><div class="tpKVal">${val}</div><div class="tpKSub">${sub||''}</div></div></div>`;}
+function gwScoreCol(n){return n>=8?'#12e8ac':n>=5?'#fbbf24':'#f87171';}
+function gwQA(e,questions){
+  if(e.qa)return e.qa.filter(x=>x.a&&x.a.trim());
+  if(e.answers)return questions.map((q,i)=>({q:q.split('\n')[0],a:e.answers[i]||''})).filter(x=>x.a.trim());
+  const out=[];if(e.text)out.push({q:'Запись',a:e.text});if(e.gratitude)out.push({q:'🙏 Благодарность',a:e.gratitude});if(e.learned)out.push({q:'💡 Урок дня',a:e.learned});return out;
+}
+function gwClamp(t){const x=esc(t);return t.length>230?`<div class="gwClamp" onclick="this.classList.toggle('open')" title="Нажми, чтобы развернуть">${x}</div>`:`<div class="gwText">${x}</div>`;}
+
+/* ═════════ ПРИНЦИПЫ ═════════ */
+const PR_COLORS={'Дисциплина':'#5b95ff','Мышление':'#a78bfa','Действие':'#fbbf24','Финансы':'#12e8ac','Отношения':'#f472b6','Честь':'#22d3ee','Духовность':'#fb923c','Общие':'#94a3b8'};
+function prColor(c){c=c||'Общие';if(PR_COLORS[c])return PR_COLORS[c];let h=0;for(const ch of c)h=(h*31+ch.charCodeAt(0))%360;return `hsl(${h},68%,62%)`;}
+let _princFav=false,_princIdx=0,_prList=[];
+const prApplied=p=>(p.log||[]).includes(gwToday());
+function prStreak(){const s=new Set();princD().forEach(p=>(p.log||[]).forEach(d=>s.add(d)));return gwStreak(s);}
+function princToggleApply(id){
+  const p=princD().find(x=>x.id===id);if(!p)return;const t=gwToday();p.log=p.log||[];
+  const i=p.log.indexOf(t);if(i>=0)p.log.splice(i,1);else{p.log.push(t);if(p.log.length>180)p.log.shift();}
+  saveD();princRenderList();prReadDraw();
+}
+function princToggleFav(id){const p=princD().find(x=>x.id===id);if(!p)return;p.fav=!p.fav;saveD();princRenderList();prReadDraw();}
+function princSetView(v){G.princView=v;saveD();princRenderList();}
+function princDayPick(){
+  const all=princD();if(!all.length)return null;const t=gwToday();
+  if(G.princDay&&G.princDay.date===t){const p=all.find(x=>x.id===G.princDay.id);if(p)return p;}
+  const hash=[...t].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7);
+  const pool=all.filter(p=>!G.princDay||p.id!==G.princDay.id);const arr=pool.length?pool:all;
+  const p=arr[Math.abs(hash)%arr.length];G.princDay={date:t,id:p.id};saveD();return p;
+}
+function princShuffleDay(){
+  const all=princD();if(all.length<2)return;let p;
+  do{p=all[Math.floor(Math.random()*all.length)];}while(G.princDay&&p.id===G.princDay.id);
+  G.princDay={date:gwToday(),id:p.id};saveD();princRenderList();
+}
+function princFiltered(){
+  const all=princD(),q=(document.getElementById('princSearch')?.value||'').toLowerCase();
+  let list=all;
+  if(_princActiveCat)list=list.filter(p=>(p.cat||'Общие')===_princActiveCat);
+  if(_princFav)list=list.filter(p=>p.fav);
+  if(q)list=list.filter(p=>p.text.toLowerCase().includes(q)||(p.cat||'').toLowerCase().includes(q));
+  return list;
+}
+function princCardHtml(p,all){
+  const col=prColor(p.cat),n=all.indexOf(p)+1,cnt=(p.log||[]).length,ap=prApplied(p);
+  return `<div class="pcCard${ap?' done':''}" style="--pc:${col}">
+    <div class="pcTop"><span class="pcNum">№${n}</span><button class="pcFav${p.fav?' on':''}" onclick="princToggleFav('${p.id}')" title="${p.fav?'Убрать из любимых':'В любимые'}">${p.fav?'★':'☆'}</button></div>
+    <div class="pcBody" onclick="princOpenModal('${p.id}')"><div class="pcIco">${esc(p.icon||'⚡')}</div><div class="pcText">${esc(p.text)}</div></div>
+    <div class="pcFoot"><span class="pcCat">${esc(p.cat||'Общие')}</span>${cnt?`<span class="pcCnt" title="Сколько раз применил">×${cnt}</span>`:''}<button class="pcApply${ap?' on':''}" onclick="princToggleApply('${p.id}')" title="Отметить: применил сегодня">${ap?'✓ Сегодня':'Применил'}</button></div>
+  </div>`;
+}
+function princRenderList(){
+  const el=document.getElementById('princList');if(!el)return;
+  const all=princD(),today=gwToday();
+  // hero
+  const hero=document.getElementById('princHero'),pd=princDayPick();
+  if(hero)hero.innerHTML=pd?`<div class="prHero" style="--pc:${prColor(pd.cat)}">
+      <div class="prHeroTop"><span class="prHeroTag">⚡ Принцип дня</span><span class="prHeroCat">${esc(pd.cat||'Общие')}</span></div>
+      <div class="prHeroBody"><div class="prHeroIco">${esc(pd.icon||'⚡')}</div><div class="prHeroText">${esc(pd.text)}</div></div>
+      <div class="prHeroActs"><button class="prBtn${prApplied(pd)?' on':''}" onclick="princToggleApply('${pd.id}')">${prApplied(pd)?'✓ Применил сегодня':'Применил сегодня'}</button><button class="prBtn ghost" onclick="princShuffleDay()">🔀 Другой</button><button class="prBtn ghost" onclick="princRead(0,true)">📖 Читать все</button></div>
+    </div>`:'';
+  // kpis
+  const kp=document.getElementById('princKpis');
+  if(kp){const done=all.filter(prApplied).length,fav=all.filter(p=>p.fav).length,st=prStreak();
+    kp.innerHTML=gwKpi('tpK-today','⚡','Принципов',all.length,`в ${new Set(all.map(p=>p.cat||'Общие')).size} категориях`)
+      +gwKpi('tpK-done','✅','Применено сегодня',`${done}<span class="goalKOf">/${all.length}</span>`,done?'так держать':'отметь хотя бы один')
+      +gwKpi('tpK-over','🔥','Серия',st,st?'дней подряд':'начни сегодня')
+      +gwKpi('tpK-bal','★','Любимых',fav,'в верхней подборке');}
+  // chips
+  const cf=document.getElementById('princCatFilter');
+  if(cf){const cats=[...new Set(all.map(p=>p.cat||'Общие'))].sort();
+    cf.innerHTML=`<span class="gwChip${!_princActiveCat&&!_princFav?' on':''}" onclick="_princActiveCat=null;_princFav=false;princRenderList()">Все <b>${all.length}</b></span>`
+      +`<span class="gwChip${_princFav?' on':''}" onclick="_princFav=!_princFav;princRenderList()">★ Любимые <b>${all.filter(p=>p.fav).length}</b></span>`
+      +cats.map(c=>`<span class="gwChip${_princActiveCat===c?' on':''}" style="--cc:${prColor(c)}" data-c="${esc(c)}" onclick="_princActiveCat=_princActiveCat===this.dataset.c?null:this.dataset.c;princRenderList()"><i></i>${esc(c)} <b>${all.filter(p=>(p.cat||'Общие')===c).length}</b></span>`).join('')
+      +`<span class="gwSeg"><button class="${(G.princView||'grid')==='grid'?'on':''}" onclick="princSetView('grid')" title="Карточки">▦</button><button class="${G.princView==='cat'?'on':''}" onclick="princSetView('cat')" title="По категориям">☰</button></span>`;}
+  const list=princFiltered(),cEl=document.getElementById('princCount');if(cEl)cEl.textContent=all.length;
+  if(!list.length){
+    el.innerHTML=`<div class="gwEmpty"><div class="gwEmptyI">⚡</div><div class="gwEmptyT">${all.length?'Ничего не найдено':'Нет принципов'}</div>${all.length?'':'<button class="btn btnO" onclick="princOpenModal(null)">+ Первый принцип</button>'}</div>`;return;
+  }
+  // favourites first inside a flat list
+  const sorted=_princActiveCat||_princFav||G.princView==='cat'?list:[...list.filter(p=>p.fav),...list.filter(p=>!p.fav)];
+  if(G.princView==='cat'){
+    const cats=[...new Set(list.map(p=>p.cat||'Общие'))].sort();
+    el.innerHTML=cats.map(c=>{const items=list.filter(p=>(p.cat||'Общие')===c);
+      return `<div class="gwSec" style="--cc:${prColor(c)}"><span>${esc(c)}</span><em>${items.length}</em></div><div class="princGrid pcGrid">${items.map(p=>princCardHtml(p,all)).join('')}</div>`;}).join('');
+  } else el.innerHTML=`<div class="princGrid pcGrid">${sorted.map(p=>princCardHtml(p,all)).join('')}</div>`;
+}
+/* reading mode */
+function princRead(i,all){
+  _prList=(all?princD():princFiltered()).map(p=>p.id);if(!_prList.length)return;
+  _princIdx=Math.max(0,Math.min(i||0,_prList.length-1));
+  if(!document.getElementById('prRead')){const o=document.createElement('div');o.id='prRead';o.className='prRead';document.body.appendChild(o);
+    let sx=null;o.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});
+    o.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>60)prReadGo(dx<0?1:-1);},{passive:true});}
+  document.body.style.overflow='hidden';prReadDraw();
+}
+function prReadClose(){const o=document.getElementById('prRead');if(o)o.remove();document.body.style.overflow='';}
+function prReadGo(d){_princIdx=(_princIdx+d+_prList.length)%_prList.length;prReadDraw();}
+function prReadDraw(){
+  const o=document.getElementById('prRead');if(!o)return;
+  const p=princD().find(x=>x.id===_prList[_princIdx]);if(!p){prReadClose();return;}
+  const col=prColor(p.cat),ap=prApplied(p);
+  o.style.setProperty('--pc',col);
+  o.innerHTML=`<div class="prReadTop"><span>${_princIdx+1} / ${_prList.length}</span><button onclick="prReadClose()" aria-label="Закрыть">✕</button></div>
+    <div class="prReadMid"><div class="prReadIco">${esc(p.icon||'⚡')}</div><div class="prReadText">${esc(p.text)}</div><div class="prReadCat">${esc(p.cat||'Общие')}</div></div>
+    <div class="prReadBar"><button class="prNav" onclick="prReadGo(-1)" aria-label="Назад">‹</button>
+      <button class="prBtn${ap?' on':''}" onclick="princToggleApply('${p.id}')">${ap?'✓ Применил сегодня':'Применил сегодня'}</button>
+      <button class="prBtn ghost" onclick="princToggleFav('${p.id}')">${p.fav?'★':'☆'}</button>
+      <button class="prNav" onclick="prReadGo(1)" aria-label="Дальше">›</button></div>
+    <div class="prReadHint">← → листать · Esc закрыть</div>`;
+}
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('prRead'))return;
+  if(e.key==='Escape')prReadClose();else if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();prReadGo(1);}else if(e.key==='ArrowLeft')prReadGo(-1);
+});
+
+/* ═════════ КАЙДЗЕН ═════════ */
+let _kzQS=7,_kzQ='',_kzF='all',_kzLimit=30;
+function kzDefQs(){return kzD().questions;}
+function kzSave(){
+  const score=parseInt(document.getElementById('kz-score').value)||7;
+  const qs=kzD().questions;
+  const answers=qs.map((_,i)=>document.getElementById('kz-q-'+i)?.value||'');
+  const old=_kzEditId?kzD().entries.find(x=>x.id===_kzEditId):null;
+  const qa=qs.map((q,i)=>({q,a:answers[i]}));
+  (old&&old.qa||[]).forEach(x=>{if(x.a&&!qs.includes(x.q))qa.push(x);});     // keep answers of removed questions
+  const entry={id:_kzEditId||uid(),date:document.getElementById('kz-date').value||gwToday(),score,answers,qa};
+  if(_kzEditId){const i=kzD().entries.findIndex(x=>x.id===_kzEditId);if(i>=0)kzD().entries[i]=entry;else kzD().entries.push(entry);}
+  else kzD().entries.push(entry);
+  saveD();kzCloseModal();kzRenderList();
+}
+const _kzOpenPrev=kzOpenModal;
+kzOpenModal=function(id){
+  _kzOpenPrev(id);
+  const e=id&&kzD().entries.find(x=>x.id===id);
+  if(e&&e.qa)kzD().questions.forEach((q,i)=>{const t=document.getElementById('kz-q-'+i);if(t){const m=e.qa.find(x=>x.q===q);t.value=m?m.a:'';}});
+};
+async function kzDelEntry(id){
+  if(!await appConfirm('Удалить запись кайдзен?',{title:'Удалить запись',okText:'Удалить'}))return;
+  const i=kzD().entries.findIndex(x=>x.id===id);if(i>=0){kzD().entries.splice(i,1);saveD();kzRenderList();}
+}
+function kzPickScore(n){_kzQS=n;document.querySelectorAll('.kzSc').forEach(b=>b.classList.toggle('on',+b.dataset.n===n));}
+function kzQuickSave(){
+  const a=(document.getElementById('kzQuickA')||{}).value||'';
+  const qs=kzD().questions;const answers=qs.map((_,i)=>i===0?a.trim():'');
+  kzD().entries.push({id:uid(),date:gwToday(),score:_kzQS,answers,qa:qs.map((q,i)=>({q,a:answers[i]}))});
+  saveD();kzRenderList();
+}
+function kzFilter(v){_kzF=v;_kzLimit=30;kzRenderList();}
+function kzMore(){_kzLimit+=30;kzRenderList();}
+function kzRenderList(){
+  const el=document.getElementById('kzList');if(!el)return;
+  const entries=[...kzD().entries].sort((a,b)=>b.date.localeCompare(a.date)||0),today=gwToday(),qs=kzD().questions;
+  const byDate={};entries.forEach(e=>{(byDate[e.date]=byDate[e.date]||[]).push(e.score);});
+  const set=new Set(Object.keys(byDate));
+  // quick card
+  const qc=document.getElementById('kzToday');
+  if(qc){const te=entries.find(e=>e.date===today);
+    qc.innerHTML=te?`<div class="gwQuick done"><div class="gwQT">✅ Запись за сегодня есть</div><div class="gwQS">Оценка дня: <b style="color:${gwScoreCol(te.score)}">${te.score}/10</b>. Завтра будет ещё лучше на 1%.</div><div class="gwQAct"><button class="btn btnG" onclick="kzOpenModal('${te.id}')">✏️ Дополнить запись</button></div></div>`
+      :`<div class="gwQuick"><div class="gwQT">🧠 Кайдзен за сегодня</div><div class="gwQS">Оцени день по шкале роста и запиши главное — 1 минута</div>
+        <div class="kzScoreRow">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" class="kzSc${_kzQS===n?' on':''}" data-n="${n}" style="--c:${gwScoreCol(n)}" onclick="kzPickScore(${n})">${n}</button>`).join('')}</div>
+        <textarea id="kzQuickA" class="gwTa" placeholder="${esc(qs[0]||'Что я сделал сегодня на 1% лучше?')}"></textarea>
+        <div class="gwQAct"><button class="btn btnB" onclick="kzQuickSave()">Сохранить</button><button class="btn btnG" onclick="kzOpenModal(null)">Ответить на все вопросы…</button></div></div>`;}
+  // kpis
+  const kp=document.getElementById('kzKpis');
+  if(kp){const d30=[];for(let i=0;i<30;i++){const x=new Date(t0());x.setDate(x.getDate()-i);d30.push(dk(x));}
+    const sc=d30.filter(d=>byDate[d]).map(d=>byDate[d].reduce((a,b)=>a+b,0)/byDate[d].length);
+    const avg=sc.length?(sc.reduce((a,b)=>a+b,0)/sc.length):0;
+    const year=[...set].filter(d=>d>=dk(new Date(t0().getTime()-365*864e5))).length;
+    const st=gwStreak(set),pw=Math.pow(1.01,year);
+    kp.innerHTML=gwKpi('tpK-bal','🧠','Записей',entries.length,`за 30 дн.: ${d30.filter(d=>byDate[d]).length}`)
+      +gwKpi('tpK-over','🔥','Серия',st,st?'дней подряд':'начни сегодня')
+      +gwKpi('tpK-done','⭐','Средняя оценка',avg?avg.toFixed(1):'—','за последние 30 дней')
+      +gwKpi('tpK-today','📈','Рост 1%',`×${pw<10?pw.toFixed(2):pw.toFixed(1)}`,`${year} дн. улучшений за год`);}
+  // chart
+  const ch=document.getElementById('kzChart');
+  if(ch){const days=[];for(let i=29;i>=0;i--){const x=new Date(t0());x.setDate(x.getDate()-i);days.push(dk(x));}
+    ch.innerHTML=entries.length?`<div class="gwCard"><div class="gwCardT">Оценка дня · 30 дней</div><div class="kzBars">${days.map(d=>{const arr=byDate[d];const v=arr?arr.reduce((a,b)=>a+b,0)/arr.length:0;const dt=new Date(d+'T00:00:00');
+      return `<div class="kzBarCol${d===today?' today':''}" title="${d}${arr?': '+v.toFixed(1)+'/10':': нет записи'}"><div class="kzBarTrack"><div class="kzBar" style="height:${v*10}%;background:${v?gwScoreCol(v):'transparent'}"></div></div><div class="kzBarLbl">${dt.getDate()%5===0||d===today?dt.getDate():''}</div></div>`;}).join('')}</div></div>`:'';}
+  // filters
+  const fl=document.getElementById('kzFilters');
+  if(fl)fl.innerHTML=`<div class="gwSearch"><span>🔍</span><input class="inp" id="kzSearch" placeholder="Поиск по записям…" value="${esc(_kzQ)}" oninput="_kzQ=this.value;_kzLimit=30;kzRenderList();this.focus()"></div>`
+    +[['all','Все'],['hi','8–10'],['mid','5–7'],['lo','1–4']].map(([k,l])=>`<span class="gwChip${_kzF===k?' on':''}" onclick="kzFilter('${k}')">${l}</span>`).join('');
+  // list
+  if(!entries.length){el.innerHTML=`<div class="gwEmpty"><div class="gwEmptyI">🧠</div><div class="gwEmptyT">Начни кайдзен-дневник</div><div class="gwEmptyS">1% улучшений каждый день = 37× рост за год</div></div>`;return;}
+  const q=_kzQ.trim().toLowerCase();
+  let list=entries.filter(e=>_kzF==='all'||(_kzF==='hi'&&e.score>=8)||(_kzF==='mid'&&e.score>=5&&e.score<8)||(_kzF==='lo'&&e.score<5));
+  if(q)list=list.filter(e=>gwQA(e,qs).some(x=>(x.q+' '+x.a).toLowerCase().includes(q))||e.date.includes(q));
+  if(!list.length){el.innerHTML='<div class="gwEmpty"><div class="gwEmptyT">Ничего не найдено</div></div>';return;}
+  let last='',html='';
+  list.slice(0,_kzLimit).forEach(e=>{
+    const m=gwMonthLbl(e.date);if(m!==last){html+=`<div class="gwSec"><span>${m}</span></div>`;last=m;}
+    const col=gwScoreCol(e.score),qa=gwQA(e,qs);
+    html+=`<div class="kzEnt" style="--sc:${col}"><div class="kzEntHead"><div class="kzBadge">${e.score}<small>/10</small></div><div class="kzEntMeta"><div class="kzEntDate">${gwRel(e.date)}</div><div class="kzEntBar"><i style="width:${e.score*10}%"></i></div></div>
+      <button class="gwIconBtn" onclick="kzOpenModal('${e.id}')" title="Изменить">✏️</button><button class="gwIconBtn d" onclick="kzDelEntry('${e.id}')" title="Удалить">🗑</button></div>
+      ${qa.length?qa.map(x=>`<div class="kzQA"><div class="kzQ">${esc(x.q)}</div>${gwClamp(x.a)}</div>`).join(''):'<div class="gwMuted">Без текста — только оценка</div>'}</div>`;
+  });
+  if(list.length>_kzLimit)html+=`<button class="btn btnG gwMore" onclick="kzMore()">Показать ещё (${list.length-_kzLimit})</button>`;
+  el.innerHTML=html;
+}
+
+/* ═════════ ДНЕВНИК ═════════ */
+const J_MOODS=[['🤩','Отлично',5],['😊','Хорошо',4],['😐','Нормально',3],['😴','Устал',2.5],['😔','Грустно',1.5],['😤','Злой',1.5]];
+const jMoodScore=m=>(J_MOODS.find(x=>x[0]===m)||[0,0,3])[2];
+let _jQM='😊',_jQ='',_jMF='',_jLimit=20;
+function jPickMood(m){_jQM=m;document.querySelectorAll('.jqMood').forEach(b=>b.classList.toggle('on',b.dataset.m===m));}
+function jQuickSave(){
+  const a=((document.getElementById('jQuickA')||{}).value||'').trim();
+  const qs=jQuestionsD();const answers=qs.map((_,i)=>i===0?a:'');
+  journalD().push({id:uid(),date:gwToday(),mood:_jQM,answers,qa:qs.map((q,i)=>({q:q.split('\n')[0],a:answers[i]}))});
+  saveD();renderJournal();
+}
+function saveJEntry(){
+  const qs=jQuestionsD();const answers=qs.map((_,i)=>document.getElementById('jQ-'+i)?.value||'');
+  const old=_jEditId?journalD().find(x=>x.id===_jEditId):null;
+  const qa=qs.map((q,i)=>({q:q.split('\n')[0],a:answers[i]}));
+  (old&&old.qa||[]).forEach(x=>{if(x.a&&!qa.some(y=>y.q===x.q))qa.push(x);});
+  const entry={id:_jEditId||uid(),date:document.getElementById('jDateInp').value||gwToday(),mood:jMoodSel,answers,qa};
+  if(_jEditId){const i=journalD().findIndex(x=>x.id===_jEditId);if(i>=0)journalD()[i]=entry;else journalD().push(entry);}else journalD().push(entry);
+  saveD();closeJournalModal();renderJournal();
+}
+function addJEntry(){saveJEntry();}
+const _jOpenPrev=openJournalModal;
+openJournalModal=function(id){
+  _jOpenPrev(id);
+  const e=id&&journalD().find(x=>x.id===id);
+  if(e&&e.qa)jQuestionsD().forEach((q,i)=>{const t=document.getElementById('jQ-'+i);if(t){const k=q.split('\n')[0],m=e.qa.find(x=>x.q===k);t.value=m?m.a:'';}});
+};
+async function delJEntry(id){
+  if(!await appConfirm('Удалить запись из дневника?',{title:'Удалить запись',okText:'Удалить'}))return;
+  const i=journalD().findIndex(x=>x.id===id);if(i>=0){journalD().splice(i,1);saveD();renderJournal();}
+}
+function jCalClick(ds){
+  const e=journalD().find(x=>x.date===ds);
+  if(e)openJournalModal(e.id);else{openJournalModal();dpSetValue('jDateInp',ds);}
+}
+function jMood(m){_jMF=_jMF===m?'':m;_jLimit=20;renderJournal();}
+function jMore(){_jLimit+=20;renderJournal();}
+function jExport(){
+  const qs=jQuestionsD();
+  const md='# Дневник\n\n'+[...journalD()].sort((a,b)=>b.date.localeCompare(a.date)).map(e=>`## ${e.date} ${e.mood||''}\n\n`+gwQA(e,qs).map(x=>`**${x.q}**\n\n${x.a}\n`).join('\n')).join('\n---\n\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));a.download='дневник.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function renderJournal(){
+  const list=document.getElementById('journalList');if(!list)return;
+  const entries=[...journalD()].sort((a,b)=>b.date.localeCompare(a.date)),today=gwToday(),qs=jQuestionsD();
+  const byDate={};entries.forEach(e=>{if(!byDate[e.date])byDate[e.date]=e;});
+  const set=new Set(Object.keys(byDate));
+  // quick card
+  const qc=document.getElementById('jToday');
+  if(qc){const te=byDate[today];
+    qc.innerHTML=te?`<div class="gwQuick done"><div class="gwQT">✅ Запись за сегодня есть ${te.mood||''}</div><div class="gwQS">Можно дополнить её или добавить ещё одну.</div><div class="gwQAct"><button class="btn btnG" onclick="openJournalModal('${te.id}')">✏️ Дополнить</button><button class="btn btnG" onclick="openJournalModal()">＋ Ещё запись</button></div></div>`
+      :`<div class="gwQuick"><div class="gwQT">📓 Как ты сегодня?</div><div class="gwQS">Выбери настроение и запиши пару строк</div>
+        <div class="jqMoodRow">${J_MOODS.map(m=>`<button type="button" class="jqMood${_jQM===m[0]?' on':''}" data-m="${m[0]}" onclick="jPickMood('${m[0]}')"><span>${m[0]}</span><small>${m[1]}</small></button>`).join('')}</div>
+        <textarea id="jQuickA" class="gwTa" placeholder="${esc((qs[0]||'Как прошёл день?').split('\n')[0])}"></textarea>
+        <div class="gwQAct"><button class="btn btnP" onclick="jQuickSave()">Сохранить</button><button class="btn btnG" onclick="openJournalModal()">Подробная запись…</button></div></div>`;}
+  // kpis
+  const kp=document.getElementById('jKpis');
+  if(kp){const ym=today.slice(0,7),mon=entries.filter(e=>e.date.slice(0,7)===ym).length;
+    const d30=entries.filter(e=>e.date>=dk(new Date(t0().getTime()-29*864e5))&&e.mood);
+    const avg=d30.length?d30.reduce((a,e)=>a+jMoodScore(e.mood),0)/d30.length:0;
+    const best=J_MOODS.reduce((p,m)=>Math.abs(m[2]-avg)<Math.abs(p[2]-avg)?m:p,J_MOODS[2]);
+    const words=entries.reduce((a,e)=>a+gwQA(e,qs).reduce((s,x)=>s+x.a.trim().split(/\s+/).length,0),0);
+    const st=gwStreak(set);
+    kp.innerHTML=gwKpi('tpK-bal','📓','Записей',entries.length,`в этом месяце: ${mon}`)
+      +gwKpi('tpK-over','🔥','Серия',st,st?'дней подряд':'начни сегодня')
+      +gwKpi('tpK-done',d30.length?best[0]:'🙂','Настроение',d30.length?best[1]:'—','в среднем за 30 дней')
+      +gwKpi('tpK-today','✍️','Написано слов',words.toLocaleString('ru-RU'),'за всё время');}
+  // calendar (5 weeks)
+  const cal=document.getElementById('jCal');
+  if(cal){const mon=new Date(t0());mon.setDate(mon.getDate()-((mon.getDay()+6)%7)-28);
+    const cells=[];for(let i=0;i<35;i++){const x=new Date(mon);x.setDate(mon.getDate()+i);const ds=dk(x),e=byDate[ds],fut=ds>today;
+      cells.push(`<button type="button" class="jcDay${e?' has':''}${ds===today?' today':''}${fut?' fut':''}" ${fut?'disabled':''} onclick="jCalClick('${ds}')" title="${gwRel(ds)}${e?' · '+(e.mood||'запись'):' · нет записи'}"><small>${x.getDate()}</small><span>${e?(e.mood||'📓'):''}</span></button>`);}
+    cal.innerHTML=entries.length||true?`<div class="gwCard"><div class="gwCardT">Последние 5 недель <span class="gwCardHint">нажми на день, чтобы открыть или добавить запись</span></div><div class="jcHead">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>`<span>${d}</span>`).join('')}</div><div class="jcGrid">${cells.join('')}</div></div>`:'';}
+  // memory
+  const mem=document.getElementById('jMemory');
+  if(mem){const yr=+today.slice(0,4);let m=entries.find(e=>e.date.slice(5)===today.slice(5)&&+e.date.slice(0,4)<yr),lbl='В этот день раньше';
+    if(!m){const d=dk(new Date(t0().getTime()-30*864e5));m=byDate[d];lbl='30 дней назад';}
+    const qa=m?gwQA(m,qs)[0]:null;
+    mem.innerHTML=(m&&qa)?`<div class="jMem"><div class="jMemT">🕰 ${lbl} · ${gwRel(m.date)} ${m.mood||''}</div><div class="jMemQ">${esc(qa.q)}</div><div class="jMemA">${esc(qa.a.length>260?qa.a.slice(0,260)+'…':qa.a)}</div><button class="gwLink" onclick="openJournalModal('${m.id}')">Открыть запись →</button></div>`:'';}
+  // filters
+  const fl=document.getElementById('jFilters');
+  if(fl)fl.innerHTML=`<div class="gwSearch"><span>🔍</span><input class="inp" id="jSearch" placeholder="Поиск по дневнику…" value="${esc(_jQ)}" oninput="_jQ=this.value;_jLimit=20;renderJournal();this.focus()"></div>`
+    +J_MOODS.map(m=>`<span class="gwChip mood${_jMF===m[0]?' on':''}" onclick="jMood('${m[0]}')" title="${m[1]}">${m[0]}</span>`).join('');
+  // list
+  list.innerHTML='';
+  if(!entries.length){list.innerHTML=`<div class="gwEmpty"><div class="gwEmptyI">📓</div><div class="gwEmptyT">Начни вести дневник</div><div class="gwEmptyS">Мощный инструмент роста и самопознания</div></div>`;return;}
+  const q=_jQ.trim().toLowerCase();
+  let items=entries.filter(e=>!_jMF||e.mood===_jMF);
+  if(q)items=items.filter(e=>gwQA(e,qs).some(x=>(x.q+' '+x.a).toLowerCase().includes(q))||e.date.includes(q));
+  if(!items.length){list.innerHTML='<div class="gwEmpty"><div class="gwEmptyT">Ничего не найдено</div></div>';return;}
+  let last='',html='';
+  items.slice(0,_jLimit).forEach(e=>{
+    const m=gwMonthLbl(e.date);if(m!==last){html+=`<div class="gwSec"><span>${m}</span></div>`;last=m;}
+    const qa=gwQA(e,qs);
+    html+=`<div class="jEnt"><div class="jEntSide"><div class="jEntMood">${e.mood||'📓'}</div></div><div class="jEntMain"><div class="jEntHead2"><div class="jEntDate2">${gwRel(e.date)}</div>
+      <button class="gwIconBtn" onclick="openJournalModal('${e.id}')" title="Изменить">✏️</button><button class="gwIconBtn d" onclick="delJEntry('${e.id}')" title="Удалить">🗑</button></div>
+      ${qa.length?qa.map(x=>`<div class="kzQA"><div class="kzQ">${esc(x.q)}</div>${gwClamp(x.a)}</div>`).join(''):'<div class="gwMuted">Без текста</div>'}</div></div>`;
+  });
+  if(items.length>_jLimit)html+=`<button class="btn btnG gwMore" onclick="jMore()">Показать ещё (${items.length-_jLimit})</button>`;
+  list.innerHTML=html;
+}
+
 </script>
 </body>
 </html>
