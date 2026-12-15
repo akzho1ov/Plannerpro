@@ -4403,6 +4403,58 @@ body.light-mode .pmBarTrack{background:rgba(20,30,70,.06)}
 @media(max-width:600px){.pomTimerNum{font-size:52px}.pmCard{padding:16px}.pomRingWrap{padding:22px 14px 18px}.pmSegB{padding:7px 10px;font-size:12px}}
 
 .pmHGh b{text-transform:none!important}.pmHGh b::first-letter{text-transform:uppercase}
+
+/* ═══ Sleep v2 ═══ */
+.slKpis{margin-bottom:16px}
+.slEmpty{padding:30px;text-align:center;border-radius:20px;border:1.5px dashed var(--border2);color:var(--muted);margin-bottom:16px;font-size:13.5px}
+.slHero{display:flex;gap:20px;align-items:center;padding:20px 22px;border-radius:22px;margin-bottom:16px;border:1px solid rgba(34,204,232,.25);background:radial-gradient(520px 200px at 0% 0%,rgba(34,204,232,.12),transparent 70%),radial-gradient(420px 200px at 100% 100%,rgba(155,143,245,.1),transparent 70%),var(--card)}
+.slRing{position:relative;width:104px;height:104px;flex-shrink:0}
+.slRingV{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:32px;font-weight:900}
+.slHeroB{min-width:0;flex:1}
+.slHeroT{font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.slHeroL{font-family:var(--font-display);font-size:24px;font-weight:900;letter-spacing:-.4px;margin:3px 0 10px}
+.slHeroG{display:flex;gap:22px;flex-wrap:wrap}
+.slHeroG div{display:flex;flex-direction:column;gap:2px}.slHeroG i{font-style:normal;font-family:var(--font-mono);font-size:17px;font-weight:800}.slHeroG small{font-size:11px;color:var(--muted);font-weight:600}
+.slRec{margin-top:12px;padding:9px 14px;border-radius:12px;background:var(--card2);border-left:3px solid var(--cyan);font-size:13px;color:var(--text2);line-height:1.5}.slRec b{color:var(--text)}
+@media(max-width:600px){.slHero{flex-direction:column;align-items:flex-start;gap:14px;padding:16px}.slHeroL{font-size:20px}}
+.slForm{padding:18px 20px;border-radius:22px;margin-bottom:16px;border:1px solid rgba(34,204,232,.3);background:var(--card)}
+.slFormT{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--cyan)}
+.slDate{display:inline-flex;align-items:center;letter-spacing:0;text-transform:none}
+.slTimes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}
+.slTime{padding:14px;border-radius:16px;border:1px solid var(--border2);background:var(--card2)}
+.slTime.bed{border-color:rgba(248,113,113,.3);background:rgba(248,113,113,.06)}.slTime.wake{border-color:rgba(15,221,170,.3);background:rgba(15,221,170,.06)}
+.slTime label{display:block;font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px}
+.slTime.bed label{color:var(--red)}.slTime.wake label{color:var(--green)}
+.slTime input[type=time]{width:100%;background:transparent;border:none;outline:none;font-family:var(--font-mono);font-size:30px;font-weight:800;color-scheme:dark;padding:0}
+.slTime.bed input{color:var(--red)}.slTime.wake input{color:var(--green)}
+body.light-mode .slTime input[type=time]{color-scheme:light}
+.slChips{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.slChip{padding:4px 10px;border-radius:20px;border:1px solid var(--border2);background:var(--card);color:var(--text2);font-family:var(--font-mono);font-size:11.5px;font-weight:700;cursor:pointer}.slChip:hover{border-color:var(--p);color:var(--p)}
+.slLive{margin-bottom:14px;padding:8px 14px;border-radius:11px;background:var(--card2);font-size:12.5px;font-weight:700;color:var(--muted)}
+.slLive.ok{color:var(--green);background:rgba(15,221,170,.08)}.slLive.warn{color:var(--gold);background:var(--golddim)}.slLive.bad{color:var(--red);background:rgba(248,113,113,.08)}
+.slRow{display:flex;align-items:center;gap:14px;margin-bottom:14px}.slRow.col{flex-direction:column;align-items:stretch;gap:8px}
+.slLbl{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.slStars{display:flex;gap:4px}.slStar{width:38px;height:38px;border-radius:11px;border:1px solid var(--border2);background:var(--card2);color:var(--border3);font-size:20px;cursor:pointer;line-height:1;padding:0}
+.slStar.on{color:var(--gold);border-color:rgba(251,191,36,.5);background:var(--golddim)}
+.slMoods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.slMood{padding:10px 6px;border-radius:13px;border:1.5px solid var(--border);color:var(--text);cursor:pointer;font-family:var(--font-body);font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px}.slMood span{font-size:20px}
+@media(max-width:600px){.slTimes{grid-template-columns:1fr}.slMoods{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.slBtns{display:flex;gap:8px}.slBtns .btn{border-radius:12px;padding:12px 22px;font-weight:800}
+.slCard{padding:18px 20px;border-radius:20px;border:1px solid var(--border);background:var(--card);margin-bottom:14px;overflow:hidden}
+.slCard.flush{padding:0}
+.slCT{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}.slCT.pad{padding:14px 18px;margin:0;border-bottom:1px solid var(--border)}
+.slCT b{font-size:13.5px;color:var(--text);display:block}.slCT small{font-size:11px;color:var(--muted);font-weight:600}
+.slCT>div small{display:block;margin-top:2px}
+.slLeg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);font-weight:600;align-items:center}.slLeg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.slLeg.heat i{width:11px;height:11px;border-radius:3px;margin:0}.slLeg.heat{gap:4px}
+.slScroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.slTwo{display:grid;grid-template-columns:1fr 1fr;gap:14px}.slTwo .slCard{margin-bottom:14px}
+@media(max-width:800px){.slTwo{grid-template-columns:1fr}}
+.slHeatW{display:flex;gap:6px;align-items:flex-start}
+.slHeatD{display:flex;flex-direction:column;gap:2px;flex-shrink:0;padding-top:17px}.slHeatD span{font-size:9.5px;color:var(--muted);font-weight:700;height:12px;line-height:12px}
+.slInsight{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;margin-bottom:14px;background:linear-gradient(135deg,rgba(34,204,232,.08),transparent 70%);border:1px solid rgba(34,204,232,.25);font-size:13px;line-height:1.55;color:var(--text2)}.slInsight>span{font-size:20px}.slInsight b{color:var(--text)}
+
+.slKpis .tpKSub{white-space:normal;line-height:1.35}
 </style>
 </head>
 <body>
@@ -24791,6 +24843,114 @@ function renderPomodoro(){
     </div>
   </div>`;
   if(POM.running)pomUpdateTimerDisplay();
+}
+
+</script>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   SLEEP v2 — новая страница (графики, тепловая карта, история и
+   запись сна сохранены; добавлены качество, режим, связь с днём)
+═══════════════════════════════════════════════════════════════ */
+function slpTimeToMin(t){if(!t)return null;const[h,m]=t.split(':').map(Number);return h*60+m;}
+function slpFmtClock(min){min=((Math.round(min)%1440)+1440)%1440;return String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0');}
+function slpPickQ(n){
+  const h=document.getElementById('slp-quality');if(h)h.value=n;
+  document.querySelectorAll('.slStar').forEach(b=>b.classList.toggle('on',+b.dataset.n<=n));
+  updateSleepQualityDisplay();
+}
+function slpSetT(which,t){const e=document.getElementById(which==='bed'?'slp-bed':'slp-wake');if(e){e.value=t;slpLiveDur();}}
+function slpLiveDur(){
+  const b=document.getElementById('slp-bed'),w=document.getElementById('slp-wake'),o=document.getElementById('slpLive');
+  if(!b||!w||!o)return;
+  if(!b.value||!w.value){o.textContent='Укажи время сна и подъёма';o.className='slLive';return;}
+  const d=sleepDuration(b.value,w.value);
+  o.textContent='Продолжительность: '+fmtSleep(d)+(d<420?' · маловато':d>540?' · много':' · в норме');
+  o.className='slLive '+(d<360?'bad':d<420?'warn':d>600?'warn':'ok');
+}
+function slpCorr(entries){
+  try{
+    const rows=entries.map(e=>({d:e.dur,s:rpDay(e.date).score})).filter(x=>x.s!==null&&x.d);
+    const a=rows.filter(x=>x.d>=420),b=rows.filter(x=>x.d<420);
+    if(a.length<3||b.length<3)return '';
+    const av=r=>Math.round(r.reduce((p,c)=>p+c.s,0)/r.length);
+    const A=av(a),B=av(b),diff=A-B;
+    const msg=diff>=5?`После ночей от 7 часов оценка дня в среднем <b style="color:var(--green)">${A}</b>, после коротких — <b style="color:var(--red)">${B}</b>. Сон заметно влияет на твой день.`
+      :diff<=-5?`После ночей от 7 часов оценка дня в среднем <b>${A}</b>, после коротких — <b>${B}</b>. В твоих данных связи со сном нет — на день влияют другие факторы.`
+      :`После длинных и коротких ночей оценка дня почти одинакова (<b>${A}</b> и <b>${B}</b>) — заметной связи пока не видно.`;
+    return `<div class="slInsight"><span>🔗</span><div><b>Сон и продуктивность</b><br>${msg}</div></div>`;
+  }catch(e){return '';}
+}
+function renderSleepTracker(){
+  const root=document.getElementById('sleepTrackerRoot');if(!root)return;
+  const entries=[...sleepEntries()].sort((a,b)=>a.date.localeCompare(b.date));
+  const today=dk(t0()),todayEntry=entries.find(e=>e.date===today);
+  const dayAgo=n=>{const x=new Date(t0());x.setDate(x.getDate()-n);return dk(x);};
+  const last30=entries.filter(e=>e.date>=dayAgo(29)),last7=entries.filter(e=>e.date>=dayAgo(6)),last14=entries.filter(e=>e.date>=dayAgo(13));
+  const avg=(a,f)=>a.length?a.reduce((s,e)=>s+f(e),0)/a.length:0;
+  const avgDur=Math.round(avg(last30,e=>e.dur));
+  const qs=last30.filter(e=>e.quality);const avgQ=qs.length?avg(qs,e=>e.quality):0;
+  const validBest=last30.filter(e=>e.dur<=600),best=(validBest.length?validBest:last30).reduce((m,e)=>Math.max(m,e.dur),0);
+  const validWorst=last30.filter(e=>e.dur>=60),worst=validWorst.length?validWorst.reduce((m,e)=>Math.min(m,e.dur),Infinity):0;
+  const normCount=last30.filter(e=>e.dur>=420&&e.dur<=540).length;
+  const debt=last7.reduce((s,e)=>s+(480-e.dur),0),debtStr=(debt>0?'−':'+')+fmtSleep(Math.abs(debt));
+  // regularity of bedtime (std-dev, minutes)
+  const bm=last14.map(e=>{let m=slpTimeToMin(e.bedtime);if(m===null)return null;if(m<720)m+=1440;return m;}).filter(x=>x!==null);
+  let sd=null;if(bm.length>=4){const mu=bm.reduce((a,b)=>a+b,0)/bm.length;sd=Math.round(Math.sqrt(bm.reduce((a,b)=>a+(b-mu)*(b-mu),0)/bm.length));}
+  const reg=sd===null?['—','нужно ≥ 4 записей','']:sd<=30?['±'+sd+' мин','очень стабильный режим','var(--green)']:sd<=60?['±'+sd+' мин','режим нормальный','var(--gold)']:['±'+sd+' мин','режим «плавает»','var(--red)'];
+  const lastEntry=entries.length?entries[entries.length-1]:null;
+  // recommendation
+  const wk=last7.map(e=>slpTimeToMin(e.wakeup)).filter(x=>x!==null);
+  let rec='';
+  if(wk.length>=3){const w=Math.round(wk.reduce((a,b)=>a+b,0)/wk.length);rec=`💡 Чтобы спать 8 ч при подъёме около <b>${slpFmtClock(w)}</b>, ложись в <b>${slpFmtClock(w-480)}</b>.`;}
+  // ── last-night card ──
+  let hero='';
+  if(lastEntry){
+    const sc=lastEntry.score||0,col=sleepScoreColor(sc),C=2*Math.PI*44;
+    hero=`<div class="slHero"><div class="slRing"><svg viewBox="0 0 100 100" width="104" height="104"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--border2)" stroke-width="9"/><circle cx="50" cy="50" r="44" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C*sc/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/></svg><div class="slRingV" style="color:${col}">${sc}</div></div>
+      <div class="slHeroB"><div class="slHeroT">${lastEntry.date===today?'Сегодняшняя ночь':'Последняя запись · '+new Date(lastEntry.date+'T00:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}</div><div class="slHeroL" style="color:${col}">${sleepScoreLabel(sc)}</div>
+      <div class="slHeroG"><div><i style="color:var(--red)">${lastEntry.bedtime||'—'}</i><small>лёг</small></div><div><i style="color:var(--green)">${lastEntry.wakeup||'—'}</i><small>встал</small></div><div><i style="color:var(--cyan)">${fmtSleep(lastEntry.dur)}</i><small>сон</small></div>${lastEntry.quality?`<div><i style="color:var(--gold)">${'★'.repeat(lastEntry.quality)}</i><small>качество</small></div>`:''}</div>
+      ${rec?`<div class="slRec">${rec}</div>`:''}</div></div>`;
+  } else hero='<div class="slEmpty">🌙 Записей пока нет. Добавь первую — и появятся графики, оценка и рекомендации.</div>';
+  // ── KPI ──
+  const kpi=`<div class="tpKpis slKpis">
+    ${gwKpi('tpK-inp','⏱','Среднее за 30 дн.',avgDur?fmtSleep(avgDur):'—',last30.length?`${last30.length} из 30 ночей${last30.length<21?' · мало данных':''}`:'нет данных')}
+    ${gwKpi(debt>0?'tpK-over':'tpK-done','🌙','Долг сна · 7 дн.',last7.length?debtStr:'—',last7.length?(debt>0?'недосып к норме 8 ч':'запас к норме 8 ч'):'нет данных')}
+    ${gwKpi('tpK-bal','🎯','Режим',reg[0],reg[1])}
+    ${gwKpi('tpK-done','✅','Норма 7–9 ч',last30.length?`${normCount}<span class="goalKOf">/${last30.length}</span>`:'—',avgQ?`качество ${avgQ.toFixed(1)}/5`:(best?`лучшая ${fmtSleep(best)}`+(worst&&worst!==Infinity?` · худшая ${fmtSleep(worst)}`:''):''))}
+  </div>`;
+  // ── form ──
+  const moods=[{v:'energetic',e:'⚡',l:'Заряженный'},{v:'ok',e:'👌',l:'Нормально'},{v:'groggy',e:'🥱',l:'Разбитый'},{v:'tired',e:'😪',l:'Уставший'}];
+  const q0=todayEntry&&todayEntry.quality||0;
+  const chip=(w,t)=>`<button type="button" class="slChip" onclick="slpSetT('${w}','${t}')">${t}</button>`;
+  const form=`<div id="slp-add-form" class="slForm" style="display:${todayEntry?'none':'block'}">
+    <div class="slFormT">📝 ${todayEntry?'Редактировать запись':'Новая запись о сне'}<span class="slDate">${mdpBtn('slp-date-btn',today,'var h=document.getElementById(\'slp-date\');if(h)h.value=v;')}<input type="hidden" id="slp-date" value="${today}"></span></div>
+    <div class="slTimes">
+      <div class="slTime bed"><label>🌛 Лёг спать</label><input type="time" id="slp-bed" value="${todayEntry?todayEntry.bedtime:''}" oninput="slpLiveDur()"><div class="slChips">${['22:30','23:00','23:30','00:00'].map(t=>chip('bed',t)).join('')}</div></div>
+      <div class="slTime wake"><label>☀️ Проснулся</label><input type="time" id="slp-wake" value="${todayEntry?todayEntry.wakeup:''}" oninput="slpLiveDur()"><div class="slChips">${['06:30','07:00','07:30','08:00'].map(t=>chip('wake',t)).join('')}</div></div>
+    </div>
+    <div id="slpLive" class="slLive"></div>
+    <div class="slRow"><div class="slLbl">⭐ Качество сна</div><div class="slStars">${[1,2,3,4,5].map(n=>`<button type="button" class="slStar${n<=q0?' on':''}" data-n="${n}" onclick="slpPickQ(${n})">★</button>`).join('')}</div><input type="hidden" id="slp-quality" value="${q0||''}"></div>
+    <div class="slRow col"><div class="slLbl">😴 Самочувствие</div><div class="slMoods">${moods.map(m=>{const sel=todayEntry&&todayEntry.mood===m.v;return `<button type="button" id="slpMoodBtn_${m.v}" onclick="slpPickMood('${m.v}')" class="slMood" style="border-color:${sel?'var(--p)':'var(--border)'};background:${sel?'var(--pdim)':'var(--card2)'}"><span>${m.e}</span>${m.l}</button>`;}).join('')}</div><input type="hidden" id="slp-mood" value="${todayEntry&&todayEntry.mood?todayEntry.mood:''}"></div>
+    <div class="slBtns"><button class="btn btnB" onclick="sleepSave()">💾 Сохранить</button><button class="btn btnG" onclick="document.getElementById('slp-add-form').style.display='none'">Отмена</button></div>
+  </div>`;
+  // ── page ──
+  let h='<div id="sleepNotif" style="display:none;padding:10px 14px;border-radius:10px;border:1px solid;font-size:12px;font-weight:600;margin-bottom:12px;transition:.2s"></div>';
+  h+=`<div class="gwHead"><div><div class="gwTitle blue">🌙 Трекер сна</div><div class="gwSub">Записывай сон · находи свой режим · просыпайся бодрым</div></div><div class="gwActs">${entries.length?'<button class="btn btnG" onclick="slpExportIcal()" title="Экспорт в календарь">⬇ .ics</button>':''}<button class="btn btnB" onclick="slpToggleForm()">+ Запись</button></div></div>`;
+  h+=form+hero+kpi;
+  h+=`<div class="slCard"><div class="slCT"><div><b>📈 Время отхода и подъёма</b><small>последние 30 записей</small></div><div class="slLeg"><span><i style="background:var(--red)"></i>Лёг</span><span><i style="background:var(--green)"></i>Встал</span><span><i style="background:rgba(240,171,48,.7)"></i>Качество</span></div></div><div class="slScroll"><canvas id="slp-main-chart" height="150" style="min-width:300px;width:100%;display:block"></canvas></div></div>`;
+  h+=`<div class="slTwo slpChartGrid"><div class="slCard"><div class="slCT"><div><b>⏱ Продолжительность</b><small>часов сна · цель 7–9 ч</small></div></div><canvas id="slp-dur-chart" height="110" style="width:100%;display:block"></canvas></div>
+      <div class="slCard"><div class="slCT"><div><b>🎯 Sleep Score</b><small>комплексная оценка</small></div></div><canvas id="slp-score-chart" height="160" style="width:100%;display:block"></canvas></div></div>`;
+  h+=`<div class="slCard"><div class="slCT"><div><b>🔥 Тепловая карта сна</b><small>регулярность за 16 недель</small></div><div class="slLeg heat"><small>меньше</small>${['rgba(255,255,255,.05)','rgba(34,204,232,.2)','rgba(34,204,232,.45)','rgba(34,204,232,.7)','var(--cyan)'].map(c=>`<i style="background:${c}"></i>`).join('')}<small>больше</small></div></div>
+      <div class="slHeatW"><div class="slHeatD"><span>Пн</span><span></span><span>Ср</span><span></span><span>Пт</span><span></span><span style="color:var(--cyan)">Вс</span></div><div style="flex:1;min-width:0"><div id="slp-heatmap-months" style="margin-bottom:3px"></div><div id="slp-heatmap" style="width:100%"></div></div></div></div>`;
+  h+=`<div class="slCard"><div class="slCT"><div><b>🧠 Анализ режима сна</b></div></div>${slpCorr(entries)}<div id="slp-analysis"></div></div>`;
+  h+=`<div class="slCard flush"><div class="slCT pad"><div><b>📋 История сна</b></div><small>${entries.length} записей</small></div><div id="slp-history" style="max-height:440px;overflow-y:auto"></div></div>`;
+  root.innerHTML=h;
+  requestAnimationFrame(function(){
+    slpDrawMainChart(entries);slpDrawDurChart(entries);slpDrawScoreChart(entries);
+    requestAnimationFrame(()=>slpRenderHeatmap(entries));
+    slpRenderAnalysis(entries);slpRenderHistory(entries);updateSleepQualityDisplay();slpLiveDur();
+  });
 }
 
 </script>
