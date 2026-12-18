@@ -4455,6 +4455,24 @@ body.light-mode .slTime input[type=time]{color-scheme:light}
 .slInsight{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;margin-bottom:14px;background:linear-gradient(135deg,rgba(34,204,232,.08),transparent 70%);border:1px solid rgba(34,204,232,.25);font-size:13px;line-height:1.55;color:var(--text2)}.slInsight>span{font-size:20px}.slInsight b{color:var(--text)}
 
 .slKpis .tpKSub{white-space:normal;line-height:1.35}
+
+/* ═══ Quick add (palette) ═══ */
+.qaCard{align-items:flex-start;padding:12px 14px}
+.qaTitle{font-size:14.5px;font-weight:800;color:var(--text);line-height:1.35;overflow-wrap:anywhere}
+.qaChips{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.qaChip{--c:var(--p);display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:700;color:var(--muted);background:var(--card2);border:1px solid var(--border)}
+.qaChip i{font-style:normal;font-weight:600;opacity:.7;font-size:10.5px}
+.qaChip.hit{color:var(--text);background:var(--pdim);border-color:var(--border-glow)}
+.qaChip.hit.exp{color:var(--red);background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.35)}
+.qaChip.hit.inc{color:var(--green);background:rgba(15,221,170,.1);border-color:rgba(15,221,170,.35)}
+.qaChip.hit.hot{color:var(--gold);background:var(--golddim);border-color:rgba(251,191,36,.4)}
+.qaDot{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.qaKinds{display:flex;gap:6px;flex-wrap:wrap;padding:4px 14px 10px}
+.qaKind{padding:4px 11px;border-radius:20px;border:1px solid var(--border2);background:var(--card2);color:var(--text2);font-size:11.5px;font-weight:700;cursor:pointer;font-family:var(--font-body)}
+.qaKind:hover{border-color:var(--p)}.qaKind.on{background:var(--p);color:#0a0a1a;border-color:var(--p)}
+.qaEx{display:flex;flex-direction:column;gap:5px;padding:2px 14px 10px}
+.qaEx button{text-align:left;padding:8px 12px;border-radius:11px;border:1px dashed var(--border2);background:none;color:var(--text2);font-size:12.5px;cursor:pointer;font-family:var(--font-body)}
+.qaEx button:hover{border-color:var(--p);color:var(--text);background:var(--pdim)}
 </style>
 </head>
 <body>
@@ -24951,6 +24969,144 @@ function renderSleepTracker(){
     requestAnimationFrame(()=>slpRenderHeatmap(entries));
     slpRenderAnalysis(entries);slpRenderHistory(entries);updateSleepQualityDisplay();slpLiveDur();
   });
+}
+
+</script>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   QUICK ADD v1 — умный ввод одной строкой в палитре (＋ / Ctrl+K)
+   «завтра в 15:00 позвонить #работа !» · «-250 кофе» · «+5000 стипендия» · «н: идея»
+═══════════════════════════════════════════════════════════════ */
+const QA_MON=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const QA_DOW=[['воскресень|вс(?=\\s|$|[.,!?])',0],['понедельник|пн(?=\\s|$|[.,!?])',1],['вторник|вт(?=\\s|$|[.,!?])',2],['сред[ауы]|ср(?=\\s|$|[.,!?])',3],['четверг|чт(?=\\s|$|[.,!?])',4],['пятниц|пт(?=\\s|$|[.,!?])',5],['суббот|сб(?=\\s|$|[.,!?])',6]];
+let _qaForce='';
+function qaAdd(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x;}
+function qaCut(t,re){const m=t.match(re);if(!m)return [t,null];return [(t.slice(0,m.index)+' '+t.slice(m.index+m[0].length)).replace(/\s{2,}/g,' ').trim(),m];}
+function qaDateFrom(t){
+  const base=t0();let m,d=null;
+  [t,m]=qaCut(t,/(?:^|\s)(послезавтра|завтра|сегодня|вчера)(?=\s|$|[.,!?])/i);
+  if(m){const k={послезавтра:2,завтра:1,сегодня:0,вчера:-1}[m[1].toLowerCase()];d=qaAdd(base,k);return [t,d];}
+  [t,m]=qaCut(t,/через\s+(\d+)\s*(дн\S*|день|нед\S*|мес\S*)/i);
+  if(m){const n=+m[1],u=m[2].toLowerCase();d=qaAdd(base,/^нед/.test(u)?n*7:/^мес/.test(u)?n*30:n);return [t,d];}
+  [t,m]=qaCut(t,/(?:^|\s)(\d{1,2})\s+(янв|фев|мар|апр|мая|май|июн|июл|авг|сен|окт|ноя|дек)\S*(?:\s+(\d{4}))?/i);
+  if(m){const mi=QA_MON.indexOf(m[2].toLowerCase().replace('май','мая'));d=new Date(base.getFullYear(),mi,+m[1]);if(!m[3]&&d<base)d.setFullYear(d.getFullYear()+1);if(m[3])d.setFullYear(+m[3]);return [t,d];}
+  [t,m]=qaCut(t,/(?:^|\s)(\d{1,2})\.(\d{1,2})(?:\.(\d{2,4}))?(?=\s|$)/);
+  if(m&&+m[1]<=31&&+m[2]<=12){d=new Date(base.getFullYear(),+m[2]-1,+m[1]);if(m[3])d.setFullYear(+m[3]<100?2000+ +m[3]:+m[3]);else if(d<base)d.setFullYear(d.getFullYear()+1);return [t,d];}
+  for(const [re,di] of QA_DOW){
+    let mm;[t,mm]=qaCut(t,new RegExp('(?:^|\\s)(?:в|во|на|к)?\\s*(?:следующ\\S*\\s+)?(?:'+re+')','i'));
+    if(mm){const diff=((di-base.getDay()+7)%7)||7;d=qaAdd(base,diff);return [t,d];}
+  }
+  return [t,null];
+}
+function qaTimeFrom(t){
+  let m;
+  [t,m]=qaCut(t,/(?:^|\s)с\s+(\d{1,2})(?:[:.](\d{2}))?\s*(?:до|-|–)\s*(\d{1,2})(?:[:.](\d{2}))?(?=\s|$)/i);
+  if(m){const f=(h,mm)=>String(h).padStart(2,'0')+':'+(mm||'00');return [t,f(m[1],m[2]),f(m[3],m[4])];}
+  [t,m]=qaCut(t,/(?:^|\s)(?:в|к|около)?\s*(\d{1,2})[:.](\d{2})(?=\s|$|[.,!?])/i);
+  if(m&&+m[1]<24&&+m[2]<60)return [t,String(m[1]).padStart(2,'0')+':'+m[2],''];
+  [t,m]=qaCut(t,/(?:^|\s)в\s+(\d{1,2})\s*(утра|вечера|дня|ночи|час\S*)?(?=\s|$|[.,!?])/i);
+  if(m){let h=+m[1];const w=(m[2]||'').toLowerCase();if(/вечера|дня/.test(w)&&h<12)h+=12;if(/ночи/.test(w)&&h===12)h=0;if(h<24)return [t,String(h).padStart(2,'0')+':00',''];}
+  return [t,'',''];
+}
+function qaGuessCat(text,type){
+  const cats=(typeof FIN_CATS!=='undefined'?FIN_CATS:[]).filter(c=>c.type===type);
+  const tl=text.toLowerCase();
+  for(const c of cats){const words=(c.name||'').toLowerCase().split(/[\s/,&]+/).filter(w=>w.length>=4);if(words.some(w=>tl.includes(w.slice(0,Math.max(4,w.length-2)))))return c;}
+  const K=[[/кофе|обед|ужин|завтрак|кафе|еда|продукт|магазин|пицц|шаурм|ресторан|лагман/,/еда|кафе|продукт/],[/такси|метро|автобус|бензин|проезд|маршрутк|транспорт/,/транспорт|авто/],[/аренд|квартир|коммун|свет|интернет|вода|жиль/,/жиль|коммун|дом/],[/кино|игр|концерт|развлеч/,/развлеч|досуг/],[/одежд|обув|куртк|футбол/,/одежд|шопинг|покуп/],[/аптек|врач|лекарств|здоров/,/здоров|медиц/],[/стипенд|зарплат|оклад/,/зарплат|стипенд|доход/],[/подработ|фриланс|заказ/,/подработ|фриланс|доход/]];
+  for(const [kw,cn] of K){if(kw.test(tl)){const c=cats.find(x=>cn.test((x.name||'').toLowerCase()));if(c)return c;}}
+  return cats.find(c=>/друг|проч|прочее/i.test(c.name||''))||cats[cats.length-1]||null;
+}
+function qaParse(raw){
+  let t=(raw||'').trim();const r={kind:'task',raw:t};let m;
+  if((m=t.match(/^(?:н|заметка|note)\s*[:：]\s*([\s\S]+)/i)))return Object.assign(r,{kind:'note',text:m[1].trim()});
+  if((m=t.match(/^([-−–+])\s*(\d[\d\s]*(?:[.,]\d+)?)\s*(?:₽|руб\S*|сом\S*|[сc]\.?(?=\s|$))?\s*(.*)$/i))||(_qaForce==='expense'||_qaForce==='income')&&(m=[0,_qaForce==='income'?'+':'-',(t.match(/\d[\d\s]*(?:[.,]\d+)?/)||['0'])[0],t.replace(/\d[\d\s]*(?:[.,]\d+)?/,' ')])){
+    r.kind=m[1]==='+'?'income':'expense';r.amount=parseFloat(String(m[2]).replace(/\s/g,'').replace(',','.'))||0;
+    let rest=(m[3]||'').trim();let d;[rest,d]=qaDateFrom(rest);r.date=dk(d||t0());r.dateExplicit=!!d;
+    r.text=rest.replace(/\s{2,}/g,' ').trim();r.cat=qaGuessCat(r.text,r.kind==='income'?'in':'out');return r;
+  }
+  if(_qaForce==='note')return Object.assign(r,{kind:'note',text:t});
+  // ── task ──
+  let x,d;
+  const labels=labelsD(),ids=[];
+  t=t.replace(/(?:^|\s)#([^\s#]+)/g,(all,w)=>{const l=labels.find(z=>z.name.toLowerCase()===w.toLowerCase())||labels.find(z=>z.name.toLowerCase().startsWith(w.toLowerCase()));if(l){if(!ids.includes(l.id))ids.push(l.id);return ' ';}return all;});
+  [t,x]=qaCut(t,/(?:^|\s)(!{1,3})(?=\s|$)/);r.prio=x?1:2;
+  [t,x]=qaCut(t,/(?:^|\s)(каждый\s+день|ежедневно|по\s+будням|в\s+будни|каждую\s+неделю|еженедельно|каждый\s+месяц|ежемесячно)(?=\s|$|[.,!?])/i);
+  r.repeat=x?(/день|ежеднев/i.test(x[1])?'daily':/будн/i.test(x[1])?'weekdays':/недел/i.test(x[1])?'weekly':'monthly'):'';
+  [t,x]=qaCut(t,/(?:^|\s)на\s+(\d+(?:[.,]\d+)?)\s*(мин\S*|м\b|час\S*|ч\b)(?=\s|$|[.,!?])/i);
+  r.dur=x?Math.round(parseFloat(x[1].replace(',','.'))*(/^ч/i.test(x[2])?60:1)):null;
+  [t,d]=qaDateFrom(t);r.date=d?dk(d):'';r.dateExplicit=!!d;
+  let tm,te;[t,tm,te]=qaTimeFrom(t);r.time=tm||'';r.endTime=te||'';
+  if(r.time&&r.endTime&&!r.dur){const a=+r.time.slice(0,2)*60+ +r.time.slice(3),b=+r.endTime.slice(0,2)*60+ +r.endTime.slice(3);if(b>a)r.dur=b-a;}
+  r.labelIds=ids;r.text=t.replace(/^[,;:\s]+|[,;\s]+$/g,'').replace(/\s{2,}/g,' ')||raw.trim();
+  if(!r.date)r.date=dk(t0());
+  return r;
+}
+function qaHasTokens(p){return p.kind!=='task'||p.dateExplicit||p.time||p.dur||p.repeat||(p.labelIds&&p.labelIds.length)||p.prio===1;}
+function qaChips(p){
+  const c=[];const fd=ds=>{const d=new Date(ds+'T00:00:00'),n=Math.round((d-t0())/864e5);return n===0?'сегодня':n===1?'завтра':n===-1?'вчера':d.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'});};
+  if(p.kind==='task'){
+    c.push(`<span class="qaChip${p.dateExplicit?' hit':''}">📅 ${fd(p.date)}${p.dateExplicit?'':' <i>по умолчанию</i>'}</span>`);
+    if(p.time)c.push(`<span class="qaChip hit">🕒 ${p.time}${p.endTime?'–'+p.endTime:''}</span>`);
+    if(p.dur)c.push(`<span class="qaChip hit">⏱ ${p.dur>=60?(p.dur/60).toFixed(p.dur%60?1:0)+' ч':p.dur+' мин'}</span>`);
+    (p.labelIds||[]).forEach(id=>{const l=labelsD().find(z=>z.id===id);if(l)c.push(`<span class="qaChip hit" style="--c:${l.color}"><b class="qaDot"></b>${esc(l.name)}</span>`);});
+    if(p.repeat)c.push(`<span class="qaChip hit">↻ ${{daily:'каждый день',weekdays:'по будням',weekly:'каждую неделю',monthly:'каждый месяц'}[p.repeat]}</span>`);
+    if(p.prio===1)c.push('<span class="qaChip hit hot">! важно</span>');
+  } else if(p.kind==='note'){c.push('<span class="qaChip hit">📝 заметка</span>');}
+  else{c.push(`<span class="qaChip hit ${p.kind==='income'?'inc':'exp'}">${p.kind==='income'?'+':'−'}${fmtMoney(p.amount)}</span>`);
+    c.push(`<span class="qaChip hit">${p.cat?esc((p.cat.icon||'')+' '+p.cat.name):'без категории'}</span>`);c.push(`<span class="qaChip">📅 ${fd(p.date)}</span>`);}
+  return c.join('');
+}
+const QA_KINDS=[['task','✅ Задача'],['expense','💸 Расход'],['income','💰 Доход'],['note','📝 Заметка']];
+function qaForce(k){_qaForce=_qaForce===k?'':k;renderCmdList(document.getElementById('cmdInput').value);document.getElementById('cmdInput').focus();}
+function renderCmdList(q){
+  const list=document.getElementById('cmdList'),q2=(q||'').toLowerCase().trim();
+  const items=CMD_ITEMS.filter(i=>!q2||i.label.toLowerCase().includes(q2));
+  const p=q2.length>=2?qaParse(q):null;
+  const showQA=p&&(qaHasTokens(p)||!items.length||q2.length>=14||_qaForce);
+  _cmdIdx=0;let html='';
+  if(showQA){
+    const title={task:p.text,expense:p.text||'Расход',income:p.text||'Доход',note:(p.text||'').slice(0,80)}[p.kind];
+    html+=`<div class="cmdGroup">⚡ Быстрое добавление</div>
+      <div class="cmdItem active qaCard" data-idx="nl" onclick="const v=document.getElementById('cmdInput').value;closeCmdPalette();_nlQuickAdd(v)">
+        <div class="cmdItemIcon">${{task:'✅',expense:'💸',income:'💰',note:'📝'}[p.kind]}</div>
+        <div class="cmdItemText"><div class="qaTitle">${esc(title)||'…'}</div><div class="qaChips">${qaChips(p)}</div></div><div class="cmdItemShortcut">Enter</div>
+      </div>
+      <div class="qaKinds">${QA_KINDS.map(k=>`<button type="button" class="qaKind${(_qaForce||p.kind)===k[0]?' on':''}" onmousedown="event.preventDefault()" onclick="qaForce('${k[0]}')">${k[1]}</button>`).join('')}</div>`;
+  }
+  if(!q2){html+=`<div class="cmdGroup">Примеры быстрого ввода</div><div class="qaEx">${[['✅','завтра в 15:00 позвонить маме #личное'],['✅','пт с 10 до 12 отчёт !'],['💸','-250 кофе'],['💰','+5000 стипендия'],['📝','н: идея для проекта']].map(e=>`<button type="button" onclick="const i=document.getElementById('cmdInput');i.value=this.dataset.t;cmdFilter();i.focus()" data-t="${esc(e[1])}">${e[0]} ${esc(e[1])}</button>`).join('')}</div>`;}
+  if(items.length)html+=`<div class="cmdGroup">Разделы и действия</div>`+items.map((it,i)=>`
+    <div class="cmdItem${!showQA&&i===0?' active':''}" data-idx="${i}" onclick="cmdExec(${CMD_ITEMS.indexOf(it)})"><div class="cmdItemIcon">${it.icon}</div><div class="cmdItemText">${it.label}</div>${it.shortcut?`<div class="cmdItemShortcut">${it.shortcut}</div>`:''}</div>`).join('');
+  if(!html)html='<div class="cmdEmpty">Ничего не найдено · начни вводить текст задачи</div>';
+  list.innerHTML=html;
+}
+const _qaOpenPrev=openCmdPalette;
+openCmdPalette=function(){_qaForce='';_qaOpenPrev();const i=document.getElementById('cmdInput');if(i)i.placeholder='Задача: «завтра в 15:00 позвонить #работа» · «-250 кофе» · «н: заметка»';};
+function _nlQuickAdd(raw){
+  const p=qaParse(raw);let undo=null,msg='';
+  if(p.kind==='note'){
+    const now=Date.now(),id=uid(),title=(p.text.split('\n')[0]||'Заметка').slice(0,70);
+    notesD().unshift({id,title,body:p.text,html:'<p>'+esc(p.text).replace(/\n/g,'<br>')+'</p>',folder:'',icon:'📝',pinned:false,links:[],created:now,updated:now});
+    saveD();try{renderNotes();}catch(e){}msg='Заметка создана';undo=()=>{const a=notesD(),i=a.findIndex(n=>n.id===id);if(i>=0)a.splice(i,1);saveD();try{renderNotes();}catch(e){}};
+  } else if(p.kind==='expense'||p.kind==='income'){
+    if(!p.amount){ntToast('Не нашёл сумму — пример: -250 кофе');return;}
+    const id=uid(),acc=finAccountsD()[0];
+    finTxD().push({id,type:p.kind==='income'?'in':'out',amount:p.amount,date:p.date,category:p.cat?p.cat.id:'',acctId:acc?acc.id:'',note:p.text,created:Date.now()});
+    saveD();try{renderFin();}catch(e){}try{renderDash();}catch(e){}
+    msg=(p.kind==='income'?'Доход +':'Расход −')+fmtMoney(p.amount)+(p.cat?' · '+p.cat.name:'');
+    undo=()=>{const a=finTxD(),i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);saveD();try{renderFin();}catch(e){}};
+  } else {
+    const id=uid(),labelIds=p.labelIds||[];
+    const data={text:p.text,deadline:p.date,deadlineTime:'',reminderMin:null,time:p.time,endTime:p.endTime,plannedDuration:p.dur,actualDuration:null,notes:'',done:false,labelId:labelIds[0]||'',labelIds,repeat:p.repeat,subtasks:[],goalId:''};
+    tpD().push({...data,id,priority:p.prio||2});
+    try{_logTaskEvent('create',{...data,id},{plannedDuration:data.plannedDuration,originalDeadline:data.deadline});}catch(e){}
+    try{syncNewTaskToKanban(id);}catch(e){}
+    saveD();try{_refreshAllTaskViews();}catch(e){}
+    msg='Задача: «'+p.text.slice(0,40)+'»'+(p.dateExplicit||p.time?' · '+(p.dateExplicit?p.date.slice(5).split('-').reverse().join('.'):'')+(p.time?' '+p.time:''):'');
+    undo=()=>{const a=tpD(),i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);const k=kbD(),j=k.findIndex(c=>c.taskId===id);if(j>=0)k.splice(j,1);saveD();try{_refreshAllTaskViews();}catch(e){}};
+  }
+  _qaForce='';
+  ntToast('✓ '+msg,'Отменить',undo);
 }
 
 </script>
