@@ -5398,13 +5398,6 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
         </div>
       </div>
     </div>
-    <div class="planning-head-actions">
-      <button class="btn btnG planning-labels-btn" onclick="openLabelsModal()">🏷 Метки</button>
-      <div class="tvSwitch tvSwitch--inline planning-view-switch" role="tablist" aria-label="Виды планирования">
-        <button class="tvSwitchBtn on" data-tab="calendar" onclick="navigateTo('calendar')"><span class="tvIco">📆</span>Календарь</button>
-        <button class="tvSwitchBtn" data-tab="kanban" onclick="navigateTo('kanban')"><span class="tvIco">🗂</span>Канбан</button>
-      </div>
-    </div>
     <div class="paneHeadActions">
       <button class="btn btnG" onclick="wkNav(-1)">◀</button>
       <span class="wNavLbl" id="wNavLbl" style="font-size:12px;font-weight:600;color:var(--text2);white-space:nowrap"></span>
@@ -5543,11 +5536,6 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
     </div>
     <div class="paneHeadCenter"></div>
     <div class="paneHeadActions planning-head-actions">
-      <button class="btn btnG planning-labels-btn" onclick="openLabelsModal()">⚙ Метки</button>
-      <div class="tvSwitch tvSwitch--inline planning-view-switch" role="tablist" aria-label="Виды раздела Задачи">
-        <button class="tvSwitchBtn" data-tab="calendar" onclick="navigateTo('calendar')"><span class="tvIco">📆</span>Календарь</button>
-        <button class="tvSwitchBtn" data-tab="kanban" onclick="navigateTo('kanban')"><span class="tvIco">🗂</span>Канбан</button>
-      </div>
       <button class="btn btnG tpToggleDoneBtn" style="font-size:11px;padding:8px 12px" onclick="tpToggleDone()">🙈 Готовые</button>
     </div>
   </header>
@@ -5685,20 +5673,8 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
         </div>
       </div>
     </div>
-    <div class="planning-head-actions">
-      <button class="btn btnG planning-labels-btn" onclick="openLabelsModal()">🏷 Метки</button>
-      <div class="tvSwitch tvSwitch--inline planning-view-switch" role="tablist" aria-label="Виды планирования">
-        <button class="tvSwitchBtn" data-tab="calendar" onclick="navigateTo('calendar')"><span class="tvIco">📆</span>Календарь</button>
-        <button class="tvSwitchBtn on" data-tab="kanban" onclick="navigateTo('kanban')"><span class="tvIco">🗂</span>Канбан</button>
-      </div>
-    </div>
     <div class="paneHeadActions" id="kbBoardBarWrap"></div>
   </header>
-  <div class="tvStickyBar"><div class="tvSwitch" role="tablist">
-        
-        <button class="tvSwitchBtn" data-tab="calendar" onclick="navigateTo('calendar')"><span class="tvIco">📆</span>Календарь</button>
-        <button class="tvSwitchBtn" data-tab="kanban" onclick="navigateTo('kanban')"><span class="tvIco">🗂</span>Канбан</button>
-      </div></div>
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
     <div class="kbBoardBar" id="kbBoardBar">
       <span style="font-family:var(--font-display);font-size:20px;font-style:normal;font-weight:700;letter-spacing:-.4px;color:var(--purple)">Канбан</span>
