@@ -4655,20 +4655,32 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
 #tab-calendar .plEvt:hover .plCal-confirm{opacity:1}
 </style>
 
-<style id="planner-analytics-readability">
-#analytics-content, #analytics-content *{box-sizing:border-box}
+<style id="planner-analytics-polish">
+#analytics-content,#analytics-content *{box-sizing:border-box}
 #analytics-content{min-width:0;max-width:100%;overflow-x:hidden}
-#analytics-content .anl-grid{min-width:0}
-#analytics-content .planner-balance-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#analytics-content .planner-analytics-card{padding:14px!important;min-width:0;max-width:100%;overflow:hidden;border-radius:14px!important}
-#analytics-content .planner-analytics-heading{font-size:13px;font-weight:750;line-height:1.35;color:var(--text);overflow-wrap:anywhere}
-#analytics-content .planner-analytics-caption{font-size:11px;line-height:1.45;color:var(--muted);margin:4px 0 10px;overflow-wrap:anywhere}
+#analytics-content .planner-balance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#analytics-content .planner-analytics-card{padding:16px!important;min-width:0;max-width:100%;overflow:hidden;border:1px solid var(--border);border-radius:16px!important}
+#analytics-content .planner-analytics-heading{font-size:14px;font-weight:750;line-height:1.4;letter-spacing:-.01em;color:var(--text);overflow-wrap:anywhere}
+#analytics-content .planner-analytics-caption{font-size:11px;line-height:1.5;color:var(--muted);margin:4px 0 12px;overflow-wrap:anywhere}
+#analytics-content .planner-radar-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
+#analytics-content .planner-radar-svg{display:block;width:100%;max-width:350px;height:auto;overflow:visible}
+#analytics-content .planner-balance-legend{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#analytics-content .planner-balance-row{display:flex;align-items:center;gap:7px;min-width:0;padding:8px 9px;border:1px solid var(--border);border-radius:10px;background:var(--card3);font-size:11px;line-height:1.3}
+#analytics-content .planner-balance-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%}
+#analytics-content .planner-balance-name{flex:1;min-width:0;color:var(--text2);overflow-wrap:anywhere}
+#analytics-content .planner-balance-value{flex:0 0 auto;color:var(--text);font-size:11px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+#analytics-content .planner-attention-bars{display:flex;flex-direction:column;gap:14px;padding:4px 0}
+#analytics-content .planner-attention-item{min-width:0}
+#analytics-content .planner-attention-label{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:7px;font-size:11px;line-height:1.4}
+#analytics-content .planner-attention-label span{min-width:0;color:var(--text2);overflow-wrap:anywhere}
+#analytics-content .planner-attention-label b{flex:0 0 auto;color:var(--text);font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#analytics-content .planner-attention-track{height:9px;width:100%;background:var(--card3);border-radius:20px;overflow:hidden}
+#analytics-content .planner-attention-fill{height:100%;min-width:0;border-radius:20px;transition:width .5s ease}
+#analytics-content .planner-analytics-empty{padding:22px 12px;text-align:center;color:var(--muted);font-size:12px;line-height:1.5;border:1px dashed var(--border);border-radius:12px}
+#analytics-content .planner-sankey-card{margin:0 0 14px}
 #analytics-content svg{max-width:100%}
-#analytics-content .planner-sankey-card{margin-bottom:14px}
-@media(max-width:760px){
- #analytics-content .planner-balance-grid{grid-template-columns:minmax(0,1fr)}
- #analytics-content .planner-analytics-card{padding:12px!important}
-}
+@media(max-width:760px){#analytics-content .planner-balance-grid{grid-template-columns:minmax(0,1fr)}#analytics-content .planner-analytics-card{padding:13px!important}#analytics-content .planner-balance-legend{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:390px){#analytics-content .planner-balance-legend{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -16978,22 +16990,23 @@ function renderAnalytics(){
   const hoursText=m=>(m/60).toLocaleString('ru-RU',{maximumFractionDigits:1})+' ч';
   const radarHtml=(()=>{
     const data=balanceStats, max=Math.max(1,...data.map(x=>x.min));
-    if(!data.length)return '<div style="padding:28px;text-align:center;color:var(--muted);font-size:12px">Добавь метки в группу «Баланс».</div>';
-    const cx=210,cy=142,R=82,n=data.length,angle=i=>-Math.PI/2+i*2*Math.PI/n;
+    if(!data.length)return '<div class="planner-analytics-empty">Добавь метки в группу «Баланс».</div>';
+    const cx=180,cy=145,R=91,n=data.length,angle=i=>-Math.PI/2+i*2*Math.PI/n;
     const pt=(i,r)=>[cx+Math.cos(angle(i))*r,cy+Math.sin(angle(i))*r];
     const rings=[.25,.5,.75,1].map(k=>`<polygon points="${data.map((_,i)=>pt(i,R*k).join(',')).join(' ')}" fill="none" stroke="var(--border2)" stroke-width="1"/>`).join('');
-    const axes=data.map((d,i)=>{const [x,y]=pt(i,R);return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--border2)"/>`;}).join('');
+    const axes=data.map((d,i)=>{const [x,y]=pt(i,R);return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--border2)" stroke-width="1"/>`;}).join('');
     const values=data.map((d,i)=>pt(i,R*d.min/max));
-    const polygon=`<polygon points="${values.map(p=>p.join(',')).join(' ')}" fill="rgba(79,135,247,.22)" stroke="#4f87f7" stroke-width="2.5" stroke-linejoin="round"/>`;
-    const dots=values.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#4f87f7" stroke="var(--card)" stroke-width="2"/>`).join('');
-    const shortName=v=>String(v||'').length>15?String(v).slice(0,14)+'…':String(v||'');
-    const labels=data.map((d,i)=>{const [x,y]=pt(i,R+25);return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" fill="var(--text2)" font-size="9">${esc(shortName(d.name))}</text>`;}).join('');
-    return `<div style="display:flex;flex-direction:column;align-items:stretch;min-width:0"><svg viewBox="0 0 420 285" role="img" aria-label="Распределение часов по Балансу" style="display:block;width:100%;max-width:420px;height:auto;overflow:hidden;margin:0 auto">${rings}${axes}${polygon}${dots}${labels}</svg><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px 10px;margin-top:6px">${data.map(d=>`<div style="display:flex;align-items:flex-start;gap:6px;min-width:0;font-size:11px;color:var(--text2);line-height:1.35"><i style="display:inline-block;flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:${d.color};margin-top:4px"></i><span style="min-width:0;overflow-wrap:anywhere">${esc(d.name)} <b style="color:var(--text);white-space:nowrap">${hoursText(d.min)}</b></span></div>`).join('')}</div></div>`;
+    const polygon=`<polygon points="${values.map(p=>p.join(',')).join(' ')}" fill="rgba(79,135,247,.18)" stroke="#4f87f7" stroke-width="2.5" stroke-linejoin="round"/>`;
+    const dots=values.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4.5" fill="${data[i].color||'#4f87f7'}" stroke="var(--card)" stroke-width="2"/>`).join('');
+    const total=data.reduce((v,d)=>v+d.min,0);
+    const center=`<circle cx="${cx}" cy="${cy}" r="31" fill="var(--card)" stroke="var(--border2)" stroke-width="1"/><text x="${cx}" y="${cy-2}" text-anchor="middle" fill="var(--text)" font-size="15" font-weight="750">${(total/60).toLocaleString('ru-RU',{maximumFractionDigits:1})}</text><text x="${cx}" y="${cy+12}" text-anchor="middle" fill="var(--muted)" font-size="9">часов</text>`;
+    const legend=[...data].sort((a,b)=>b.min-a.min).map(d=>`<div class="planner-balance-row"><span class="planner-balance-dot" style="background:${d.color||'#4f87f7'}"></span><span class="planner-balance-name" title="${esc(d.name)}">${esc(d.name)}</span><span class="planner-balance-value">${hoursText(d.min)}</span></div>`).join('');
+    return `<div class="planner-radar-wrap"><svg viewBox="0 0 360 290" role="img" aria-label="Распределение часов по Балансу" class="planner-radar-svg">${rings}${axes}${polygon}${dots}${center}</svg><div class="planner-balance-legend">${legend}</div></div>`;
   })();
   const attentionBarsHtml=(()=>{
     const data=attentionStats,max=Math.max(1,...data.map(x=>x.min));
     if(!data.length)return '<div style="padding:28px;text-align:center;color:var(--muted);font-size:12px">Добавь метки в группу «Внимание».</div>';
-    return `<div style="display:flex;flex-direction:column;gap:15px;padding:10px 2px">${data.map(d=>`<div><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px"><span style="font-size:11px;color:var(--text2)">${esc(d.name)}</span><b style="font:700 11px var(--font-mono);color:var(--text)">${hoursText(d.min)}</b></div><div style="height:10px;background:var(--card3);border-radius:8px;overflow:hidden"><div style="height:100%;width:${d.min/max*100}%;background:${d.color};border-radius:8px;min-width:${d.min?2:0}px;transition:width .6s"></div></div></div>`).join('')}</div>`;
+    return `<div class="planner-attention-bars">${[...data].sort((a,b)=>b.min-a.min).map(d=>`<div class="planner-attention-item"><div class="planner-attention-label"><span title="${esc(d.name)}">${esc(d.name)}</span><b>${hoursText(d.min)}</b></div><div class="planner-attention-track"><div class="planner-attention-fill" style="width:${d.min/max*100}%;background:${d.color||'#4f87f7'}"></div></div></div>`).join('')}</div>`;
   })();
   const sankeyHtml=(()=>{
     const left=balanceStats,right=attentionStats;
