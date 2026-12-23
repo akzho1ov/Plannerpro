@@ -4548,69 +4548,73 @@ body.light-mode #tab-calendar .plGrid-col-today{background:#f7faff!important}
 </style>
 
 <style>
-/* FIXED: SIDEBAR NAVIGATION STYLES IN REAL DOCUMENT HEAD */
-/* ═══════════════════════════════════════════════════
-   SIDEBAR NAVIGATION — desktop + mobile drawer
-═══════════════════════════════════════════════════ */
+/* SIDEBAR NAVIGATION — stable desktop rail + mobile drawer */
 :root{--sidebar-w:258px;--sidebar-mini:76px}
-.sidebarToggle{width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 38px;border:1px solid var(--border2);border-radius:11px;background:var(--card2);color:var(--text);cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.sidebarToggle{width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 38px;border:1px solid var(--border2);border-radius:11px;background:var(--card2);color:var(--text);cursor:pointer;transition:background .18s,border-color .18s}
 .sidebarToggle:hover{background:var(--pdim);border-color:var(--border-glow)}
 .sidebarToggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-#appSidebar{position:fixed;z-index:700;left:0;top:0;bottom:0;width:var(--sidebar-w);display:flex;flex-direction:column;background:var(--bg2);border-right:1px solid var(--border);box-shadow:8px 0 32px rgba(0,0,0,.18);transition:transform .24s var(--ease);overflow:hidden}
-.sidebarBrand{height:68px;min-height:68px;padding:0 18px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--border)}
-.sidebarBrand .hLogoMark{width:32px;height:32px}
+#appSidebar{position:fixed;z-index:700;left:0;top:0;bottom:0;width:var(--sidebar-w);display:flex;flex-direction:column;background:var(--bg2);border-right:1px solid var(--border);box-shadow:8px 0 32px rgba(0,0,0,.18);transition:width .22s ease,transform .22s ease;overflow:hidden}
+.sidebarBrand{height:68px;min-height:68px;padding:0 18px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--border);white-space:nowrap}
+.sidebarBrand .hLogoMark{width:32px;height:32px;flex:0 0 32px}
 .sidebarBrandName{font:700 16px var(--font-display);letter-spacing:-.35px;color:var(--text)}
 .sidebarClose{display:none;margin-left:auto;border:0;background:transparent;color:var(--muted);font-size:25px;cursor:pointer}
-.sidebarNavHost{padding:13px 11px 16px;overflow-y:auto;overscroll-behavior:contain;flex:1}
-#sidebarNavHost>.hNavWrap{display:block!important;width:100%!important;visibility:visible!important;opacity:1!important;flex:0 0 auto!important}#sidebarNavHost>#hNav{display:flex!important;flex-direction:column!important;width:100%!important}
-.sidebarNavHost .hNavWrap{display:block;width:100%;overflow:visible}
+.sidebarNavHost{padding:13px 11px 16px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;flex:1;min-height:0}
+#sidebarNavHost>#hNav{display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%!important;gap:3px!important;border:0!important;padding:0!important;overflow:visible!important}
 .sidebarNavHost .hNav{display:flex;flex-direction:column;align-items:stretch;gap:3px;border:0;padding:0;min-width:0}
 .sidebarNavHost .navGroup{display:block;width:100%;position:relative;margin:0 0 5px}
-.sidebarNavHost .navGroup::before{display:block;padding:13px 11px 6px;color:var(--muted);font:700 9px var(--font-body);letter-spacing:.1em}
+.sidebarNavHost .navGroup::before{display:block;padding:13px 11px 6px;color:var(--muted);font:700 9px var(--font-body);letter-spacing:.1em;white-space:nowrap}
 .sidebarNavHost .navGroup[data-group="dash"]::before{content:"ГЛАВНАЯ"}
 .sidebarNavHost .navGroup[data-group="planning"]::before{content:"ПЛАНИРОВАНИЕ"}
 .sidebarNavHost .navGroup[data-group="health"]::before{content:"ЗДОРОВЬЕ"}
 .sidebarNavHost .navGroup[data-group="finance"]::before{content:"ФИНАНСЫ"}
 .sidebarNavHost .navGroup[data-group="notes"]::before{content:"ЗАМЕТКИ"}
 .sidebarNavHost .navGroup[data-group="progress"]::before{content:"РАЗВИТИЕ"}
-.sidebarNavHost .navGroupBtn{width:100%;min-height:42px;display:flex;align-items:center;gap:12px;padding:9px 11px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text2);font:600 12px var(--font-body);text-align:left;white-space:nowrap;cursor:pointer;transition:all .16s}
+.sidebarNavHost .navGroupBtn{width:100%;min-height:42px;display:flex;align-items:center;gap:12px;padding:9px 11px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text2);font:600 12px var(--font-body);text-align:left;white-space:nowrap;cursor:pointer;transition:background .16s,color .16s,border-color .16s}
 .sidebarNavHost .navGroupBtn:hover,.sidebarNavHost .navGroupBtn.group-open{background:var(--card2);color:var(--text)}
 .sidebarNavHost .navGroupBtn.on{background:var(--pdim);border-color:rgba(155,143,245,.2);color:var(--p);box-shadow:inset 3px 0 0 var(--p)}
 .sidebarNavHost .navGroupIcon{width:18px;height:18px;flex:0 0 18px}
 .sidebarNavHost .navChevron{margin-left:auto;width:13px;height:13px;opacity:.55;transform:rotate(0);transition:transform .18s}
 .sidebarNavHost .navGroup.open .navChevron{transform:rotate(180deg)}
-.sidebarNavHost .navActiveSub{display:none}
-.sidebarNavHost .navDropdown{display:block!important;position:static!important;visibility:visible!important;opacity:1!important;transform:none!important;width:auto!important;min-width:0!important;margin:3px 0 5px 26px;padding:2px 0 2px 10px!important;border:0!important;border-left:1px solid var(--border2)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;pointer-events:auto!important}
-.sidebarNavHost .navDropItem{width:100%;min-height:35px;display:flex;align-items:center;gap:9px;padding:6px 9px;border:0;border-radius:8px;background:transparent;color:var(--muted);text-align:left;cursor:pointer;transition:all .15s}
+.sidebarNavHost .navActiveSub{display:none!important}
+.sidebarNavHost .navDropdown{display:none!important;position:static!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important;width:auto!important;min-width:0!important;margin:3px 0 5px 26px;padding:2px 0 2px 10px!important;border:0!important;border-left:1px solid var(--border2)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.sidebarNavHost .navGroup.open>.navDropdown{display:block!important}
+.sidebarNavHost .navDropItem{width:100%;min-height:35px;display:flex;align-items:center;gap:9px;padding:6px 9px;border:0;border-radius:8px;background:transparent;color:var(--muted);text-align:left;cursor:pointer;opacity:1!important;transform:none!important}
 .sidebarNavHost .navDropItem:hover{background:var(--card2);color:var(--text)}
 .sidebarNavHost .navDropItem.on{background:var(--pdim);color:var(--p)}
 .sidebarNavHost .navDropIcon{width:20px;height:20px;display:grid;place-items:center;font-size:13px;flex:0 0 20px}
 .sidebarNavHost .navDropLabel{font:600 11px var(--font-body);color:inherit}
 .sidebarNavHost .navDropSub{display:none}
-.sidebarBottom{padding:10px 12px 14px;border-top:1px solid var(--border);display:grid;gap:5px}
-.sidebarUtility{display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:500 11px var(--font-body);text-align:left;cursor:pointer}
+.sidebarBottom{padding:10px 12px 14px;border-top:1px solid var(--border);display:grid;gap:5px;flex:0 0 auto}
+.sidebarUtility{display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:500 11px var(--font-body);text-align:left;cursor:pointer;white-space:nowrap}
 .sidebarUtility:hover{background:var(--card2);color:var(--text)}
-.sidebarUtility>span{width:19px;text-align:center;font-weight:800;font-size:14px}
+.sidebarUtility>span{width:19px;text-align:center;font-weight:800;font-size:14px;flex:0 0 19px}
 .sidebarUtility kbd{margin-left:auto;padding:2px 5px;border:1px solid var(--border);border-radius:4px;font:9px var(--font-mono)}
 #sidebarBackdrop{display:none}
-/* The top bar becomes a compact workspace toolbar */
-#hdr{margin-left:var(--sidebar-w);width:calc(100% - var(--sidebar-w));}
+#hdr{margin-left:var(--sidebar-w);width:calc(100% - var(--sidebar-w));transition:margin-left .22s ease,width .22s ease}
 #hdr .hInner{max-width:none;padding:0 22px}
 #hdr .hDesktop{padding:9px 0;gap:13px}
-#hdr .hLogo,#hdr .hSep{display:none}
+#hdr .hLogo,#hdr .hSep,#hdr .hDesktop .hNavWrap{display:none!important}
 #hdr .hDesktop>div:last-child{margin-left:auto}
-.pane{margin-left:var(--sidebar-w)!important;margin-right:0!important;width:calc(100% - var(--sidebar-w))!important;max-width:none!important;padding-left:24px;padding-right:24px}
+.pane{margin-left:var(--sidebar-w)!important;margin-right:0!important;width:calc(100% - var(--sidebar-w))!important;max-width:none!important;padding-left:24px;padding-right:24px;transition:margin-left .22s ease,width .22s ease}
 #mobileNav{display:none!important}
-body.sidebar-hidden #appSidebar{transform:translateX(-100%)}
-body.sidebar-hidden #hdr{margin-left:0;width:100%}
-body.sidebar-hidden .pane{margin-left:0!important;width:100%!important}
+body.sidebar-collapsed #appSidebar{width:var(--sidebar-mini)}
+body.sidebar-collapsed #hdr{margin-left:var(--sidebar-mini);width:calc(100% - var(--sidebar-mini))}
+body.sidebar-collapsed .pane{margin-left:var(--sidebar-mini)!important;width:calc(100% - var(--sidebar-mini))!important}
+body.sidebar-collapsed .sidebarBrand{padding:0 21px}
+body.sidebar-collapsed .sidebarBrandName,body.sidebar-collapsed .sidebarNavHost .navGroup::before,body.sidebar-collapsed .sidebarNavHost .navGroupBtn .navChevron,body.sidebar-collapsed .sidebarNavHost .navGroupBtn .navActiveSub,body.sidebar-collapsed .sidebarNavHost .navDropdown{display:none!important}
+body.sidebar-collapsed .sidebarNavHost{padding:12px 9px}
+body.sidebar-collapsed .sidebarNavHost .navGroupBtn{justify-content:center;padding:10px 0;gap:0;font-size:0}
+body.sidebar-collapsed .sidebarNavHost .navGroupIcon{width:20px;height:20px;flex-basis:20px}
+body.sidebar-collapsed .sidebarUtility{justify-content:center;padding:10px 0;font-size:0}
+body.sidebar-collapsed .sidebarUtility>span{font-size:14px}
+body.sidebar-collapsed .sidebarUtility kbd{display:none}
 @media(max-width:700px){
   #appSidebar{width:min(300px,86vw);transform:translateX(-105%);z-index:850;box-shadow:18px 0 50px rgba(0,0,0,.48)}
   body.sidebar-mobile-open #appSidebar{transform:translateX(0)}
   #sidebarBackdrop{position:fixed;inset:0;z-index:840;background:rgba(0,0,0,.56);backdrop-filter:blur(3px)}
   body.sidebar-mobile-open #sidebarBackdrop{display:block}
   .sidebarClose{display:block}
-  #hdr{margin-left:0;width:100%}
+  #hdr{margin-left:0!important;width:100%!important}
   #hdr .hInner{padding:0 12px}
   #hdr .hDesktop{display:none}
   #hdr .hMobile{display:block}
@@ -4621,8 +4625,6 @@ body.sidebar-hidden .pane{margin-left:0!important;width:100%!important}
   .pane{margin-left:0!important;width:100%!important;padding:16px 12px 76px!important}
   #mobileNav{display:none!important}
 }
-
-
 </style>
 </head>
 <body>
@@ -7782,6 +7784,7 @@ auth.onAuthStateChanged(async(user)=>{
     loaderStep('Авторизация...',20);
     document.getElementById('authOverlay').classList.add('hidden');
     document.getElementById('appWrap').style.display='block';
+    requestAnimationFrame(()=>mountSidebarNavigation());
 
     // ── INSTANT BOOT: load from local cache immediately ──
     // App shows in <100ms, Firebase syncs silently in background
@@ -8222,48 +8225,63 @@ const MOB_GROUPS={
 
 
 /* ── Sidebar navigation mount + responsive drawer ──
-   Robustly move the existing navigation wrapper into the persistent sidebar.
-   Use the stable #hNav anchor first, and retry after DOM readiness so the
-   sidebar cannot remain blank if this script runs before the header is ready.
+   Keep the original header navigation as the source of truth and create a
+   dedicated sidebar copy. This avoids moving a live navigation node out of
+   the header while other app handlers are being initialized.
 */
 function mountSidebarNavigation(){
   const host=document.getElementById('sidebarNavHost');
-  if(!host)return false;
-  let nav=document.querySelector('#hdr .hNavWrap');
+  const source=document.getElementById('hNav');
+  if(!host||!source)return false;
+  let nav=host.querySelector('#hNav');
   if(!nav){
-    const navRoot=document.getElementById('hNav');
-    if(navRoot)nav=navRoot.closest('.hNavWrap');
+    nav=source.cloneNode(true);
+    nav.removeAttribute('id');
+    nav.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+    nav.querySelectorAll('[aria-controls]').forEach(el=>el.removeAttribute('aria-controls'));
+    nav.classList.add('sidebarNavClone');
+    host.replaceChildren(nav);
+    nav.addEventListener('click',function(e){
+      const item=e.target.closest('.navDropItem');
+      if(item&&nav.contains(item)){e.preventDefault();e.stopPropagation();if(item.dataset.tab)navigateTo(item.dataset.tab);return;}
+      const btn=e.target.closest('.navGroupBtn');
+      if(!btn||!nav.contains(btn))return;
+      e.preventDefault();e.stopPropagation();
+      if(btn.dataset.tab){navigateTo(btn.dataset.tab);return;}
+      const group=btn.closest('.navGroup');
+      if(!group)return;
+      const willOpen=!group.classList.contains('open');
+      nav.querySelectorAll('.navGroup.open').forEach(g=>{g.classList.remove('open');const b=g.querySelector('.navGroupBtn');if(b){b.classList.remove('group-open');b.setAttribute('aria-expanded','false');}});
+      if(willOpen){group.classList.add('open');btn.classList.add('group-open');btn.setAttribute('aria-expanded','true');}
+    });
   }
-  if(!nav)nav=document.querySelector('.hNavWrap');
-  if(!nav)return false;
-  if(nav.parentElement!==host)host.appendChild(nav);
-  nav.style.display='block';
-  nav.style.width='100%';
-  nav.style.visibility='visible';
-  nav.style.opacity='1';
+  // Sync active state from the original nav each time the sidebar is mounted.
+  const originalGroups=source.querySelectorAll('.navGroup');
+  nav.querySelectorAll('.navGroup').forEach((g,i)=>{
+    const original=originalGroups[i];if(!original)return;
+    const originalBtn=original.querySelector('.navGroupBtn');
+    const cloneBtn=g.querySelector('.navGroupBtn');
+    if(originalBtn&&cloneBtn){cloneBtn.classList.toggle('on',originalBtn.classList.contains('on'));cloneBtn.setAttribute('aria-selected',originalBtn.getAttribute('aria-selected')||'false');}
+    g.querySelectorAll('.navDropItem').forEach((it,j)=>{const oi=original.querySelectorAll('.navDropItem')[j];if(oi)it.classList.toggle('on',oi.classList.contains('on'));});
+  });
   return true;
 }
 (function initSidebarNavigation(){
-  const mount=()=>{
-    if(mountSidebarNavigation())return;
-    // A final retry after all synchronous app markup has been parsed.
-    requestAnimationFrame(()=>mountSidebarNavigation());
-  };
-  mount();
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});
+  const mount=()=>{if(!mountSidebarNavigation())requestAnimationFrame(mountSidebarNavigation);};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
   window.addEventListener('load',mount,{once:true});
 })();
 function toggleAppSidebar(){
   if(window.matchMedia('(max-width:700px)').matches){
     document.body.classList.toggle('sidebar-mobile-open');
   }else{
-    document.body.classList.toggle('sidebar-hidden');
-    try{localStorage.setItem('pp_sidebar_hidden',document.body.classList.contains('sidebar-hidden')?'1':'0')}catch(e){}
+    document.body.classList.toggle('sidebar-collapsed');
+    try{localStorage.setItem('pp_sidebar_collapsed',document.body.classList.contains('sidebar-collapsed')?'1':'0')}catch(e){}
   }
 }
 function closeAppSidebar(){document.body.classList.remove('sidebar-mobile-open')}
 (function restoreSidebarState(){
-  try{if(localStorage.getItem('pp_sidebar_hidden')==='1'&&!window.matchMedia('(max-width:700px)').matches)document.body.classList.add('sidebar-hidden')}catch(e){}
+  try{if(localStorage.getItem('pp_sidebar_collapsed')==='1'&&!window.matchMedia('(max-width:700px)').matches)document.body.classList.add('sidebar-collapsed')}catch(e){}
 })();
 window.addEventListener('resize',()=>{if(!window.matchMedia('(max-width:700px)').matches)closeAppSidebar()});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='b'){e.preventDefault();toggleAppSidebar()}if(e.key==='Escape')closeAppSidebar()});
