@@ -24241,7 +24241,7 @@ function ntToMd(html){
 .ppFolderChip.active{background:var(--pdim);border-color:var(--p);color:var(--text)}
 #ntList .ntItem{border-radius:11px;margin:3px 6px;padding:11px}
 #ntList .ntItem b{font-size:13px}
-.ntWrap{display:grid!important;grid-template-columns:minmax(280px,360px) minmax(0,1fr)!important;gap:18px;align-items:start;width:100%;max-width:100%;min-width:0;border-radius:18px;overflow:visible}.ntSide,.ntEd{min-width:0;width:auto;max-width:100%;box-sizing:border-box}#tab-notes{width:100%;max-width:1600px;margin-left:auto;margin-right:auto;min-width:0}#tab-notes .ntEd{min-height:60vh}@media(max-width:800px){.ntWrap{grid-template-columns:minmax(0,1fr)!important;gap:12px}.ntSide,.ntEd{width:100%;min-width:0}}
+.ntWrap{display:grid!important;grid-template-columns:clamp(210px,25%,320px) minmax(0,1fr)!important;gap:18px;align-items:start;width:100%;max-width:100%;min-width:0;border-radius:18px;overflow:visible}.ntSide,.ntEd{min-width:0;width:100%;max-width:100%;box-sizing:border-box}#tab-notes.pane.hInner{display:block;box-sizing:border-box;width:calc(100% - var(--sidebar-w))!important;max-width:none!important;margin-left:var(--sidebar-w)!important;margin-right:0!important;padding-left:24px;padding-right:24px;min-width:0}#tab-notes .ntEd{min-height:60vh}@media(max-width:800px){#tab-notes.pane.hInner{width:100%!important;margin-left:0!important;padding-left:12px;padding-right:12px}.ntWrap{grid-template-columns:minmax(0,1fr)!important;gap:12px}.ntSide,.ntEd{width:100%;min-width:0}}
 .ntEd{line-height:1.7}
 .ntEd .ntTitle{font-size:25px;font-weight:800;letter-spacing:-.5px}
 .ntEd [contenteditable=true]{line-height:1.8}
@@ -24447,6 +24447,29 @@ body.sidebar-hidden .pane{margin-left:0!important;width:100%!important}
   #hdr .hMobileDate{display:none}
   .pane{margin-left:0!important;width:100%!important;padding:16px 12px 76px!important}
   #mobileNav{display:none!important}
+}
+
+
+/* Final layout correction: notes pane must occupy the full workspace, not hInner's centered column. */
+#tab-notes.pane.hInner{
+  width:calc(100% - var(--sidebar-w,258px))!important;
+  max-width:none!important;
+  margin-left:var(--sidebar-w,258px)!important;
+  margin-right:0!important;
+  box-sizing:border-box!important;
+  min-width:0!important;
+}
+#tab-notes .ntWrap{
+  display:grid!important;
+  grid-template-columns:clamp(210px,25%,320px) minmax(0,1fr)!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+}
+#tab-notes .ntSide,#tab-notes .ntEd{min-width:0!important;width:100%!important;max-width:none!important;box-sizing:border-box!important}
+@media(max-width:800px){
+ #tab-notes.pane.hInner{width:100%!important;margin-left:0!important;padding-left:12px!important;padding-right:12px!important}
+ #tab-notes .ntWrap{grid-template-columns:minmax(0,1fr)!important}
 }
 
 </style></head><body><h1>${esc((n.icon?n.icon+' ':'')+(n.title||''))}</h1>${ntClean(ntEnsure(n))}
