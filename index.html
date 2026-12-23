@@ -4562,6 +4562,7 @@ body.light-mode #tab-calendar .plGrid-col-today{background:#f7faff!important}
 .sidebarBrandName{font:700 16px var(--font-display);letter-spacing:-.35px;color:var(--text)}
 .sidebarClose{display:none;margin-left:auto;border:0;background:transparent;color:var(--muted);font-size:25px;cursor:pointer}
 .sidebarNavHost{padding:13px 11px 16px;overflow-y:auto;overscroll-behavior:contain;flex:1}
+#sidebarNavHost>.hNavWrap{display:block!important;width:100%!important;visibility:visible!important;opacity:1!important;flex:0 0 auto!important}#sidebarNavHost>#hNav{display:flex!important;flex-direction:column!important;width:100%!important}
 .sidebarNavHost .hNavWrap{display:block;width:100%;overflow:visible}
 .sidebarNavHost .hNav{display:flex;flex-direction:column;align-items:stretch;gap:3px;border:0;padding:0;min-width:0}
 .sidebarNavHost .navGroup{display:block;width:100%;position:relative;margin:0 0 5px}
@@ -8129,11 +8130,37 @@ const MOB_GROUPS={
 };
 
 
-/* ── Sidebar navigation mount + responsive drawer ── */
-(function mountSidebarNavigation(){
+/* ── Sidebar navigation mount + responsive drawer ──
+   Robustly move the existing navigation wrapper into the persistent sidebar.
+   Use the stable #hNav anchor first, and retry after DOM readiness so the
+   sidebar cannot remain blank if this script runs before the header is ready.
+*/
+function mountSidebarNavigation(){
   const host=document.getElementById('sidebarNavHost');
-  const nav=document.querySelector('#hdr .hNavWrap');
-  if(host&&nav)host.appendChild(nav);
+  if(!host)return false;
+  let nav=document.querySelector('#hdr .hNavWrap');
+  if(!nav){
+    const navRoot=document.getElementById('hNav');
+    if(navRoot)nav=navRoot.closest('.hNavWrap');
+  }
+  if(!nav)nav=document.querySelector('.hNavWrap');
+  if(!nav)return false;
+  if(nav.parentElement!==host)host.appendChild(nav);
+  nav.style.display='block';
+  nav.style.width='100%';
+  nav.style.visibility='visible';
+  nav.style.opacity='1';
+  return true;
+}
+(function initSidebarNavigation(){
+  const mount=()=>{
+    if(mountSidebarNavigation())return;
+    // A final retry after all synchronous app markup has been parsed.
+    requestAnimationFrame(()=>mountSidebarNavigation());
+  };
+  mount();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});
+  window.addEventListener('load',mount,{once:true});
 })();
 function toggleAppSidebar(){
   if(window.matchMedia('(max-width:700px)').matches){
