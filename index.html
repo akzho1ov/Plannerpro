@@ -10916,8 +10916,8 @@ function plRenderGrid(main){
       const icon=e.src==='task'?(e.isRepeat?'↻ ':''):'📅 ';
       const clickFn=e.src==='task'?`plCalOpenTask('${e.id}','${dstr}')`:`plCalOpenModal('${e.id}','${dstr}')`;
       const adCb=e.src==='task'?`<input type="checkbox" ${e.done?'checked':''} onclick="event.stopPropagation();toggleCalTaskDone('${e.id}','${dstr}',this.checked)" style="flex-shrink:0;margin-right:4px;accent-color:${accent};cursor:pointer;width:11px;height:11px">`:''
-      adHtml+=`<div class="plEvt-allday calTaskRow" style="background:${bg};color:${col};border-left-color:${accent};opacity:${e.done?0.7:1};cursor:pointer;${e.done?'text-decoration:line-through;':''};display:flex;align-items:center;min-width:0" title="${esc(e.text)}" onclick="event.stopPropagation();${clickFn}" oncontextmenu="event.preventDefault();event.stopPropagation();showCalDeletePopover(event,'${e.id}','${dstr}','${e.src}')">
-        ${adCb}<button type="button" class="plCal-confirm-dot ${e.confirmed?'is-confirmed':'is-planned'}" title="${e.confirmed?'Подтверждено':'Запланировано — нажмите для подтверждения'}" onclick="event.stopPropagation();plCalToggleConfirmed('${e.id}','${dstr}','${e.src}')">${e.confirmed?'✓':'○'}</button><span style="width:7px;height:7px;border-radius:50%;background:${accent};display:inline-block;flex-shrink:0;margin-right:4px"></span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${icon}${esc(e.text)}</span>
+      adHtml+=`<div class="plEvt-allday calTaskRow" style="background:${bg};${e.confirmed?'':`background-image:linear-gradient(rgba(0,0,0,.34),rgba(0,0,0,.34)),${bg};`}color:${col};border-left-color:${accent};${e.done?'opacity:.7;text-decoration:line-through;':''};cursor:pointer;display:flex;align-items:center;min-width:0" title="${esc(e.text)}" onclick="event.stopPropagation();${clickFn}" oncontextmenu="event.preventDefault();event.stopPropagation();showCalDeletePopover(event,'${e.id}','${dstr}','${e.src}')">
+        ${adCb}<span style="width:7px;height:7px;border-radius:50%;background:${accent};display:inline-block;flex-shrink:0;margin-right:4px"></span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${icon}${esc(e.text)}</span>
       </div>`;
     });
     adHtml+=`</div>`;
@@ -10965,14 +10965,14 @@ function plRenderGrid(main){
       const tStr=plFmtTime(e.time)+(e.endTime?' – '+plFmtTime(e.endTime):'');
       const icon=e.src==='task'?(e.isRepeat?'↻ ':''):'';
       const evtSrc=e.src;const evtId=e.id;
-      const planStyle=e.confirmed?'opacity:1;filter:none;':'opacity:.58;filter:saturate(.78);';
-      const doneStyle=`background:${bg};color:${txtCol};border-left-color:${accent};${planStyle}${e.done?'text-decoration:line-through;':''}`;
+      const planBg=e.confirmed?'':`background-image:linear-gradient(rgba(0,0,0,.34),rgba(0,0,0,.34)),${bg};`;
+      const doneStyle=`background:${bg};${planBg}color:${txtCol};border-left-color:${accent};${e.done?'text-decoration:line-through;':''}`;
       const cbHtml=e.src==='task'?`<input type="checkbox" class="calEvtCb" ${e.done?'checked':''} onclick="event.stopPropagation();toggleCalTaskDone('${e.id}','${dstr}',this.checked)" style="margin-right:3px;accent-color:${accent}">`:''
       const zIndex=10+col;
       colsHtml+=`<div class="plEvt calTaskRow" data-evtid="${e.id}" data-dstr="${dstr}" data-src="${e.src}" data-sm="${sm}" data-em="${em}" draggable="true" style="top:${top}px;height:${height}px;left:calc(${leftPct}% + 2px);width:calc(${widthPct}% - 4px);z-index:${zIndex};${doneStyle}overflow:hidden;cursor:pointer;display:flex;align-items:flex-start;padding:3px 5px;gap:2px" title="${esc(e.text)}">
         ${cbHtml}<div style="flex:1;min-width:0;overflow:hidden">
         ${height>30?`<div class="plEvt-time">${tStr}</div>`:''}
-        ${height>42?plCalConfirmButton(e,dstr):`<button type="button" class="plCal-confirm-dot ${e.confirmed?'is-confirmed':'is-planned'}" title="${e.confirmed?'Подтверждено':'Запланировано — нажмите для подтверждения'}" onclick="event.stopPropagation();plCalToggleConfirmed('${e.id}','${dstr}','${e.src}')">${e.confirmed?'✓':'○'}</button>`}
+        
         <div class="plEvt-title" style="${e.done?'text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:rgba(255,255,255,.7)':''}">${icon}${esc(e.text)}</div>
         </div>
       </div>`;
@@ -11345,6 +11345,8 @@ function showCalDeletePopover(domEvent,evtId,dstr,src){
     title=found.text;
   }
   const delFn=isTask?`wTaskDel('${evtId}','${dstr}')`:`deleteCalEvtById('${evtId}')`;
+  const confirmed=isTask?!!tpD().find(x=>x.id===evtId)?.calendarConfirmed:!!(Object.values(calEventsD()).flat().find(x=>x.id===evtId)||{}).calendarConfirmed;
+  const confirmLabel=confirmed?'Снять подтверждение':'Подтвердить';
   const pop=document.createElement('div');
   pop.className='calEvtPopover calEvtPopover-mini';
   pop.innerHTML=`
@@ -11353,6 +11355,7 @@ function showCalDeletePopover(domEvent,evtId,dstr,src){
       <button class="calEvtPop-close" onclick="closeCalEvtPopover()">✕</button>
     </div>
     <div class="calEvtPop-actions">
+      <button class="calEvtPop-btn" style="flex:1" onclick="plCalToggleConfirmed('${evtId}','${dstr}','${src}');closeCalEvtPopover()">${confirmed?'✓':'○'} ${confirmLabel}</button>
       <button class="calEvtPop-btn del" style="flex:1" onclick="${delFn};closeCalEvtPopover()">🗑 Удалить</button>
     </div>`;
   document.body.appendChild(pop);
