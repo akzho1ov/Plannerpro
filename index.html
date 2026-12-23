@@ -11468,13 +11468,42 @@ function kbMigrate(){
   });
 }
 function kbAutoSyncFromTasks(){
-  const cards=kbD(),inKanban=new Set(cards.filter(c=>c.taskId).map(c=>c.taskId));
+  const cards=kbD();
+  // The smart board is a mirror of ALL tasks. A task may also have a card
+  // on a custom board, so only smart-board links count as already synced.
+  const smartCards=new Map(cards.filter(c=>c.boardId===SMART_BOARD_ID&&c.taskId).map(c=>[c.taskId,c]));
+  let changed=false;
   tpD().forEach(t=>{
-    if(inKanban.has(t.id))return;
-    cards.push({id:uid(),title:t.text,desc:t.notes||'',priority:t.priority||2,deadline:t.deadline||'',time:t.time||'',endTime:t.endTime||'',col:kbSmartColForTask(t),boardId:SMART_BOARD_ID,taskId:t.id,done:!!t.done,isRepeat:!!t.repeat,subtasks:JSON.parse(JSON.stringify(t.subtasks||[]))});
+    let c=smartCards.get(t.id);
+    if(!c){
+      c={id:uid(),title:t.text||'Без названия',desc:t.notes||'',priority:t.priority||2,
+        deadline:t.deadline||'',time:t.time||'',endTime:t.endTime||'',
+        col:kbSmartColForTask(t),boardId:SMART_BOARD_ID,taskId:t.id,
+        done:!!t.done,isRepeat:!!t.repeat,subtasks:JSON.parse(JSON.stringify(t.subtasks||[]))};
+      cards.push(c); smartCards.set(t.id,c); changed=true;
+    }
+    // Keep the mirror current without overwriting a deliberate manual column move.
+    c.title=t.text||c.title||'Без названия';
+    c.desc=t.notes||'';
+    c.priority=t.priority||2;
+    c.deadline=t.deadline||'';
+    c.time=t.time||'';
+    c.endTime=t.endTime||'';
+    c.done=!!t.done;
+    c.isRepeat=!!t.repeat;
+    c.labelId=t.labelId||'';
+    c.labelIds=t.labelIds||[];
+    c.subtasks=JSON.parse(JSON.stringify(t.subtasks||[]));
+    if(t.done)c.col='done';
+    else if(!c.colLocked)c.col=kbSmartColForTask(t);
   });
   const taskIds=new Set(tpD().map(t=>t.id));
-  for(let i=cards.length-1;i>=0;i--){if(cards[i].boardId===SMART_BOARD_ID&&cards[i].taskId&&!taskIds.has(cards[i].taskId))cards.splice(i,1);}
+  for(let i=cards.length-1;i>=0;i--){
+    if(cards[i].boardId===SMART_BOARD_ID&&cards[i].taskId&&!taskIds.has(cards[i].taskId)){
+      cards.splice(i,1);changed=true;
+    }
+  }
+  if(changed)saveD();
 }
 let _kbDragId=null;
 const kbDoneExpanded={};
@@ -14411,7 +14440,7 @@ function removeTaskFromCal(taskId){
 function syncNewTaskToKanban(taskId){
   const t=tpD().find(x=>x.id===taskId);if(!t)return;
   if(t.repeat)return; // recurring tasks shown in Регулярные, not individually synced
-  if(kbD().find(c=>c.taskId===taskId))return; // already synced
+  if(kbD().find(c=>c.boardId===SMART_BOARD_ID&&c.taskId===taskId))return; // already mirrored on smart board
   const autoCol=kbSmartColForTask(t)||'week';
   kbD().push({id:uid(),title:t.text,desc:t.notes||'',priority:t.priority||2,deadline:t.deadline||'',time:t.time||'',endTime:t.endTime||'',col:autoCol,boardId:SMART_BOARD_ID,taskId,subtasks:JSON.parse(JSON.stringify(t.subtasks||[]))});
   saveD();
