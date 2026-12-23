@@ -4717,6 +4717,97 @@ body.sidebar-hidden .pane{margin-left:0!important;width:100%!important}
       </a>
       <div class="hSep"></div>
       <!-- ══ GROUPED NAV — Stage 1 ══ -->
+      <div class="hNavWrap">
+        <nav class="hNav" id="hNav" role="tablist" aria-label="Навигация PlannerPro">
+
+          <!-- 1. Дашборд -->
+          <div class="navGroup" data-group="dash">
+            <button class="navGroupBtn on" data-tab="dash" role="tab" aria-selected="true" aria-controls="tab-dash" title="Дашборд">
+              <svg class="navGroupIcon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></svg>
+              Дашборд
+            </button>
+          </div>
+
+          <!-- 2. Планирование (теперь прямая кнопка → Задачи, виды переключаются внутри раздела) -->
+          <div class="navGroup" data-group="planning">
+            <button class="navGroupBtn" data-tab="tasks" role="tab" aria-selected="false" aria-controls="tab-tasks" title="Планирование">
+              <svg class="navGroupIcon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="2" width="14" height="16" rx="2"/><path d="M7 6h6M7 10h6M7 14h4" stroke-linecap="round"/></svg>
+              Планирование
+            </button>
+          </div>
+
+
+          <!-- 3. Здоровье -->
+          <div class="navGroup" data-group="health">
+            <button class="navGroupBtn" role="tab" aria-haspopup="true" aria-expanded="false" aria-controls="navDrop-health" title="Здоровье">
+              <svg class="navGroupIcon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17C5 13 2 10.5 2 7.5a4 4 0 018 0 4 4 0 018 0C18 10.5 15 13 10 17z"/></svg>
+              Здоровье
+              <svg class="navChevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 7 5 5 5-5"/></svg>
+            </button>
+            <div class="navDropdown" id="navDrop-health" role="menu" aria-label="Здоровье">
+              <button class="navDropItem" data-tab="habits" role="menuitem">
+                <div class="navDropIcon">🔥</div>
+                <div><div class="navDropLabel">Привычки</div><div class="navDropSub">Трекер и стрики</div></div>
+              </button>
+              <button class="navDropItem" data-tab="gym" role="menuitem">
+                <div class="navDropIcon">💪</div>
+                <div><div class="navDropLabel">Тренировки</div><div class="navDropSub">Зал, вес, сон</div></div>
+              </button>
+              <button class="navDropItem" data-tab="sleep" role="menuitem">
+                <div class="navDropIcon">🌙</div>
+                <div><div class="navDropLabel">Сон</div><div class="navDropSub">Трекер и анализ сна</div></div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4. Финансы -->
+          <div class="navGroup" data-group="finance">
+            <button class="navGroupBtn" data-tab="finance" role="tab" aria-selected="false" aria-controls="tab-finance" title="Финансы">
+              <svg class="navGroupIcon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="16" height="11" rx="2"/><path d="M2 9h16"/><circle cx="6" cy="13" r="1" fill="currentColor" stroke="none"/><path d="M10 13h4" stroke-linecap="round"/></svg>
+              Финансы
+            </button>
+          </div>
+
+          <div class="navGroup" data-group="notes">
+            <button class="navGroupBtn" data-tab="notes" role="tab" aria-selected="false" aria-controls="tab-notes" title="Заметки">
+              <svg class="navGroupIcon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 2h8l3 3v13H5z" stroke-linejoin="round"/><path d="M8 9h5M8 13h5" stroke-linecap="round"/></svg>
+              Заметки
+            </button>
+          </div>
+
+          <!-- 5. Прогресс -->
+          <div class="navGroup" data-group="progress">
+            <button class="navGroupBtn" role="tab" aria-haspopup="true" aria-expanded="false" aria-controls="navDrop-progress" title="Прогресс">
+              <svg class="navGroupIcon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 14l5-5 4 3 7-8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Прогресс
+              <svg class="navChevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 7 5 5 5-5"/></svg>
+            </button>
+            <div class="navDropdown" id="navDrop-progress" role="menu" aria-label="Прогресс">
+              <button class="navDropItem" data-tab="goals" role="menuitem">
+                <div class="navDropIcon">🌱</div>
+                <div><div class="navDropLabel">Цели</div><div class="navDropSub">Рост и миссия</div></div>
+              </button>
+              <button class="navDropItem" data-tab="challenges" role="menuitem">
+                <div class="navDropIcon">🏁</div>
+                <div><div class="navDropLabel">Челленджи</div><div class="navDropSub">Дни, стрики, дисциплина</div></div>
+              </button>
+              <button class="navDropItem" data-tab="rewards" role="menuitem">
+                <div class="navDropIcon">🏆</div>
+                <div><div class="navDropLabel">Награды</div><div class="navDropSub">Очки и достижения</div></div>
+              </button>
+              <button class="navDropItem" data-tab="analytics" role="menuitem">
+                <div class="navDropIcon">📊</div>
+                <div><div class="navDropLabel">Аналитика</div><div class="navDropSub">Отчёты и графики</div></div>
+              </button>
+              <button class="navDropItem" data-tab="pomodoro" role="menuitem">
+                <div class="navDropIcon">🍅</div>
+                <div><div class="navDropLabel">Помодоро</div><div class="navDropSub">Фокус и фактическое время</div></div>
+              </button>
+            </div>
+          </div>
+
+        </nav>
+      </div>
       <!-- Right controls -->
       <div style="display:flex;align-items:center;gap:8px;padding-bottom:4px;flex-shrink:0">
         <button onclick="openGuideModal()" style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;background:var(--pdim);border:1px solid rgba(155,143,245,.3);border-radius:8px;color:var(--p);font-size:14px;font-weight:800;cursor:pointer;font-family:var(--font-mono);transition:all var(--dur) var(--ease);flex-shrink:0" title="Инструкция по использованию">?</button>
@@ -24156,6 +24247,8 @@ function ntPrint(){
 .pane{margin-left:var(--sidebar-w)!important;margin-right:0!important;width:calc(100% - var(--sidebar-w))!important;max-width:none!important;padding-left:24px;padding-right:24px}
 #mobileNav{display:none!important}
 body.sidebar-hidden #appSidebar{transform:translateX(-100%)}
+@media(min-width:701px){#appSidebar{transform:translateX(0)}body.sidebar-hidden #appSidebar{transform:translateX(-100%)}}
+
 body.sidebar-hidden #hdr{margin-left:0;width:100%}
 body.sidebar-hidden .pane{margin-left:0!important;width:100%!important}
 @media(max-width:700px){
