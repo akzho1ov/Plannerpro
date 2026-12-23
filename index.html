@@ -4546,6 +4546,83 @@ body.light-mode #tab-calendar .plGrid-col-today{background:#f7faff!important}
 @media(max-width:700px){#tab-calendar>div:first-child{padding:10px 10px 0!important}#tab-calendar .plCal-toolbar{padding:7px 9px;gap:5px}#tab-calendar .plCal-dateLabel{font-size:14px;padding-left:2px}#tab-calendar .plCal-vBtn{padding:6px 7px;font-size:10px}#tab-calendar .plGrid-gut,#tab-calendar .plGrid-scroll>div:first-child{width:48px!important}#tab-calendar .plGrid-adGut{width:48px}#tab-calendar .plGrid-hNum{font-size:15px}}
 
 </style>
+
+<style>
+/* FIXED: SIDEBAR NAVIGATION STYLES IN REAL DOCUMENT HEAD */
+/* ═══════════════════════════════════════════════════
+   SIDEBAR NAVIGATION — desktop + mobile drawer
+═══════════════════════════════════════════════════ */
+:root{--sidebar-w:258px;--sidebar-mini:76px}
+.sidebarToggle{width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 38px;border:1px solid var(--border2);border-radius:11px;background:var(--card2);color:var(--text);cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.sidebarToggle:hover{background:var(--pdim);border-color:var(--border-glow)}
+.sidebarToggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#appSidebar{position:fixed;z-index:700;left:0;top:0;bottom:0;width:var(--sidebar-w);display:flex;flex-direction:column;background:var(--bg2);border-right:1px solid var(--border);box-shadow:8px 0 32px rgba(0,0,0,.18);transition:transform .24s var(--ease);overflow:hidden}
+.sidebarBrand{height:68px;min-height:68px;padding:0 18px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--border)}
+.sidebarBrand .hLogoMark{width:32px;height:32px}
+.sidebarBrandName{font:700 16px var(--font-display);letter-spacing:-.35px;color:var(--text)}
+.sidebarClose{display:none;margin-left:auto;border:0;background:transparent;color:var(--muted);font-size:25px;cursor:pointer}
+.sidebarNavHost{padding:13px 11px 16px;overflow-y:auto;overscroll-behavior:contain;flex:1}
+.sidebarNavHost .hNavWrap{display:block;width:100%;overflow:visible}
+.sidebarNavHost .hNav{display:flex;flex-direction:column;align-items:stretch;gap:3px;border:0;padding:0;min-width:0}
+.sidebarNavHost .navGroup{display:block;width:100%;position:relative;margin:0 0 5px}
+.sidebarNavHost .navGroup::before{display:block;padding:13px 11px 6px;color:var(--muted);font:700 9px var(--font-body);letter-spacing:.1em}
+.sidebarNavHost .navGroup[data-group="dash"]::before{content:"ГЛАВНАЯ"}
+.sidebarNavHost .navGroup[data-group="planning"]::before{content:"ПЛАНИРОВАНИЕ"}
+.sidebarNavHost .navGroup[data-group="health"]::before{content:"ЗДОРОВЬЕ"}
+.sidebarNavHost .navGroup[data-group="finance"]::before{content:"ФИНАНСЫ"}
+.sidebarNavHost .navGroup[data-group="notes"]::before{content:"ЗАМЕТКИ"}
+.sidebarNavHost .navGroup[data-group="progress"]::before{content:"РАЗВИТИЕ"}
+.sidebarNavHost .navGroupBtn{width:100%;min-height:42px;display:flex;align-items:center;gap:12px;padding:9px 11px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text2);font:600 12px var(--font-body);text-align:left;white-space:nowrap;cursor:pointer;transition:all .16s}
+.sidebarNavHost .navGroupBtn:hover,.sidebarNavHost .navGroupBtn.group-open{background:var(--card2);color:var(--text)}
+.sidebarNavHost .navGroupBtn.on{background:var(--pdim);border-color:rgba(155,143,245,.2);color:var(--p);box-shadow:inset 3px 0 0 var(--p)}
+.sidebarNavHost .navGroupIcon{width:18px;height:18px;flex:0 0 18px}
+.sidebarNavHost .navChevron{margin-left:auto;width:13px;height:13px;opacity:.55;transform:rotate(0);transition:transform .18s}
+.sidebarNavHost .navGroup.open .navChevron{transform:rotate(180deg)}
+.sidebarNavHost .navActiveSub{display:none}
+.sidebarNavHost .navDropdown{display:block!important;position:static!important;visibility:visible!important;opacity:1!important;transform:none!important;width:auto!important;min-width:0!important;margin:3px 0 5px 26px;padding:2px 0 2px 10px!important;border:0!important;border-left:1px solid var(--border2)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;pointer-events:auto!important}
+.sidebarNavHost .navDropItem{width:100%;min-height:35px;display:flex;align-items:center;gap:9px;padding:6px 9px;border:0;border-radius:8px;background:transparent;color:var(--muted);text-align:left;cursor:pointer;transition:all .15s}
+.sidebarNavHost .navDropItem:hover{background:var(--card2);color:var(--text)}
+.sidebarNavHost .navDropItem.on{background:var(--pdim);color:var(--p)}
+.sidebarNavHost .navDropIcon{width:20px;height:20px;display:grid;place-items:center;font-size:13px;flex:0 0 20px}
+.sidebarNavHost .navDropLabel{font:600 11px var(--font-body);color:inherit}
+.sidebarNavHost .navDropSub{display:none}
+.sidebarBottom{padding:10px 12px 14px;border-top:1px solid var(--border);display:grid;gap:5px}
+.sidebarUtility{display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:500 11px var(--font-body);text-align:left;cursor:pointer}
+.sidebarUtility:hover{background:var(--card2);color:var(--text)}
+.sidebarUtility>span{width:19px;text-align:center;font-weight:800;font-size:14px}
+.sidebarUtility kbd{margin-left:auto;padding:2px 5px;border:1px solid var(--border);border-radius:4px;font:9px var(--font-mono)}
+#sidebarBackdrop{display:none}
+/* The top bar becomes a compact workspace toolbar */
+#hdr{margin-left:var(--sidebar-w);width:calc(100% - var(--sidebar-w));}
+#hdr .hInner{max-width:none;padding:0 22px}
+#hdr .hDesktop{padding:9px 0;gap:13px}
+#hdr .hLogo,#hdr .hSep{display:none}
+#hdr .hDesktop>div:last-child{margin-left:auto}
+.pane{margin-left:var(--sidebar-w)!important;margin-right:0!important;width:calc(100% - var(--sidebar-w))!important;max-width:none!important;padding-left:24px;padding-right:24px}
+#mobileNav{display:none!important}
+body.sidebar-hidden #appSidebar{transform:translateX(-100%)}
+body.sidebar-hidden #hdr{margin-left:0;width:100%}
+body.sidebar-hidden .pane{margin-left:0!important;width:100%!important}
+@media(max-width:700px){
+  #appSidebar{width:min(300px,86vw);transform:translateX(-105%);z-index:850;box-shadow:18px 0 50px rgba(0,0,0,.48)}
+  body.sidebar-mobile-open #appSidebar{transform:translateX(0)}
+  #sidebarBackdrop{position:fixed;inset:0;z-index:840;background:rgba(0,0,0,.56);backdrop-filter:blur(3px)}
+  body.sidebar-mobile-open #sidebarBackdrop{display:block}
+  .sidebarClose{display:block}
+  #hdr{margin-left:0;width:100%}
+  #hdr .hInner{padding:0 12px}
+  #hdr .hDesktop{display:none}
+  #hdr .hMobile{display:block}
+  #hdr .hMobileTop{justify-content:flex-start;gap:12px;padding:9px 0}
+  #hdr .hMobileLogo{flex:1}
+  .mobileSidebarToggle{order:-1}
+  #hdr .hMobileDate{display:none}
+  .pane{margin-left:0!important;width:100%!important;padding:16px 12px 76px!important}
+  #mobileNav{display:none!important}
+}
+
+
+</style>
 </head>
 <body>
 <!-- Grain overlay handled by CSS body::before -->
