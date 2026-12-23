@@ -4625,6 +4625,27 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
   .pane{margin-left:0!important;width:100%!important;padding:16px 12px 76px!important}
   #mobileNav{display:none!important}
 }
+
+/* Sidebar compact mode: keep the navigation rail and its icons visible. */
+body.sidebar-collapsed #appSidebar{width:var(--sidebar-mini)!important;transform:translateX(0)!important}
+body.sidebar-collapsed .sidebarBrand{justify-content:center;padding:0!important}
+body.sidebar-collapsed .sidebarBrandName,
+body.sidebar-collapsed .sidebarClose,
+body.sidebar-collapsed .sidebarNavHost .navGroup::before,
+body.sidebar-collapsed .sidebarNavHost .navGroupText,
+body.sidebar-collapsed .sidebarNavHost .navChevron,
+body.sidebar-collapsed .sidebarNavHost .navDropdown,
+body.sidebar-collapsed .sidebarUtility:not(:has(>span)){display:none!important}
+body.sidebar-collapsed .sidebarNavHost{padding:12px 8px!important;overflow-x:hidden}
+body.sidebar-collapsed .sidebarNavHost .navGroup{margin:0 0 6px!important}
+body.sidebar-collapsed .sidebarNavHost .navGroupBtn{width:58px!important;height:46px!important;min-height:46px!important;margin:0 auto!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;font-size:0!important;overflow:visible}
+body.sidebar-collapsed .sidebarNavHost .navGroupIcon{display:block!important;width:21px!important;height:21px!important;min-width:21px!important;flex:0 0 21px!important;opacity:1!important}
+body.sidebar-collapsed .sidebarBottom{padding:9px 8px!important}
+body.sidebar-collapsed .sidebarUtility{width:58px!important;height:42px!important;margin:0 auto!important;padding:0!important;justify-content:center!important;font-size:0!important;gap:0!important}
+body.sidebar-collapsed .sidebarUtility>span{display:inline-flex!important;width:20px!important;height:20px!important;align-items:center;justify-content:center;font-size:16px!important;flex:0 0 20px!important}
+body.sidebar-collapsed #hdr{margin-left:var(--sidebar-mini)!important;width:calc(100% - var(--sidebar-mini))!important}
+body.sidebar-collapsed .pane{margin-left:var(--sidebar-mini)!important;width:calc(100% - var(--sidebar-mini))!important}
+@media(max-width:700px){body.sidebar-collapsed #appSidebar{width:min(300px,86vw)!important;transform:translateX(-105%)!important}}
 </style>
 
 <style id="plCal-confirmation-styles">
@@ -8252,6 +8273,21 @@ function mountSidebarNavigation(){
     nav.querySelectorAll('[aria-controls]').forEach(el=>el.removeAttribute('aria-controls'));
     nav.classList.add('sidebarNavClone');
     host.replaceChildren(nav);
+    // Wrap direct text nodes so compact mode can hide labels without hiding icons.
+    nav.querySelectorAll('.navGroupBtn').forEach(btn=>{
+      [...btn.childNodes].forEach(node=>{
+        if(node.nodeType===Node.TEXT_NODE && node.textContent.trim()){
+          const span=document.createElement('span');span.className='navGroupText';span.textContent=node.textContent.trim();btn.replaceChild(span,node);
+        }
+      });
+    });
+    nav.querySelectorAll('.navDropItem').forEach(item=>{
+      [...item.childNodes].forEach(node=>{
+        if(node.nodeType===Node.TEXT_NODE && node.textContent.trim()){
+          const span=document.createElement('span');span.className='navDropText';span.textContent=node.textContent.trim();item.replaceChild(span,node);
+        }
+      });
+    });
     nav.addEventListener('click',function(e){
       const item=e.target.closest('.navDropItem');
       if(item&&nav.contains(item)){e.preventDefault();e.stopPropagation();if(item.dataset.tab)navigateTo(item.dataset.tab);return;}
@@ -10916,7 +10952,7 @@ function plRenderGrid(main){
       const icon=e.src==='task'?(e.isRepeat?'↻ ':''):'📅 ';
       const clickFn=e.src==='task'?`plCalOpenTask('${e.id}','${dstr}')`:`plCalOpenModal('${e.id}','${dstr}')`;
       const adCb=e.src==='task'?`<input type="checkbox" ${e.done?'checked':''} onclick="event.stopPropagation();toggleCalTaskDone('${e.id}','${dstr}',this.checked)" style="flex-shrink:0;margin-right:4px;accent-color:${accent};cursor:pointer;width:11px;height:11px">`:''
-      adHtml+=`<div class="plEvt-allday calTaskRow" style="background:${bg};${e.confirmed?'':`background-image:linear-gradient(rgba(0,0,0,.34),rgba(0,0,0,.34)),${bg};`}color:${col};border-left-color:${accent};${e.done?'opacity:.7;text-decoration:line-through;':''};cursor:pointer;display:flex;align-items:center;min-width:0" title="${esc(e.text)}" onclick="event.stopPropagation();${clickFn}" oncontextmenu="event.preventDefault();event.stopPropagation();showCalDeletePopover(event,'${e.id}','${dstr}','${e.src}')">
+      adHtml+=`<div class="plEvt-allday calTaskRow" style="background:${bg};${e.confirmed?'':`background-image:linear-gradient(rgba(0,0,0,.16),rgba(0,0,0,.16)),${bg};`}color:${col};border-left-color:${accent};${e.done?'opacity:.7;text-decoration:line-through;':''};cursor:pointer;display:flex;align-items:center;min-width:0" title="${esc(e.text)}" onclick="event.stopPropagation();${clickFn}" oncontextmenu="event.preventDefault();event.stopPropagation();showCalDeletePopover(event,'${e.id}','${dstr}','${e.src}')">
         ${adCb}<span style="width:7px;height:7px;border-radius:50%;background:${accent};display:inline-block;flex-shrink:0;margin-right:4px"></span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${icon}${esc(e.text)}</span>
       </div>`;
     });
@@ -10965,7 +11001,7 @@ function plRenderGrid(main){
       const tStr=plFmtTime(e.time)+(e.endTime?' – '+plFmtTime(e.endTime):'');
       const icon=e.src==='task'?(e.isRepeat?'↻ ':''):'';
       const evtSrc=e.src;const evtId=e.id;
-      const planBg=e.confirmed?'':`background-image:linear-gradient(rgba(0,0,0,.34),rgba(0,0,0,.34)),${bg};`;
+      const planBg=e.confirmed?'':`background-image:linear-gradient(rgba(0,0,0,.16),rgba(0,0,0,.16)),${bg};`;
       const doneStyle=`background:${bg};${planBg}color:${txtCol};border-left-color:${accent};${e.done?'text-decoration:line-through;':''}`;
       const cbHtml=e.src==='task'?`<input type="checkbox" class="calEvtCb" ${e.done?'checked':''} onclick="event.stopPropagation();toggleCalTaskDone('${e.id}','${dstr}',this.checked)" style="margin-right:3px;accent-color:${accent}">`:''
       const zIndex=10+col;
