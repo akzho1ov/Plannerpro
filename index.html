@@ -4646,6 +4646,17 @@ body.sidebar-collapsed .sidebarUtility>span{display:inline-flex!important;width:
 body.sidebar-collapsed #hdr{margin-left:var(--sidebar-mini)!important;width:calc(100% - var(--sidebar-mini))!important}
 body.sidebar-collapsed .pane{margin-left:var(--sidebar-mini)!important;width:calc(100% - var(--sidebar-mini))!important}
 @media(max-width:700px){body.sidebar-collapsed #appSidebar{width:min(300px,86vw)!important;transform:translateX(-105%)!important}}
+
+/* Requested compact navigation: keep only the hamburger control visible. */
+@media(min-width:701px){
+  body.sidebar-collapsed #appSidebar{width:0!important;min-width:0!important;transform:translateX(-100%)!important;border:0!important;box-shadow:none!important}
+  body.sidebar-collapsed #hdr{margin-left:0!important;width:100%!important}
+  body.sidebar-collapsed .pane{margin-left:0!important;width:100%!important}
+}
+/* The calendar no longer shows its separate upcoming-tasks column. */
+#tab-calendar .plCal-sidebar{display:none!important}
+#tab-calendar .plCal-main{flex:1 1 100%!important;width:100%!important;margin-left:12px!important}
+@media(max-width:900px){#tab-calendar .plCal-main{margin-left:6px!important}}
 </style>
 
 <style id="plCal-confirmation-styles">
@@ -8328,7 +8339,7 @@ function toggleAppSidebar(){
 }
 function closeAppSidebar(){document.body.classList.remove('sidebar-mobile-open')}
 (function restoreSidebarState(){
-  try{if(localStorage.getItem('pp_sidebar_collapsed')==='1'&&!window.matchMedia('(max-width:700px)').matches)document.body.classList.add('sidebar-collapsed')}catch(e){}
+  try{if(!window.matchMedia('(max-width:700px)').matches && localStorage.getItem('pp_sidebar_collapsed')!=='0')document.body.classList.add('sidebar-collapsed')}catch(e){if(!window.matchMedia('(max-width:700px)').matches)document.body.classList.add('sidebar-collapsed')}
 })();
 window.addEventListener('resize',()=>{if(!window.matchMedia('(max-width:700px)').matches)closeAppSidebar()});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='b'){e.preventDefault();toggleAppSidebar()}if(e.key==='Escape')closeAppSidebar()});
@@ -10952,7 +10963,7 @@ function plRenderGrid(main){
       const icon=e.src==='task'?(e.isRepeat?'↻ ':''):'📅 ';
       const clickFn=e.src==='task'?`plCalOpenTask('${e.id}','${dstr}')`:`plCalOpenModal('${e.id}','${dstr}')`;
       const adCb=e.src==='task'?`<input type="checkbox" ${e.done?'checked':''} onclick="event.stopPropagation();toggleCalTaskDone('${e.id}','${dstr}',this.checked)" style="flex-shrink:0;margin-right:4px;accent-color:${accent};cursor:pointer;width:11px;height:11px">`:''
-      adHtml+=`<div class="plEvt-allday calTaskRow" style="background:${bg};${e.confirmed?'':`background-image:linear-gradient(rgba(0,0,0,.16),rgba(0,0,0,.16)),${bg};`}color:${col};border-left-color:${accent};${e.done?'opacity:.7;text-decoration:line-through;':''};cursor:pointer;display:flex;align-items:center;min-width:0" title="${esc(e.text)}" onclick="event.stopPropagation();${clickFn}" oncontextmenu="event.preventDefault();event.stopPropagation();showCalDeletePopover(event,'${e.id}','${dstr}','${e.src}')">
+      adHtml+=`<div class="plEvt-allday calTaskRow" style="background:${bg};${e.confirmed?'':`background-image:linear-gradient(rgba(0,0,0,.025),rgba(0,0,0,.025)),${bg};`}color:${col};border-left-color:${accent};${e.done?'opacity:.7;text-decoration:line-through;':''};cursor:pointer;display:flex;align-items:center;min-width:0" title="${esc(e.text)}" onclick="event.stopPropagation();${clickFn}" oncontextmenu="event.preventDefault();event.stopPropagation();showCalDeletePopover(event,'${e.id}','${dstr}','${e.src}')">
         ${adCb}<span style="width:7px;height:7px;border-radius:50%;background:${accent};display:inline-block;flex-shrink:0;margin-right:4px"></span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${icon}${esc(e.text)}</span>
       </div>`;
     });
@@ -11001,7 +11012,7 @@ function plRenderGrid(main){
       const tStr=plFmtTime(e.time)+(e.endTime?' – '+plFmtTime(e.endTime):'');
       const icon=e.src==='task'?(e.isRepeat?'↻ ':''):'';
       const evtSrc=e.src;const evtId=e.id;
-      const planBg=e.confirmed?'':`background-image:linear-gradient(rgba(0,0,0,.16),rgba(0,0,0,.16)),${bg};`;
+      const planBg=e.confirmed?'':`background-image:linear-gradient(rgba(0,0,0,.025),rgba(0,0,0,.025)),${bg};`;
       const doneStyle=`background:${bg};${planBg}color:${txtCol};border-left-color:${accent};${e.done?'text-decoration:line-through;':''}`;
       const cbHtml=e.src==='task'?`<input type="checkbox" class="calEvtCb" ${e.done?'checked':''} onclick="event.stopPropagation();toggleCalTaskDone('${e.id}','${dstr}',this.checked)" style="margin-right:3px;accent-color:${accent}">`:''
       const zIndex=10+col;
