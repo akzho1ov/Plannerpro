@@ -4626,37 +4626,22 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
   #mobileNav{display:none!important}
 }
 
-/* Sidebar compact mode: keep the navigation rail and its icons visible. */
-body.sidebar-collapsed #appSidebar{width:var(--sidebar-mini)!important;transform:translateX(0)!important}
-body.sidebar-collapsed .sidebarBrand{justify-content:center;padding:0!important}
-body.sidebar-collapsed .sidebarBrandName,
-body.sidebar-collapsed .sidebarClose,
-body.sidebar-collapsed .sidebarNavHost .navGroup::before,
-body.sidebar-collapsed .sidebarNavHost .navGroupText,
-body.sidebar-collapsed .sidebarNavHost .navChevron,
-body.sidebar-collapsed .sidebarNavHost .navDropdown,
-body.sidebar-collapsed .sidebarUtility:not(:has(>span)){display:none!important}
-body.sidebar-collapsed .sidebarNavHost{padding:12px 8px!important;overflow-x:hidden}
-body.sidebar-collapsed .sidebarNavHost .navGroup{margin:0 0 6px!important}
-body.sidebar-collapsed .sidebarNavHost .navGroupBtn{width:58px!important;height:46px!important;min-height:46px!important;margin:0 auto!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;font-size:0!important;overflow:visible}
-body.sidebar-collapsed .sidebarNavHost .navGroupIcon{display:block!important;width:21px!important;height:21px!important;min-width:21px!important;flex:0 0 21px!important;opacity:1!important}
-body.sidebar-collapsed .sidebarBottom{padding:9px 8px!important}
-body.sidebar-collapsed .sidebarUtility{width:58px!important;height:42px!important;margin:0 auto!important;padding:0!important;justify-content:center!important;font-size:0!important;gap:0!important}
-body.sidebar-collapsed .sidebarUtility>span{display:inline-flex!important;width:20px!important;height:20px!important;align-items:center;justify-content:center;font-size:16px!important;flex:0 0 20px!important}
-body.sidebar-collapsed #hdr{margin-left:var(--sidebar-mini)!important;width:calc(100% - var(--sidebar-mini))!important}
-body.sidebar-collapsed .pane{margin-left:var(--sidebar-mini)!important;width:calc(100% - var(--sidebar-mini))!important}
-@media(max-width:700px){body.sidebar-collapsed #appSidebar{width:min(300px,86vw)!important;transform:translateX(-105%)!important}}
-
-/* Requested compact navigation: keep only the hamburger control visible. */
+/* Collapsed desktop: hide the sidebar contents completely; keep only the header hamburger. */
 @media(min-width:701px){
   body.sidebar-collapsed #appSidebar{width:0!important;min-width:0!important;transform:translateX(-100%)!important;border:0!important;box-shadow:none!important}
   body.sidebar-collapsed #hdr{margin-left:0!important;width:100%!important}
   body.sidebar-collapsed .pane{margin-left:0!important;width:100%!important}
 }
-/* The calendar no longer shows its separate upcoming-tasks column. */
-#tab-calendar .plCal-sidebar{display:none!important}
-#tab-calendar .plCal-main{flex:1 1 100%!important;width:100%!important;margin-left:12px!important}
-@media(max-width:900px){#tab-calendar .plCal-main{margin-left:6px!important}}
+
+/* Requested compact navigation: only the header hamburger remains visible. */
+@media(min-width:701px){
+  body.sidebar-collapsed #appSidebar{width:0!important;min-width:0!important;transform:translateX(-100%)!important;border:0!important;box-shadow:none!important}
+  body.sidebar-collapsed #hdr{margin-left:0!important;width:100%!important}
+  body.sidebar-collapsed .pane{margin-left:0!important;width:100%!important}
+}
+/* Calendar uses the full width; the separate task list has been removed. */
+#tab-calendar .plCal-main{flex:1 1 100%!important;width:100%!important;margin:0 12px 10px 0!important}
+@media(max-width:900px){#tab-calendar .plCal-main{margin:0 6px 8px!important}}
 </style>
 
 <style id="plCal-confirmation-styles">
@@ -5643,15 +5628,7 @@ body.sidebar-collapsed .pane{margin-left:var(--sidebar-mini)!important;width:cal
   </div>
   <!-- Body -->
   <div class="plCal-body">
-    <!-- Left sidebar -->
-    <div class="plCal-sidebar">
-      <button class="plCal-addBtn" onclick="openTaskModal(-1,plAnchor)">＋ Добавить задачу</button>
-      <div class="plCal-upSec">
-        <div class="plCal-upTitle">Задачи и события</div>
-        <div id="plCal-upcoming" class="plCal-upList"></div>
-      </div>
-    </div>
-    <!-- Main calendar area -->
+    <!-- Main calendar area: full width, without the separate task list -->
     <div class="plCal-main" id="plCal-main"></div>
   </div>
 </div>
@@ -10799,7 +10776,6 @@ function plMiniClickDay(dstr){plAnchor=dstr;renderCal();}
 // ── Main render ──
 function renderCal(){
   updateDateLabel();
-  plRenderUpcoming();
   // Sync view buttons to current plView
   document.querySelectorAll('.plCal-vBtn').forEach(b=>{
     const v=b.getAttribute('onclick').match(/'([^']+)'/)?.[1];
@@ -10963,7 +10939,7 @@ function plRenderGrid(main){
       const icon=e.src==='task'?(e.isRepeat?'↻ ':''):'📅 ';
       const clickFn=e.src==='task'?`plCalOpenTask('${e.id}','${dstr}')`:`plCalOpenModal('${e.id}','${dstr}')`;
       const adCb=e.src==='task'?`<input type="checkbox" ${e.done?'checked':''} onclick="event.stopPropagation();toggleCalTaskDone('${e.id}','${dstr}',this.checked)" style="flex-shrink:0;margin-right:4px;accent-color:${accent};cursor:pointer;width:11px;height:11px">`:''
-      adHtml+=`<div class="plEvt-allday calTaskRow" style="background:${bg};${e.confirmed?'':`background-image:linear-gradient(rgba(0,0,0,.025),rgba(0,0,0,.025)),${bg};`}color:${col};border-left-color:${accent};${e.done?'opacity:.7;text-decoration:line-through;':''};cursor:pointer;display:flex;align-items:center;min-width:0" title="${esc(e.text)}" onclick="event.stopPropagation();${clickFn}" oncontextmenu="event.preventDefault();event.stopPropagation();showCalDeletePopover(event,'${e.id}','${dstr}','${e.src}')">
+      adHtml+=`<div class="plEvt-allday calTaskRow" style="background:${bg};${e.confirmed?'':`background-image:linear-gradient(rgba(0,0,0,.48),rgba(0,0,0,.48)),${bg};`}color:${col};border-left-color:${accent};${e.done?'opacity:.7;text-decoration:line-through;':''};cursor:pointer;display:flex;align-items:center;min-width:0" title="${esc(e.text)}" onclick="event.stopPropagation();${clickFn}" oncontextmenu="event.preventDefault();event.stopPropagation();showCalDeletePopover(event,'${e.id}','${dstr}','${e.src}')">
         ${adCb}<span style="width:7px;height:7px;border-radius:50%;background:${accent};display:inline-block;flex-shrink:0;margin-right:4px"></span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${icon}${esc(e.text)}</span>
       </div>`;
     });
@@ -11012,7 +10988,7 @@ function plRenderGrid(main){
       const tStr=plFmtTime(e.time)+(e.endTime?' – '+plFmtTime(e.endTime):'');
       const icon=e.src==='task'?(e.isRepeat?'↻ ':''):'';
       const evtSrc=e.src;const evtId=e.id;
-      const planBg=e.confirmed?'':`background-image:linear-gradient(rgba(0,0,0,.025),rgba(0,0,0,.025)),${bg};`;
+      const planBg=e.confirmed?'':`background-image:linear-gradient(rgba(0,0,0,.48),rgba(0,0,0,.48)),${bg};`;
       const doneStyle=`background:${bg};${planBg}color:${txtCol};border-left-color:${accent};${e.done?'text-decoration:line-through;':''}`;
       const cbHtml=e.src==='task'?`<input type="checkbox" class="calEvtCb" ${e.done?'checked':''} onclick="event.stopPropagation();toggleCalTaskDone('${e.id}','${dstr}',this.checked)" style="margin-right:3px;accent-color:${accent}">`:''
       const zIndex=10+col;
