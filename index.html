@@ -25948,3 +25948,79 @@ try{if(window.__syncPending){window.__syncPending=false;subscribeCloud();}}catch
 #tab-kanban .planning-labels-btn{white-space:nowrap!important;border-radius:10px!important;padding:8px 13px!important}
 @media(max-width:760px){#tab-kanban .paneHead{align-items:flex-start!important;flex-wrap:wrap!important}#tab-kanban #kbBoardBarWrap{width:100%!important;margin:0!important;justify-content:flex-end!important;flex-wrap:wrap!important}}
 </style>
+
+<style id="planner-compact-view-switch">
+/* Compact, consistent Calendar / Kanban segmented control */
+#tab-calendar .planner-calendar-switch,
+#tab-kanban .planning-view-switch{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:max-content!important;
+  min-width:0!important;
+  max-width:max-content!important;
+  height:40px!important;
+  padding:3px!important;
+  margin:0!important;
+  gap:3px!important;
+  border:1px solid rgba(145,153,190,.22)!important;
+  border-radius:12px!important;
+  background:rgba(24,29,54,.88)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035)!important;
+  white-space:nowrap!important;
+}
+#tab-calendar .planner-calendar-switch .tvSwitchBtn,
+#tab-kanban .planning-view-switch .tvSwitchBtn{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+  height:32px!important;
+  min-height:32px!important;
+  width:auto!important;
+  min-width:0!important;
+  padding:0 12px!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:9px!important;
+  background:transparent!important;
+  color:#aeb6d2!important;
+  font-size:11.5px!important;
+  line-height:1!important;
+  font-weight:700!important;
+  letter-spacing:.05px!important;
+  white-space:nowrap!important;
+  box-shadow:none!important;
+  transition:background .18s ease,color .18s ease,box-shadow .18s ease!important;
+}
+#tab-calendar .planner-calendar-switch .tvSwitchBtn.on,
+#tab-kanban .planning-view-switch .tvSwitchBtn.on{
+  color:#fff!important;
+  background:linear-gradient(135deg,#9b8df5,#8878e8)!important;
+  box-shadow:0 2px 8px rgba(139,120,235,.24),inset 0 1px 0 rgba(255,255,255,.18)!important;
+}
+#tab-calendar .planner-calendar-switch .tvIco,
+#tab-kanban .planning-view-switch .tvIco{
+  display:inline-flex!important;
+  align-items:center!important;
+  font-size:12px!important;
+  line-height:1!important;
+}
+#tab-calendar .planner-calendar-actions,
+#tab-kanban #kbBoardBarWrap{
+  gap:9px!important;
+}
+@media(max-width:760px){
+  #tab-calendar .planner-calendar-switch,
+  #tab-kanban .planning-view-switch{height:38px!important}
+  #tab-calendar .planner-calendar-switch .tvSwitchBtn,
+  #tab-kanban .planning-view-switch .tvSwitchBtn{height:30px!important;min-height:30px!important;padding:0 10px!important;font-size:11px!important}
+}
+@media(max-width:420px){
+  #tab-calendar .planner-calendar-switch .tvSwitchBtn,
+  #tab-kanban .planning-view-switch .tvSwitchBtn{padding:0 8px!important;gap:4px!important;font-size:10.5px!important}
+}
+</style>
