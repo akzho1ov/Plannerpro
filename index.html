@@ -5673,7 +5673,13 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
         </div>
       </div>
     </div>
-    <div class="paneHeadActions" id="kbBoardBarWrap"></div>
+    <div class="paneHeadActions planning-head-actions" id="kbBoardBarWrap">
+      <button class="btn btnG planning-labels-btn" type="button" onclick="openLabelsModal()" title="Управление метками">🏷 Метки</button>
+      <div class="tvSwitch tvSwitch--inline planning-view-switch" role="tablist" aria-label="Виды планирования">
+        <button class="tvSwitchBtn" data-tab="calendar" onclick="navigateTo('calendar')"><span class="tvIco">📆</span>Календарь</button>
+        <button class="tvSwitchBtn on" data-tab="kanban" onclick="navigateTo('kanban')"><span class="tvIco">🗂</span>Канбан</button>
+      </div>
+    </div>
   </header>
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
     <div class="kbBoardBar" id="kbBoardBar">
@@ -25932,3 +25938,13 @@ try{if(window.__syncPending){window.__syncPending=false;subscribeCloud();}}catch
   document.addEventListener('DOMContentLoaded',syncPlanningView);setTimeout(syncPlanningView,0);
 })();
 </script>
+
+<style id="planner-kanban-calendar-switch-fix">
+#tab-kanban .paneHead{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;flex-wrap:nowrap!important}
+#tab-kanban .paneHeadLeft{flex:1 1 auto!important;min-width:180px!important}
+#tab-kanban #kbBoardBarWrap{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:10px!important;flex:0 0 auto!important;margin-left:auto!important;position:static!important;transform:none!important}
+#tab-kanban .planning-view-switch{display:flex!important;align-items:center!important;gap:4px!important;padding:4px!important;border:1px solid var(--border2)!important;border-radius:13px!important;background:var(--card2)!important;margin:0!important}
+#tab-kanban .planning-view-switch .tvSwitchBtn{padding:8px 14px!important;border-radius:9px!important;white-space:nowrap!important}
+#tab-kanban .planning-labels-btn{white-space:nowrap!important;border-radius:10px!important;padding:8px 13px!important}
+@media(max-width:760px){#tab-kanban .paneHead{align-items:flex-start!important;flex-wrap:wrap!important}#tab-kanban #kbBoardBarWrap{width:100%!important;margin:0!important;justify-content:flex-end!important;flex-wrap:wrap!important}}
+</style>
