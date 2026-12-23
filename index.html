@@ -4654,6 +4654,22 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
 #tab-calendar .plEvt{position:absolute}
 #tab-calendar .plEvt:hover .plCal-confirm{opacity:1}
 </style>
+
+<style id="planner-analytics-readability">
+#analytics-content, #analytics-content *{box-sizing:border-box}
+#analytics-content{min-width:0;max-width:100%;overflow-x:hidden}
+#analytics-content .anl-grid{min-width:0}
+#analytics-content .planner-balance-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#analytics-content .planner-analytics-card{padding:14px!important;min-width:0;max-width:100%;overflow:hidden;border-radius:14px!important}
+#analytics-content .planner-analytics-heading{font-size:13px;font-weight:750;line-height:1.35;color:var(--text);overflow-wrap:anywhere}
+#analytics-content .planner-analytics-caption{font-size:11px;line-height:1.45;color:var(--muted);margin:4px 0 10px;overflow-wrap:anywhere}
+#analytics-content svg{max-width:100%}
+#analytics-content .planner-sankey-card{margin-bottom:14px}
+@media(max-width:760px){
+ #analytics-content .planner-balance-grid{grid-template-columns:minmax(0,1fr)}
+ #analytics-content .planner-analytics-card{padding:12px!important}
+}
+</style>
 </head>
 <body>
 <!-- Grain overlay handled by CSS body::before -->
@@ -16954,23 +16970,25 @@ function renderAnalytics(){
   // ── Balance ↔ Attention analytics (hours by label + cross-label flow) ──
   const balanceGroup=groups.find(g=>g.name==='Баланс')||null;
   const attentionGroup=groups.find(g=>g.name==='Внимание')||null;
+  const analyticsTaskMin=(t)=>{const planned=taskMin(t);const actual=Number(t.actualDuration)||0;return planned>0?planned:Math.max(0,actual);};
   const sumMinutesForLabel=(labelId)=>doneTasks.filter(t=>getTaskLabels(t).some(l=>l.id===labelId))
-    .reduce((sum,t)=>sum+taskMin(t),0);
+    .reduce((sum,t)=>sum+analyticsTaskMin(t),0);
   const balanceStats=(balanceGroup?.labels||[]).map(l=>({...l,min:sumMinutesForLabel(l.id)}));
   const attentionStats=(attentionGroup?.labels||[]).map(l=>({...l,min:sumMinutesForLabel(l.id)}));
   const hoursText=m=>(m/60).toLocaleString('ru-RU',{maximumFractionDigits:1})+' ч';
   const radarHtml=(()=>{
     const data=balanceStats, max=Math.max(1,...data.map(x=>x.min));
     if(!data.length)return '<div style="padding:28px;text-align:center;color:var(--muted);font-size:12px">Добавь метки в группу «Баланс».</div>';
-    const cx=180,cy=132,R=83,n=data.length,angle=i=>-Math.PI/2+i*2*Math.PI/n;
+    const cx=210,cy=142,R=82,n=data.length,angle=i=>-Math.PI/2+i*2*Math.PI/n;
     const pt=(i,r)=>[cx+Math.cos(angle(i))*r,cy+Math.sin(angle(i))*r];
     const rings=[.25,.5,.75,1].map(k=>`<polygon points="${data.map((_,i)=>pt(i,R*k).join(',')).join(' ')}" fill="none" stroke="var(--border2)" stroke-width="1"/>`).join('');
     const axes=data.map((d,i)=>{const [x,y]=pt(i,R);return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--border2)"/>`;}).join('');
     const values=data.map((d,i)=>pt(i,R*d.min/max));
     const polygon=`<polygon points="${values.map(p=>p.join(',')).join(' ')}" fill="rgba(79,135,247,.22)" stroke="#4f87f7" stroke-width="2.5" stroke-linejoin="round"/>`;
     const dots=values.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#4f87f7" stroke="var(--card)" stroke-width="2"/>`).join('');
-    const labels=data.map((d,i)=>{const [x,y]=pt(i,R+22);return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" fill="var(--text2)" font-size="10">${esc(d.name)}</text>`;}).join('');
-    return `<div style="display:flex;flex-direction:column;align-items:center"><svg viewBox="0 0 360 265" style="width:100%;max-width:390px;overflow:visible">${rings}${axes}${polygon}${dots}${labels}</svg><div style="display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center">${data.map(d=>`<span style="font-size:10px;color:var(--text2)"><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${d.color};margin-right:5px"></i>${esc(d.name)} <b style="color:var(--text)">${hoursText(d.min)}</b></span>`).join('')}</div></div>`;
+    const shortName=v=>String(v||'').length>15?String(v).slice(0,14)+'…':String(v||'');
+    const labels=data.map((d,i)=>{const [x,y]=pt(i,R+25);return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" fill="var(--text2)" font-size="9">${esc(shortName(d.name))}</text>`;}).join('');
+    return `<div style="display:flex;flex-direction:column;align-items:stretch;min-width:0"><svg viewBox="0 0 420 285" role="img" aria-label="Распределение часов по Балансу" style="display:block;width:100%;max-width:420px;height:auto;overflow:hidden;margin:0 auto">${rings}${axes}${polygon}${dots}${labels}</svg><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px 10px;margin-top:6px">${data.map(d=>`<div style="display:flex;align-items:flex-start;gap:6px;min-width:0;font-size:11px;color:var(--text2);line-height:1.35"><i style="display:inline-block;flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:${d.color};margin-top:4px"></i><span style="min-width:0;overflow-wrap:anywhere">${esc(d.name)} <b style="color:var(--text);white-space:nowrap">${hoursText(d.min)}</b></span></div>`).join('')}</div></div>`;
   })();
   const attentionBarsHtml=(()=>{
     const data=attentionStats,max=Math.max(1,...data.map(x=>x.min));
@@ -16981,7 +16999,7 @@ function renderAnalytics(){
     const left=balanceStats,right=attentionStats;
     const links=[];
     doneTasks.forEach(t=>{
-      const mins=taskMin(t);if(!mins)return;
+      const mins=analyticsTaskMin(t);if(!mins)return;
       const bs=getTaskLabels(t).filter(l=>left.some(x=>x.id===l.id));
       const ats=getTaskLabels(t).filter(l=>right.some(x=>x.id===l.id));
       if(!bs.length||!ats.length)return;
@@ -16991,19 +17009,19 @@ function renderAnalytics(){
     });
     if(!left.length||!right.length)return '<div style="padding:24px;text-align:center;color:var(--muted);font-size:12px">Для Sankey нужны метки в обеих группах.</div>';
     if(!links.length)return '<div style="padding:24px;text-align:center;color:var(--muted);font-size:12px">Нет выполненных задач с метками одновременно из «Баланса» и «Внимания».</div>';
-    const W=680,H=Math.max(190,Math.max(left.length,right.length)*58+35),lx=8,rx=550,nodeW=112;
-    const positions=(arr,x)=>{const gap=H/arr.length;return arr.map((d,i)=>({...d,y:i*gap+gap/2-13,h:26,x}));};
+    const W=760,H=Math.max(210,Math.max(left.length,right.length)*66+48),lx=8,rx=600,nodeW=150;
+    const positions=(arr,x)=>{const gap=(H-48)/arr.length;return arr.map((d,i)=>({...d,y:34+i*gap+gap/2-16,h:32,x}));};
     const L=positions(left,lx),Rr=positions(right,rx),maxLink=Math.max(...links.map(l=>l.min));
-    const paths=links.map(l=>{const b=L.find(x=>x.id===l.b),a=Rr.find(x=>x.id===l.a);if(!b||!a)return'';const x1=b.x+nodeW,x2=a.x,y1=b.y+13,y2=a.y+13;return `<path d="M${x1},${y1} C${x1+115},${y1} ${x2-115},${y2} ${x2},${y2}" fill="none" stroke="${b.color}" stroke-opacity=".38" stroke-width="${Math.max(2,Math.sqrt(l.min/maxLink)*17)}"><title>${esc(b.name)} → ${esc(a.name)}: ${hoursText(l.min)}</title></path>`;}).join('');
-    const nodes=[...L.map(n=>({...n,side:'l'})),...Rr.map(n=>({...n,side:'r'}))].map(n=>`<rect x="${n.x}" y="${n.y}" width="${nodeW}" height="26" rx="6" fill="${n.color}" fill-opacity=".2" stroke="${n.color}"/><text x="${n.x+nodeW/2}" y="${n.y+17}" text-anchor="middle" fill="var(--text)" font-size="11">${esc(n.name)}</text>`).join('');
-    return `<div style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:520px;height:auto">${paths}${nodes}<text x="${lx+nodeW/2}" y="15" text-anchor="middle" fill="var(--muted)" font-size="10">БАЛАНС</text><text x="${rx+nodeW/2}" y="15" text-anchor="middle" fill="var(--muted)" font-size="10">ВНИМАНИЕ</text></svg></div><div style="font-size:10px;color:var(--muted);margin-top:6px">Толщина потока показывает часы по задачам, отмеченным метками из обеих групп.</div>`;
+    const paths=links.map(l=>{const b=L.find(x=>x.id===l.b),a=Rr.find(x=>x.id===l.a);if(!b||!a)return'';const x1=b.x+nodeW,x2=a.x,y1=b.y+16,y2=a.y+16;const sw=Math.max(2,Math.sqrt(l.min/maxLink)*18);const midX=(x1+x2)/2,midY=(y1+y2)/2;return `<g><path d="M${x1},${y1} C${x1+115},${y1} ${x2-115},${y2} ${x2},${y2}" fill="none" stroke="${b.color}" stroke-opacity=".42" stroke-width="${sw}"/><text x="${midX}" y="${midY-5}" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700" paint-order="stroke" stroke="var(--card)" stroke-width="4" stroke-linejoin="round">${hoursText(l.min)}</text><title>${esc(b.name)} → ${esc(a.name)}: ${hoursText(l.min)}</title></g>`;}).join('');
+    const nodes=[...L.map(n=>({...n,side:'l'})),...Rr.map(n=>({...n,side:'r'}))].map(n=>{const total=links.filter(l=>n.side==='l'?l.b===n.id:l.a===n.id).reduce((v,l)=>v+l.min,0);return `<rect x="${n.x}" y="${n.y}" width="${nodeW}" height="32" rx="7" fill="${n.color}" fill-opacity=".16" stroke="${n.color}"/><text x="${n.x+nodeW/2}" y="${n.y+13}" text-anchor="middle" fill="var(--text)" font-size="10">${esc(String(n.name).length>22?String(n.name).slice(0,21)+'…':n.name)}</text><text x="${n.x+nodeW/2}" y="${n.y+25}" text-anchor="middle" fill="var(--text2)" font-size="9" font-weight="700">${hoursText(total)}</text>`;}).join('');
+    return `<div style="width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Потоки часов от Баланса к Вниманию" style="display:block;width:100%;min-width:620px;height:auto">${paths}${nodes}<text x="${lx+nodeW/2}" y="18" text-anchor="middle" fill="var(--muted)" font-size="10" font-weight="700">БАЛАНС</text><text x="${rx+nodeW/2}" y="18" text-anchor="middle" fill="var(--muted)" font-size="10" font-weight="700">ВНИМАНИЕ</text></svg></div><div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:10px;color:var(--muted)"><span>Толщина потока = объём времени</span><span>Число на потоке и узлах = часы</span></div>`;
   })();
   const categoryAnalyticsHtml=`<div class="dashSec"><span>Баланс и внимание · распределение времени</span></div>
-    <div class="anl-grid anl-grid-2" style="margin-bottom:16px">
-      <div class="card" style="padding:18px;min-width:0"><div style="font-size:13px;font-weight:800;color:var(--text);margin-bottom:4px">⚖️ Часы по «Балансу»</div><div style="font-size:10px;color:var(--muted);margin-bottom:8px">Радар · запланированное время</div>${radarHtml}</div>
-      <div class="card" style="padding:18px;min-width:0"><div style="font-size:13px;font-weight:800;color:var(--text);margin-bottom:4px">👁 Часы по «Вниманию»</div><div style="font-size:10px;color:var(--muted);margin-bottom:8px">Столбики · запланированное время</div>${attentionBarsHtml}</div>
+    <div class="anl-grid anl-grid-2 planner-balance-grid" style="margin-bottom:14px">
+      <div class="card planner-analytics-card"><div class="planner-analytics-heading">⚖️ Часы по «Балансу»</div><div class="planner-analytics-caption">Радар · время по выполненным задачам</div>${radarHtml}</div>
+      <div class="card planner-analytics-card"><div class="planner-analytics-heading">👁 Часы по «Вниманию»</div><div class="planner-analytics-caption">Столбики · время по выполненным задачам</div>${attentionBarsHtml}</div>
     </div>
-    <div class="card" style="padding:18px;margin-bottom:18px"><div style="font-size:13px;font-weight:800;color:var(--text);margin-bottom:4px">🔀 Связь «Баланс → Внимание»</div><div style="font-size:10px;color:var(--muted);margin-bottom:10px">Sankey · какие направления внимания связаны с категориями баланса</div>${sankeyHtml}</div>`;
+    <div class="card planner-analytics-card planner-sankey-card"><div class="planner-analytics-heading">🔀 Связь «Баланс → Внимание»</div><div class="planner-analytics-caption">Sankey · потоки времени между группами меток</div>${sankeyHtml}</div>`;
 
 
   // ── Нет данных ──
