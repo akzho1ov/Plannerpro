@@ -24236,12 +24236,12 @@ function ntToMd(html){
 .ppChart h3{font-size:13px;margin:0 0 10px;font-weight:800}
 .ppChart small{color:var(--muted)}
 .ppChart svg{width:100%;height:auto;display:block;overflow:visible}
-.ppNotesLayout .ntFolderTools{display:flex;gap:7px;flex-wrap:wrap;padding:8px 12px}
+.ntFolderTools{display:flex;gap:7px;flex-wrap:wrap;align-items:center;max-width:100%}
 .ppFolderChip{border:1px solid var(--border2);background:var(--card2);color:var(--muted);border-radius:9px;padding:6px 9px;font-size:11px;cursor:pointer}
 .ppFolderChip.active{background:var(--pdim);border-color:var(--p);color:var(--text)}
 #ntList .ntItem{border-radius:11px;margin:3px 6px;padding:11px}
 #ntList .ntItem b{font-size:13px}
-.ntWrap{border-radius:18px;overflow:hidden}
+.ntWrap{display:grid!important;grid-template-columns:minmax(280px,360px) minmax(0,1fr)!important;gap:18px;align-items:start;width:100%;max-width:100%;min-width:0;border-radius:18px;overflow:visible}.ntSide,.ntEd{min-width:0;width:auto;max-width:100%;box-sizing:border-box}#tab-notes{width:100%;max-width:1600px;margin-left:auto;margin-right:auto;min-width:0}#tab-notes .ntEd{min-height:60vh}@media(max-width:800px){.ntWrap{grid-template-columns:minmax(0,1fr)!important;gap:12px}.ntSide,.ntEd{width:100%;min-width:0}}
 .ntEd{line-height:1.7}
 .ntEd .ntTitle{font-size:25px;font-weight:800;letter-spacing:-.5px}
 .ntEd [contenteditable=true]{line-height:1.8}
@@ -24309,17 +24309,7 @@ function installNavigation(){
  const cal=$('#tab-calendar');
  if(labelsBtn&&cal&&!cal.querySelector('#ppCalendarLabels')){const head=cal.querySelector('.paneHeadActions')||cal.querySelector('.paneHead');if(head){labelsBtn.remove();labelsBtn.id='ppCalendarLabels';labelsBtn.textContent='⚙ Метки и группы';head.appendChild(labelsBtn)}}
 }
-function enhanceNotes(){
- const wrap=$('.ntWrap'),tools=$('#ntFolderTools');if(!wrap||!tools||tools.dataset.ppReady)return;
- wrap.classList.add('ppNotesLayout');tools.dataset.ppReady='1';
- const refresh=()=>{
-  const folders=typeof ntFolders==='function'?ntFolders():[];
-  tools.innerHTML=`<button class="ppFolderChip ${!_ntFolder?'active':''}" onclick="_ntFolder='';ntRenderList()">Все заметки</button>`+folders.map(f=>`<button class="ppFolderChip ${_ntFolder===f?'active':''}" onclick="_ntFolder=${JSON.stringify(f)};ntRenderList()">${escPP(f)}</button>`).join('')+`<button class="ppFolderChip" onclick="(function(){var n=prompt('Название папки');if(n&&n.trim()){G.noteFolders=G.noteFolders||[];if(!G.noteFolders.includes(n.trim()))G.noteFolders.push(n.trim());_ntFolder=n.trim();saveD();ntRenderList();}})()">＋ Папка</button>`;
- };
- refresh();
- const old=window.ntRenderList;if(old&&!old._ppWrapped){const fn=old;window.ntRenderList=function(){fn.apply(this,arguments);refresh();const list=$('#ntList');if(list){const ns=typeof notesD==='function'?notesD():[];list.querySelectorAll('.ntItem').forEach(item=>{const title=item.querySelector('b')?.textContent||'';const n=ns.find(x=>(x.title||'Без названия')===title.replace(/^📌 /,''));if(n&&_ntFolder&&n.folder!==_ntFolder)item.remove()})}};window.ntRenderList._ppWrapped=true}
-}
-function refresh(){installNavigation();installTaskFields();enhanceNotes()}
+function refresh(){installNavigation();installTaskFields()}
 const oldOpen=window.openTaskModal;
 if(typeof oldOpen==='function'&&!oldOpen._ppWrapped){window.openTaskModal=function(){const r=oldOpen.apply(this,arguments);setTimeout(installTaskFields,0);return r};window.openTaskModal._ppWrapped=true}
 const oldSave=window.taskModalSave;
@@ -24477,12 +24467,12 @@ body.sidebar-hidden .pane{margin-left:0!important;width:100%!important}
 .ppChart h3{font-size:13px;margin:0 0 10px;font-weight:800}
 .ppChart small{color:var(--muted)}
 .ppChart svg{width:100%;height:auto;display:block;overflow:visible}
-.ppNotesLayout .ntFolderTools{display:flex;gap:7px;flex-wrap:wrap;padding:8px 12px}
+.ntFolderTools{display:flex;gap:7px;flex-wrap:wrap;align-items:center;max-width:100%}
 .ppFolderChip{border:1px solid var(--border2);background:var(--card2);color:var(--muted);border-radius:9px;padding:6px 9px;font-size:11px;cursor:pointer}
 .ppFolderChip.active{background:var(--pdim);border-color:var(--p);color:var(--text)}
 #ntList .ntItem{border-radius:11px;margin:3px 6px;padding:11px}
 #ntList .ntItem b{font-size:13px}
-.ntWrap{border-radius:18px;overflow:hidden}
+.ntWrap{display:grid!important;grid-template-columns:minmax(280px,360px) minmax(0,1fr)!important;gap:18px;align-items:start;width:100%;max-width:100%;min-width:0;border-radius:18px;overflow:visible}.ntSide,.ntEd{min-width:0;width:auto;max-width:100%;box-sizing:border-box}#tab-notes{width:100%;max-width:1600px;margin-left:auto;margin-right:auto;min-width:0}#tab-notes .ntEd{min-height:60vh}@media(max-width:800px){.ntWrap{grid-template-columns:minmax(0,1fr)!important;gap:12px}.ntSide,.ntEd{width:100%;min-width:0}}
 .ntEd{line-height:1.7}
 .ntEd .ntTitle{font-size:25px;font-weight:800;letter-spacing:-.5px}
 .ntEd [contenteditable=true]{line-height:1.8}
@@ -24560,7 +24550,7 @@ function enhanceNotes(){
  refresh();
  const old=window.ntRenderList;if(old&&!old._ppWrapped){const fn=old;window.ntRenderList=function(){fn.apply(this,arguments);refresh();const list=$('#ntList');if(list){const ns=typeof notesD==='function'?notesD():[];list.querySelectorAll('.ntItem').forEach(item=>{const title=item.querySelector('b')?.textContent||'';const n=ns.find(x=>(x.title||'Без названия')===title.replace(/^📌 /,''));if(n&&_ntFolder&&n.folder!==_ntFolder)item.remove()})}};window.ntRenderList._ppWrapped=true}
 }
-function refresh(){installNavigation();installTaskFields();enhanceNotes()}
+function refresh(){installNavigation();installTaskFields()}
 const oldOpen=window.openTaskModal;
 if(typeof oldOpen==='function'&&!oldOpen._ppWrapped){window.openTaskModal=function(){const r=oldOpen.apply(this,arguments);setTimeout(installTaskFields,0);return r};window.openTaskModal._ppWrapped=true}
 const oldSave=window.taskModalSave;
@@ -26047,12 +26037,12 @@ try{if(window.__syncPending){window.__syncPending=false;subscribeCloud();}}catch
 .ppChart h3{font-size:13px;margin:0 0 10px;font-weight:800}
 .ppChart small{color:var(--muted)}
 .ppChart svg{width:100%;height:auto;display:block;overflow:visible}
-.ppNotesLayout .ntFolderTools{display:flex;gap:7px;flex-wrap:wrap;padding:8px 12px}
+.ntFolderTools{display:flex;gap:7px;flex-wrap:wrap;align-items:center;max-width:100%}
 .ppFolderChip{border:1px solid var(--border2);background:var(--card2);color:var(--muted);border-radius:9px;padding:6px 9px;font-size:11px;cursor:pointer}
 .ppFolderChip.active{background:var(--pdim);border-color:var(--p);color:var(--text)}
 #ntList .ntItem{border-radius:11px;margin:3px 6px;padding:11px}
 #ntList .ntItem b{font-size:13px}
-.ntWrap{border-radius:18px;overflow:hidden}
+.ntWrap{display:grid!important;grid-template-columns:minmax(280px,360px) minmax(0,1fr)!important;gap:18px;align-items:start;width:100%;max-width:100%;min-width:0;border-radius:18px;overflow:visible}.ntSide,.ntEd{min-width:0;width:auto;max-width:100%;box-sizing:border-box}#tab-notes{width:100%;max-width:1600px;margin-left:auto;margin-right:auto;min-width:0}#tab-notes .ntEd{min-height:60vh}@media(max-width:800px){.ntWrap{grid-template-columns:minmax(0,1fr)!important;gap:12px}.ntSide,.ntEd{width:100%;min-width:0}}
 .ntEd{line-height:1.7}
 .ntEd .ntTitle{font-size:25px;font-weight:800;letter-spacing:-.5px}
 .ntEd [contenteditable=true]{line-height:1.8}
@@ -26130,7 +26120,7 @@ function enhanceNotes(){
  refresh();
  const old=window.ntRenderList;if(old&&!old._ppWrapped){const fn=old;window.ntRenderList=function(){fn.apply(this,arguments);refresh();const list=$('#ntList');if(list){const ns=typeof notesD==='function'?notesD():[];list.querySelectorAll('.ntItem').forEach(item=>{const title=item.querySelector('b')?.textContent||'';const n=ns.find(x=>(x.title||'Без названия')===title.replace(/^📌 /,''));if(n&&_ntFolder&&n.folder!==_ntFolder)item.remove()})}};window.ntRenderList._ppWrapped=true}
 }
-function refresh(){installNavigation();installTaskFields();enhanceNotes()}
+function refresh(){installNavigation();installTaskFields()}
 const oldOpen=window.openTaskModal;
 if(typeof oldOpen==='function'&&!oldOpen._ppWrapped){window.openTaskModal=function(){const r=oldOpen.apply(this,arguments);setTimeout(installTaskFields,0);return r};window.openTaskModal._ppWrapped=true}
 const oldSave=window.taskModalSave;
