@@ -4815,7 +4815,7 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
 
           <!-- 2. Планирование (теперь прямая кнопка → Задачи, виды переключаются внутри раздела) -->
           <div class="navGroup" data-group="planning">
-            <button class="navGroupBtn" data-tab="tasks" role="tab" aria-selected="false" aria-controls="tab-tasks" title="Планирование">
+            <button class="navGroupBtn" data-tab="calendar" role="tab" aria-selected="false" aria-controls="tab-calendar" title="Планирование">
               <svg class="navGroupIcon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="2" width="14" height="16" rx="2"/><path d="M7 6h6M7 10h6M7 14h4" stroke-linecap="round"/></svg>
               Планирование
             </button>
@@ -5398,10 +5398,10 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
         </div>
       </div>
     </div>
-    <div class="paneHeadCenter">
-      <div class="tvSwitch tvSwitch--inline" role="tablist" aria-label="Виды раздела Задачи">
-        
-        <button class="tvSwitchBtn" data-tab="calendar" onclick="navigateTo('calendar')"><span class="tvIco">📆</span>Календарь</button>
+    <div class="planning-head-actions">
+      <button class="btn btnG planning-labels-btn" onclick="openLabelsModal()">🏷 Метки</button>
+      <div class="tvSwitch tvSwitch--inline planning-view-switch" role="tablist" aria-label="Виды планирования">
+        <button class="tvSwitchBtn on" data-tab="calendar" onclick="navigateTo('calendar')"><span class="tvIco">📆</span>Календарь</button>
         <button class="tvSwitchBtn" data-tab="kanban" onclick="navigateTo('kanban')"><span class="tvIco">🗂</span>Канбан</button>
       </div>
     </div>
@@ -5412,11 +5412,7 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
       <button class="btn btnO" onclick="wkToday()">Сегодня</button>
     </div>
   </header>
-  <div class="tvStickyBar"><div class="tvSwitch" role="tablist">
-        
-        <button class="tvSwitchBtn" data-tab="calendar" onclick="navigateTo('calendar')"><span class="tvIco">📆</span>Календарь</button>
-        <button class="tvSwitchBtn" data-tab="kanban" onclick="navigateTo('kanban')"><span class="tvIco">🗂</span>Канбан</button>
-      </div></div>
+
   <!-- Weekly focus banner -->
   <div id="weekFocusBanner" style="margin-bottom:16px;border-radius:16px;background:linear-gradient(135deg,rgba(155,143,245,.08),rgba(91,149,255,.06));border:1px solid rgba(155,143,245,.18);padding:12px 16px;display:flex;align-items:center;gap:12px">
     <div style="font-size:22px;flex-shrink:0;line-height:1">🚀</div>
@@ -5650,11 +5646,7 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
     </div>
   </header>
   </div>
-  <div class="tvStickyBar"><div class="tvSwitch" role="tablist">
-        
-        <button class="tvSwitchBtn" data-tab="calendar" onclick="navigateTo('calendar')"><span class="tvIco">📆</span>Календарь</button>
-        <button class="tvSwitchBtn" data-tab="kanban" onclick="navigateTo('kanban')"><span class="tvIco">🗂</span>Канбан</button>
-      </div></div>
+
   <!-- Toolbar -->
   <div class="plCal-toolbar">
     <button class="plCal-navBtn" onclick="plCalNav(-1)" title="Назад">◀</button>
@@ -5693,11 +5685,11 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
         </div>
       </div>
     </div>
-    <div class="paneHeadCenter">
-      <div class="tvSwitch tvSwitch--inline" role="tablist" aria-label="Виды раздела Задачи">
-        
+    <div class="planning-head-actions">
+      <button class="btn btnG planning-labels-btn" onclick="openLabelsModal()">🏷 Метки</button>
+      <div class="tvSwitch tvSwitch--inline planning-view-switch" role="tablist" aria-label="Виды планирования">
         <button class="tvSwitchBtn" data-tab="calendar" onclick="navigateTo('calendar')"><span class="tvIco">📆</span>Календарь</button>
-        <button class="tvSwitchBtn" data-tab="kanban" onclick="navigateTo('kanban')"><span class="tvIco">🗂</span>Канбан</button>
+        <button class="tvSwitchBtn on" data-tab="kanban" onclick="navigateTo('kanban')"><span class="tvIco">🗂</span>Канбан</button>
       </div>
     </div>
     <div class="paneHeadActions" id="kbBoardBarWrap"></div>
@@ -25899,3 +25891,29 @@ try{if(window.__syncPending){window.__syncPending=false;subscribeCloud();}}catch
 </script>
 </body>
 </html>
+
+<style id="planner-planning-final-fix">
+#tab-calendar .paneHead,#tab-kanban .paneHead,#tab-tasks .paneHead{display:flex;align-items:center;gap:16px;flex-wrap:nowrap;}
+#tab-calendar .paneHeadLeft,#tab-kanban .paneHeadLeft,#tab-tasks .paneHeadLeft{flex:1 1 auto;min-width:180px;}
+#tab-calendar .planning-head-actions,#tab-kanban .planning-head-actions,#tab-tasks .planning-head-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex:0 0 auto;margin-left:auto;}
+#tab-calendar .planning-view-switch,#tab-kanban .planning-view-switch,#tab-tasks .planning-view-switch{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--border2);border-radius:13px;background:var(--card2);margin:0;}
+#tab-calendar .planning-view-switch .tvSwitchBtn,#tab-kanban .planning-view-switch .tvSwitchBtn,#tab-tasks .planning-view-switch .tvSwitchBtn{padding:8px 14px;border-radius:9px;white-space:nowrap;}
+#tab-calendar .paneHeadCenter,#tab-kanban .paneHeadCenter{display:none!important;}
+#tab-calendar .planning-labels-btn,#tab-kanban .planning-labels-btn,#tab-tasks .planning-labels-btn{white-space:nowrap;border-radius:10px!important;padding:8px 13px!important;}
+@media(max-width:760px){#tab-calendar .paneHead,#tab-kanban .paneHead,#tab-tasks .paneHead{align-items:flex-start;flex-wrap:wrap;}#tab-calendar .planning-head-actions,#tab-kanban .planning-head-actions,#tab-tasks .planning-head-actions{width:100%;margin:0;justify-content:flex-end;flex-wrap:wrap;}#tab-calendar .planning-view-switch .tvSwitchBtn,#tab-kanban .planning-view-switch .tvSwitchBtn,#tab-tasks .planning-view-switch .tvSwitchBtn{padding:7px 10px;font-size:11px;}}
+</style>
+<script id="planner-planning-nav-active-fix">
+(function(){
+  const syncPlanningView=()=>{
+    const active=document.querySelector('.pane.on[id^="tab-"]')?.id?.replace('tab-','');
+    if(!['calendar','kanban','tasks'].includes(active))return;
+    document.querySelectorAll('#tab-calendar .planning-view-switch .tvSwitchBtn,#tab-kanban .planning-view-switch .tvSwitchBtn,#tab-tasks .planning-view-switch .tvSwitchBtn').forEach(b=>b.classList.toggle('on',b.dataset.tab===active));
+  };
+  const oldNavigate=window.navigateTo;
+  if(typeof oldNavigate==='function'&&!oldNavigate.__planningPatched){
+    const wrapped=function(tab){oldNavigate.apply(this,arguments);setTimeout(syncPlanningView,0);};
+    wrapped.__planningPatched=true;window.navigateTo=wrapped;
+  }
+  document.addEventListener('DOMContentLoaded',syncPlanningView);setTimeout(syncPlanningView,0);
+})();
+</script>
