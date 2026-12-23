@@ -5625,10 +5625,10 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
         </div>
       </div>
     </div>
-    <div class="paneHeadCenter">
-      <div class="tvSwitch tvSwitch--inline" role="tablist" aria-label="Виды раздела Задачи">
-        
-        <button class="tvSwitchBtn" data-tab="calendar" onclick="navigateTo('calendar')"><span class="tvIco">📆</span>Календарь</button>
+    <div class="paneHeadActions planner-calendar-actions">
+      <button class="btn btnG planner-labels-btn" type="button" onclick="openLabelsModal()" title="Управление метками">🏷 Метки</button>
+      <div class="tvSwitch tvSwitch--inline planner-calendar-switch" role="tablist" aria-label="Виды планирования">
+        <button class="tvSwitchBtn on" data-tab="calendar" onclick="navigateTo('calendar')"><span class="tvIco">📆</span>Календарь</button>
         <button class="tvSwitchBtn" data-tab="kanban" onclick="navigateTo('kanban')"><span class="tvIco">🗂</span>Канбан</button>
       </div>
     </div>
@@ -25865,6 +25865,16 @@ window.__syncV2=true;
 try{if(window.__syncSavePending){window.__syncSavePending=false;saveD();}}catch(e){console.warn(e);}
 try{if(window.__syncPending){window.__syncPending=false;subscribeCloud();}}catch(e){console.warn(e);}
 </script>
+<style id="planner-calendar-controls-final">
+#tab-calendar .paneHead{display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:14px!important;flex-wrap:nowrap!important;position:relative!important}
+#tab-calendar .paneHeadLeft{flex:1 1 auto;min-width:180px}
+#tab-calendar .planner-calendar-actions{position:static!important;left:auto!important;top:auto!important;transform:none!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:10px!important;flex:0 0 auto!important;margin-left:auto!important;flex-wrap:nowrap!important}
+#tab-calendar .planner-calendar-switch{display:flex!important;align-items:center!important;width:auto!important;max-width:none!important;margin:0!important;white-space:nowrap;background:var(--card2);border:1px solid var(--border2);border-radius:11px;padding:3px;gap:3px}
+#tab-calendar .planner-calendar-switch .tvSwitchBtn{padding:8px 13px;font-size:12px;white-space:nowrap;border-radius:8px}
+#tab-calendar .planner-labels-btn{display:inline-flex!important;align-items:center;justify-content:center;min-height:38px;padding:8px 13px;border-radius:10px;white-space:nowrap;font-size:12px;font-weight:700}
+@media(max-width:900px){#tab-calendar .paneHead{flex-wrap:wrap!important;align-items:flex-start!important}#tab-calendar .planner-calendar-actions{width:100%;justify-content:flex-end!important;margin-left:0!important}#tab-calendar .planner-calendar-switch .tvSwitchBtn{padding:7px 10px;font-size:11px}}
+@media(max-width:520px){#tab-calendar .planner-calendar-actions{justify-content:space-between!important;gap:7px!important}#tab-calendar .planner-calendar-switch .tvSwitchBtn{padding:7px 8px;font-size:10px}}
+</style>
 </body>
 </html>
 
