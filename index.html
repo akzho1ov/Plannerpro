@@ -24319,7 +24319,114 @@ async function ntDeleteFolder(){
 
 /* ── html → markdown ── */
 function ntToMd(html){
-  const d=new DOMParser().parseFromString('<body>'+html+'</body>','text/html');
+  const d=new DOMParser().parseFromString('<body>'+html+'
+<script>
+/* Obsidian-inspired notes vault: hierarchical explorer + folder-aware note list */
+(function(){
+  const ROOTS=['00 - Входящие','10 - Проекты','20 - Сферы','30 - Ресурсы','40 - Архив','90 - Система','99 - Temp'];
+  if(!Array.isArray(G.noteFolders))G.noteFolders=[];
+  ROOTS.forEach(f=>{if(!G.noteFolders.includes(f))G.noteFolders.push(f)});
+  if(!G.noteFolderOpen)G.noteFolderOpen={};
+  const escPath=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const pathParts=s=>String(s||'').split('/').filter(Boolean);
+  const folderTree=()=>{
+    const paths=new Set();
+    [...ntFolders(),...notesD().map(n=>n.folder).filter(Boolean)].forEach(path=>{
+      let cur='';pathParts(path).forEach(part=>{cur=cur?cur+'/'+part:part;paths.add(cur)});
+    });
+    const nodes={};
+    [...paths].sort((a,b)=>a.localeCompare(b,'ru',{numeric:true})).forEach(path=>{
+      const parts=pathParts(path),name=parts.at(-1),parent=parts.length>1?parts.slice(0,-1).join('/') :'';
+      (nodes[parent]||(nodes[parent]=[])).push({path,name});
+    });
+    return nodes;
+  };
+  window.ntCreateFolder=function(parent){
+    const raw=(prompt(parent?'Название вложенной папки':'Название папки')||'').trim();if(!raw)return;
+    const clean=raw.replace(/^\/+|\/+$/g,'').replace(/\/+/g,'/');if(!clean)return;
+    const path=parent?parent+'/'+clean:clean;
+    if(!G.noteFolders.includes(path))G.noteFolders.push(path);
+    _ntFolder=path;_ntTrashView=false;saveD();renderNotes();
+  };
+  window.ntToggleFolder=function(path){G.noteFolderOpen[path]=!G.noteFolderOpen[path];saveD();ntRenderList()};
+  window.ntSelectFolder=function(path){_ntFolder=path;_ntTrashView=false;_ntTag='';ntRenderList()};
+  const oldNew=window.ntNew;
+  window.ntNew=function(links,title){oldNew(links,title);const n=ntCur();if(n)n.folder=_ntFolder||'00 - Входящие';saveD();ntRenderList();ntRenderEditor();};
+  window.ntFolders=function(){return [...new Set([...(G.noteFolders||[]),...notesD().map(n=>n.folder).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'ru',{numeric:true}))};
+  const css=`
+  #tab-notes .ntWrap{grid-template-columns:290px minmax(0,1fr)!important;gap:12px!important;align-items:stretch!important}
+  #tab-notes .ntSide{background:var(--card)!important;border:1px solid var(--border)!important;border-radius:14px!important;padding:12px!important;max-height:calc(100vh - 118px)!important;position:sticky!important;top:76px!important;box-shadow:none!important}
+  #tab-notes .ntSideHead{display:flex;gap:7px;align-items:center}
+  #tab-notes .ntSideHead select{display:none!important}
+  #tab-notes .ntTagBar{display:none}
+  #tab-notes .ntVaultHead{display:flex;align-items:center;gap:7px;padding:2px 2px 10px;border-bottom:1px solid var(--border);margin-bottom:8px}
+  #tab-notes .ntVaultName{font-size:12px;font-weight:800;letter-spacing:.04em;flex:1;color:var(--text)}
+  #tab-notes .ntVaultAction{width:28px;height:28px;border:1px solid var(--border);border-radius:7px;background:var(--card2);color:var(--text2);cursor:pointer;font-size:15px}
+  #tab-notes .ntVaultAction:hover{color:var(--p);border-color:var(--p)}
+  #tab-notes .ntTree{padding:4px 0 9px;border-bottom:1px solid var(--border);margin-bottom:8px;overflow:auto;max-height:42vh}
+  #tab-notes .ntTreeRow{display:flex;align-items:center;gap:5px;min-height:29px;padding:3px 6px;border-radius:6px;color:var(--text2);font-size:11.5px;cursor:pointer;white-space:nowrap}
+  #tab-notes .ntTreeRow:hover{background:var(--card2);color:var(--text)}
+  #tab-notes .ntTreeRow.on{background:var(--pdim);color:var(--p);font-weight:700}
+  #tab-notes .ntTreeCaret{width:14px;flex:0 0 14px;text-align:center;color:var(--muted);font-size:10px}
+  #tab-notes .ntTreeIcon{width:16px;flex:0 0 16px;text-align:center}
+  #tab-notes .ntTreeCount{margin-left:auto;color:var(--muted);font-size:10px}
+  #tab-notes .ntTreeChildren{margin-left:13px;padding-left:7px;border-left:1px solid var(--border)}
+  #tab-notes .ntNotesLabel{display:flex;align-items:center;padding:3px 5px 5px;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+  #tab-notes .ntList{margin-top:0!important;overflow:auto;min-height:90px}
+  #tab-notes .ntItem{padding:8px!important;border-radius:8px!important;gap:8px!important}
+  #tab-notes .ntItemIco{width:27px!important;height:27px!important;border-radius:7px!important;font-size:14px!important}
+  #tab-notes .ntItem b{font-size:12px!important}
+  #tab-notes .ntItem small{font-size:10.5px!important;line-height:1.4}
+  #tab-notes .ntItemMeta{font-size:9.5px!important}
+  #tab-notes .ntSec{padding:9px 7px 4px!important;font-size:9px!important;letter-spacing:.1em}
+  #tab-notes .ntEd{border-radius:14px!important;min-width:0}
+  #tab-notes .ntPage{max-width:880px!important}
+  #tab-notes .ntFolderTools{margin:0 0 7px!important}
+  @media(max-width:800px){#tab-notes .ntWrap{grid-template-columns:minmax(0,1fr)!important}#tab-notes .ntSide{position:static!important;max-height:none!important}#tab-notes .ntTree{max-height:34vh}}
+  `;
+  const st=document.createElement('style');st.id='ntObsidianVaultStyle';st.textContent=css;document.head.appendChild(st);
+  const originalRender=window.ntRenderList;
+  window.ntRenderList=function(){
+    const el=document.getElementById('ntList'),bar=document.getElementById('ntTagBar');if(!el||!bar)return originalRender();
+    const all=notesD(),q=(_ntQ||'').trim().toLowerCase(),tree=folderTree(),cnt=path=>all.filter(n=>n.folder===path).length;
+    const renderNodes=(parent,depth)=> (tree[parent]||[]).map(node=>{
+      const kids=tree[node.path]||[],open=!!G.noteFolderOpen[node.path]||node.path===_ntFolder||_ntFolder.startsWith(node.path+'/');
+      const active=_ntFolder===node.path,indent=depth*13;
+      return `<div class="ntTreeRow${active?' on':''}" style="padding-left:${6+indent}px">
+        <span class="ntTreeCaret" onclick="event.stopPropagation();ntToggleFolder('${escPath(node.path)}')">${kids.length?(open?'▾':'▸'):'·'}</span>
+        <span onclick="ntSelectFolder('${escPath(node.path)}')" style="display:flex;align-items:center;gap:5px;flex:1;min-width:0"><span class="ntTreeIcon">${kids.length?'▰':'▱'}</span><span style="overflow:hidden;text-overflow:ellipsis">${escPath(node.name)}</span><span class="ntTreeCount">${cnt(node.path)||''}</span></span>
+        <button class="ntTreeCaret" title="Новая вложенная папка" onclick="event.stopPropagation();ntCreateFolder('${escPath(node.path)}')">＋</button></div>
+        ${kids.length&&open?`<div class="ntTreeChildren">${renderNodes(node.path,depth+1)}</div>`:''}`;
+    }).join('');
+    const tagList=[...new Set(all.flatMap(n=>ntTags(n.body)))].sort();
+    const foldersHtml=`<div class="ntVaultHead"><span class="ntVaultName">▣ ХРАНИЛИЩЕ</span><button class="ntVaultAction" title="Новая папка" onclick="ntCreateFolder('')">＋</button><button class="ntVaultAction" title="Новая заметка" onclick="ntNew()">✎</button></div>
+      <div class="ntTree"><div class="ntTreeRow${!_ntFolder?' on':''}" onclick="ntSelectFolder('')"><span class="ntTreeCaret">⌂</span><span class="ntTreeIcon">▣</span><span>Все заметки</span><span class="ntTreeCount">${all.length}</span></div>${renderNodes('',0)}</div>
+      <div class="ntNotesLabel">${_ntFolder?escPath(_ntFolder.split('/').at(-1)):'ЗАМЕТКИ'} </div>
+      ${tagList.length?`<div class="ntTags" style="display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px">${tagList.map(t=>`<span class="ntChip${_ntTag===t?' on':''}" onclick="_ntTag=_ntTag==='${escPath(t)}'?'':'${escPath(t)}';ntRenderList()">#${escPath(t)}</span>`).join('')}</div>`:''}`;
+    bar.innerHTML=foldersHtml;
+    const ft=document.getElementById('ntFolderTools');if(ft)ft.innerHTML=_ntFolder?`<button onclick="ntCreateFolder('${escPath(_ntFolder)}')">＋ Вложенная папка</button><button onclick="ntRenameFolder()">Переименовать</button><button onclick="ntDeleteFolder()">Удалить</button>`:'';
+    let ns=all.slice();if(_ntTrashView){originalRender();return}
+    if(_ntFolder)ns=ns.filter(n=>n.folder===_ntFolder||n.folder?.startsWith(_ntFolder+'/'));
+    if(_ntTag)ns=ns.filter(n=>ntTags(n.body).includes(_ntTag));
+    if(q)ns=ns.filter(n=>((n.title||'')+' '+(n.body||'')).toLowerCase().includes(q));
+    const s=typeof ntSort==='function'?ntSort():'upd';
+    ns.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(s==='title'?(a.title||'').localeCompare(b.title||'','ru'):s==='created'?b.created-a.created:(b.updated||0)-(a.updated||0)));
+    const day0=new Date().setHours(0,0,0,0),day=864e5;
+    const fmt=t=>t>=day0?new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):new Date(t).toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+    const snip=n=>esc((n.body||'').replace(/\s+/g,' ').trim().slice(0,72))||'Нет текста';let last='';
+    el.innerHTML=ns.length?ns.map(n=>{const g=n.pinned?'ЗАКРЕПЛЁННЫЕ':s==='upd'?(n.updated>=day0?'СЕГОДНЯ':n.updated>=day0-6*day?'НЕДАВНО':'РАНЕЕ'):'';const head=g&&g!==last?`<div class="ntSec">${g}</div>`:'';last=g||last;
+      return head+`<div class="ntItem${n.id===_ntId?' on':''}" style="--nc:${n.color||'transparent'}" onclick="_ntId='${escPath(n.id)}';_ntMob=true;renderNotes()"><div class="ntItemIco">${n.icon||'📝'}</div><div class="ntItemBody"><b>${escPath(n.title||'Без названия')}${n.pinned?' <i class="ntPinI">📌</i>':''}</b><small>${snip(n)}</small><div class="ntItemMeta"><span>${fmt(n.updated||Date.now())}</span>${(n.links||[]).length?'<span>↗ Связи</span>':''}</div></div></div>`;
+    }).join(''):'<div class="ntEmpty">'+(q?'Ничего не найдено':'В этой папке пока нет заметок')+'</div>';
+  };
+  // Put search first, then the vault tree, keeping tags available as a compact filter.
+  const head=document.querySelector('#tab-notes .ntSideHead');if(head){const input=document.getElementById('ntSearch');if(input)input.placeholder='Поиск по хранилищу…';}
+  window.ntSetFolder=function(v){const n=ntCur();if(!n)return;if(v==='__new'){ntCreateFolder(_ntFolder);return}n.folder=v;_ntFolder=v;saveD();renderNotes()};
+  // Ensure new notes created from the folder explorer inherit the selected folder.
+  const fab=document.querySelector('#tab-notes .ntFab');if(fab)fab.title='Новая заметка в выбранной папке';
+})();
+</script>
+
+</body>','text/html');
   const txt=n=>n.nodeType===3?n.nodeValue.replace(/\u200b/g,''):'';
   const inl=n=>{
     if(n.nodeType===3)return txt(n);if(n.nodeType!==1)return '';
