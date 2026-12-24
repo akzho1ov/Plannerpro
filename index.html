@@ -26017,6 +26017,58 @@ try{if(window.__syncPending){window.__syncPending=false;subscribeCloud();}}catch
 @media(max-width:900px){#tab-calendar .paneHead{flex-wrap:wrap!important;align-items:flex-start!important}#tab-calendar .planner-calendar-actions{width:100%;justify-content:flex-end!important;margin-left:0!important}#tab-calendar .planner-calendar-switch .tvSwitchBtn{padding:7px 10px;font-size:11px}}
 @media(max-width:520px){#tab-calendar .planner-calendar-actions{justify-content:space-between!important;gap:7px!important}#tab-calendar .planner-calendar-switch .tvSwitchBtn{padding:7px 8px;font-size:10px}}
 </style>
+
+<style id="ntLayoutHotfix">
+/* Obsidian notes workspace — desktop width and grid repair */
+@media (min-width: 801px) {
+  #tab-notes.pane {
+    box-sizing: border-box !important;
+    width: calc(100% - var(--sidebar-w, 305px)) !important;
+    max-width: none !important;
+    margin-left: var(--sidebar-w, 305px) !important;
+    margin-right: 0 !important;
+    padding-left: clamp(18px, 2vw, 32px) !important;
+    padding-right: clamp(18px, 2vw, 32px) !important;
+  }
+  body.sidebar-collapsed #tab-notes.pane,
+  body.sidebar-hidden #tab-notes.pane {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+  #tab-notes > .paneHead,
+  #tab-notes > .ntWrap {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  #tab-notes .ntWrap {
+    display: grid !important;
+    grid-template-columns: minmax(250px, 310px) minmax(0, 1fr) !important;
+    gap: 16px !important;
+    align-items: stretch !important;
+  }
+  #tab-notes .ntSide,
+  #tab-notes .ntEd,
+  #tab-notes #ntEditor {
+    min-width: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+  }
+  #tab-notes .ntSide { height: calc(100vh - 190px) !important; max-height: 900px !important; overflow: hidden !important; display:flex !important; flex-direction:column !important; }
+  #tab-notes .ntTree { flex: 0 1 auto !important; min-height: 50px !important; max-height: 32vh !important; overflow:auto !important; }
+  #tab-notes .ntList { flex: 1 1 auto !important; min-height: 120px !important; max-height:none !important; overflow:auto !important; }
+  #tab-notes .ntEd { min-height: calc(100vh - 190px) !important; overflow: hidden !important; }
+  #tab-notes .ntPage { width: min(100%, 1000px) !important; max-width: 1000px !important; margin-inline:auto !important; box-sizing:border-box !important; }
+  #tab-notes .ntRich { min-width:0 !important; max-width:100% !important; overflow-wrap:anywhere !important; }
+}
+@media (max-width: 800px) {
+  #tab-notes.pane { width:100% !important; max-width:100% !important; margin:0 !important; }
+  #tab-notes .ntWrap { width:100% !important; max-width:100% !important; grid-template-columns:minmax(0,1fr) !important; }
+  #tab-notes .ntSide, #tab-notes .ntEd, #tab-notes #ntEditor { min-width:0 !important; max-width:100% !important; }
+}
+</style>
 </body>
 </html>
 
