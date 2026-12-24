@@ -4711,7 +4711,7 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
 </style>
 <style>
 /* ═══ GOAL MIND MAP ═══ */
-.goalMindPanel{position:relative;margin:0 0 22px;padding:18px;background:linear-gradient(145deg,rgba(20,23,43,.96),rgba(13,16,30,.96));border:1px solid rgba(155,143,245,.2);border-radius:20px;box-shadow:0 14px 40px rgba(0,0,0,.16);overflow:hidden}
+.goalMindPanel{width:100%;position:relative;margin:0 0 22px;padding:18px;background:linear-gradient(145deg,rgba(20,23,43,.96),rgba(13,16,30,.96));border:1px solid rgba(155,143,245,.2);border-radius:20px;box-shadow:0 14px 40px rgba(0,0,0,.16);overflow:hidden}
 .goalMindPanel:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 12% 0%,rgba(155,143,245,.12),transparent 42%),radial-gradient(ellipse at 90% 100%,rgba(64,190,190,.08),transparent 38%);pointer-events:none}
 .goalMindHead,.goalMindTools{position:relative;z-index:1;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .goalMindHead{justify-content:space-between;margin-bottom:12px}
@@ -4725,7 +4725,7 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
 .goalMindLegend span{display:inline-flex;align-items:center;gap:5px}
 .goalMindDot{width:7px;height:7px;border-radius:50%;display:inline-block}
 .goalMindEmpty{padding:34px 18px;text-align:center;color:var(--muted);font-size:12px}
-@media(max-width:650px){.goalMindPanel{padding:13px;border-radius:16px}.goalMindHead{align-items:flex-start}.goalMindViewport{max-height:440px}}
+@media(max-width:650px){.goalMindPanel{width:100%;padding:13px;border-radius:16px}.goalMindHead{align-items:flex-start}.goalMindViewport{max-height:440px}}
 </style>
 </head>
 <body>
@@ -5854,6 +5854,7 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
     </div>
     <div class="paneHeadActions" id="goalsHeadActions">
       <button class="btn btnG" style="font-size:11px" onclick="openWeeklyReview()">📋 Обзор недели</button>
+      <button class="btn btnG" style="font-size:11px" onclick="openGoalMapPage()">🧠 Карта целей</button>
       <button class="btn btnE" onclick="openGoalModal(null)">+ Цель</button>
     </div>
   </header>
@@ -5891,26 +5892,7 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
     <!-- ═══ GOALS STATS STRIP ═══ -->
     <div id="goalStatsStrip" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px"></div>
 
-    <!-- ═══ INTERACTIVE GOAL MIND MAP ═══ -->
-    <section class="goalMindPanel" id="goalMindPanel">
-      <div class="goalMindHead">
-        <div><div class="goalMindTitle">🧠 Карта целей</div><div class="goalMindSub">Общая картина: миссия → цели → этапы → действия</div></div>
-        <div class="goalMindTools">
-          <button type="button" onclick="goalMindZoom(-.15)" title="Уменьшить">−</button>
-          <button type="button" onclick="goalMindZoom(0)" title="Сбросить масштаб">100%</button>
-          <button type="button" onclick="goalMindZoom(.15)" title="Увеличить">+</button>
-          <button type="button" onclick="renderGoalMindMap()">↻ Обновить</button>
-        </div>
-      </div>
-      <div class="goalMindViewport" id="goalMindViewport"><div class="goalMindEmpty">Карта целей загружается…</div></div>
-      <div class="goalMindLegend">
-        <span><i class="goalMindDot" style="background:#9b8ff5"></i>Цель</span>
-        <span><i class="goalMindDot" style="background:#36c7b0"></i>Выполнено</span>
-        <span><i class="goalMindDot" style="background:#e9b45b"></i>Этап</span>
-        <span><i class="goalMindDot" style="background:#62a9e8"></i>Задача</span>
-        <span style="margin-left:auto">Нажми на узел, чтобы открыть и изменить его</span>
-      </div>
-    </section>
+
 
     <!-- ═══ GOALS HEADER + FILTER ═══ -->
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px">
@@ -5987,6 +5969,46 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
     <div id="journalList"></div>
   </div>
 
+</div>
+
+<div id="tab-goalmap" class="pane hInner">
+  <header class="paneHead">
+    <div class="paneHeadLeft">
+      <nav class="paneBreadcrumb">
+        <span onclick="navigateTo('goals')">Прогресс</span>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 3 3 3-3"/><path d="m7 6 3 3 3-3"/></svg>
+        <span class="pbc-active">Карта целей</span>
+      </nav>
+      <div class="paneHeadRow">
+        <div class="paneHeadIcon" style="background:rgba(155,143,245,.12);border-color:rgba(155,143,245,.28)">🧠</div>
+        <div><h1 class="paneTitle">Карта целей</h1><p class="paneSubtitle">Общая картина: миссия → цели → этапы → действия</p></div>
+      </div>
+    </div>
+    <div class="paneHeadActions">
+      <button class="btn btnG" onclick="navigateTo('goals')">← Назад к целям</button>
+    </div>
+  </header>
+  <div id="goalMapPageContent">
+    <section class="goalMindPanel" id="goalMindPanel">
+      <div class="goalMindHead">
+        <div><div class="goalMindTitle">🧠 Карта целей</div><div class="goalMindSub">Общая картина: миссия → цели → этапы → действия</div></div>
+        <div class="goalMindTools">
+          <button type="button" onclick="goalMindZoom(-.15)" title="Уменьшить">−</button>
+          <button type="button" onclick="goalMindZoom(0)" title="Сбросить масштаб">100%</button>
+          <button type="button" onclick="goalMindZoom(.15)" title="Увеличить">+</button>
+          <button type="button" onclick="renderGoalMindMap()">↻ Обновить</button>
+        </div>
+      </div>
+      <div class="goalMindViewport" id="goalMindViewport"><div class="goalMindEmpty">Карта целей загружается…</div></div>
+      <div class="goalMindLegend">
+        <span><i class="goalMindDot" style="background:#9b8ff5"></i>Цель</span>
+        <span><i class="goalMindDot" style="background:#36c7b0"></i>Выполнено</span>
+        <span><i class="goalMindDot" style="background:#e9b45b"></i>Этап</span>
+        <span><i class="goalMindDot" style="background:#62a9e8"></i>Задача</span>
+        <span style="margin-left:auto">Нажми на узел, чтобы открыть и изменить его</span>
+      </div>
+    </section>
+  </div>
 </div>
 
 <div id="tab-notes" class="pane hInner">
@@ -13322,6 +13344,11 @@ function goalMindAddStep(goalId){
   saveD();renderGoals();
 }
 function goalMindOpenGoal(goalId){if(typeof openGoalModal==='function')openGoalModal(goalId);}
+function openGoalMapPage(){
+  navigateTo('goalmap');
+  requestAnimationFrame(()=>renderGoalMindMap());
+}
+
 function renderGoalMindMap(){
   const host=document.getElementById('goalMindViewport');if(!host)return;
   const all=goalsD().filter(g=>!g.archived);
