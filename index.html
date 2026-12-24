@@ -4727,6 +4727,44 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
 .goalMindEmpty{padding:34px 18px;text-align:center;color:var(--muted);font-size:12px}
 @media(max-width:650px){.goalMindPanel{width:100%;padding:13px;border-radius:16px}.goalMindHead{align-items:flex-start}.goalMindViewport{max-height:440px}}
 </style>
+
+<style>
+/* PlannerPro — vertical life-goal map */
+#goalMindPanel{padding:clamp(12px,2vw,22px);overflow:visible}
+#goalMindViewport{max-height:none;min-height:0;overflow:auto;padding:clamp(10px,2vw,22px);background:linear-gradient(180deg,rgba(10,13,27,.52),rgba(10,13,27,.2));}
+.gmVertical{max-width:1080px;margin:0 auto;transform-origin:top center;transition:transform .18s ease}
+.gmMission{position:relative;max-width:680px;margin:0 auto 18px;padding:20px 22px;text-align:center;border:1px solid rgba(155,143,245,.42);border-radius:20px;background:linear-gradient(135deg,rgba(155,143,245,.17),rgba(240,171,48,.09));box-shadow:0 12px 34px rgba(0,0,0,.16)}
+.gmMission:after{content:"";position:absolute;left:50%;bottom:-19px;height:19px;border-left:2px solid rgba(155,143,245,.48)}
+.gmEyebrow{font-size:10px;font-weight:900;letter-spacing:1.8px;color:#c5baff;text-transform:uppercase}
+.gmMissionText{font-size:clamp(14px,2vw,19px);font-weight:800;line-height:1.45;color:var(--text);margin-top:7px}
+.gmMissionMeta{font-size:11px;color:var(--muted);margin-top:7px}
+.gmSphereBlock{margin:0 auto 22px;padding:16px;border:1px solid rgba(255,255,255,.08);border-radius:17px;background:rgba(255,255,255,.025)}
+.gmSectionHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.gmSectionTitle{font-size:12px;font-weight:850;letter-spacing:.5px;color:var(--text)}
+.gmSectionHint{font-size:10px;color:var(--muted)}
+.gmSpheres{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.gmSphere{display:flex;align-items:center;gap:8px;min-width:0;padding:10px 11px;border:1px solid var(--gm-color);border-radius:12px;background:var(--gm-bg);}
+.gmSphereIcon{font-size:17px}.gmSphereName{font-size:11px;font-weight:750;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gmSphereCount{margin-left:auto;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.gmLevels{display:grid;gap:14px}
+.gmLevel{position:relative;padding:15px;border:1px solid rgba(255,255,255,.09);border-radius:17px;background:rgba(255,255,255,.025)}
+.gmLevel:before{content:"";position:absolute;left:25px;top:-15px;height:14px;border-left:2px solid rgba(155,143,245,.35)}
+.gmLevelHead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.gmLevelIcon{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:var(--gm-level-bg);font-size:17px;flex:none}
+.gmLevelTitle{font-size:13px;font-weight:850;color:var(--gm-level)}.gmLevelDesc{font-size:10px;color:var(--muted);margin-top:2px}
+.gmLevelCount{margin-left:auto;padding:4px 8px;border-radius:20px;background:rgba(255,255,255,.05);font-size:10px;color:var(--muted)}
+.gmGoalGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.gmGoalCard{min-width:0;padding:13px;border-radius:14px;border:1px solid var(--gm-color);background:linear-gradient(145deg,var(--gm-bg),rgba(255,255,255,.018));cursor:pointer;transition:transform .16s,border-color .16s,box-shadow .16s}
+.gmGoalCard:hover{transform:translateY(-2px);box-shadow:0 9px 24px rgba(0,0,0,.16)}
+.gmGoalTop{display:flex;align-items:flex-start;gap:9px}.gmGoalEmoji{font-size:19px;flex:none}.gmGoalTitle{font-size:12px;font-weight:800;line-height:1.4;color:var(--text);overflow-wrap:anywhere}.gmGoalSphere{font-size:10px;color:var(--muted);margin-top:3px}
+.gmProgress{height:5px;border-radius:10px;background:rgba(255,255,255,.09);overflow:hidden;margin-top:11px}.gmProgress i{display:block;height:100%;border-radius:10px;background:var(--gm-color)}
+.gmProgressMeta{display:flex;justify-content:space-between;gap:8px;margin-top:5px;font-size:9px;color:var(--muted)}
+.gmSteps{display:grid;gap:6px;margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.07)}
+.gmStep{display:flex;align-items:flex-start;gap:7px;font-size:10px;line-height:1.4;color:var(--text2)}.gmStepMark{width:16px;height:16px;display:grid;place-items:center;border-radius:5px;background:rgba(255,255,255,.07);font-size:9px;flex:none}.gmStep.done .gmStepMark{background:rgba(54,199,176,.16);color:#36c7b0}.gmStep.done .gmStepText{text-decoration:line-through;opacity:.62}
+.gmActions{margin-top:10px;padding:12px;border:1px dashed rgba(98,169,232,.3);border-radius:13px;background:rgba(98,169,232,.045)}
+.gmActionsTitle{font-size:10px;font-weight:850;color:#8bc4f4;margin-bottom:8px}.gmTaskList{display:grid;gap:6px}.gmTask{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;background:rgba(255,255,255,.035);font-size:10px;color:var(--text2)}.gmTaskCheck{width:15px;height:15px;border-radius:5px;border:1px solid rgba(98,169,232,.55);display:grid;place-items:center;color:#36c7b0;flex:none}.gmNoGoals{padding:18px;text-align:center;color:var(--muted);font-size:11px;border:1px dashed rgba(255,255,255,.12);border-radius:12px}
+@media(max-width:600px){.gmMission{padding:16px 13px}.gmSphereBlock,.gmLevel{padding:11px}.gmSpheres{grid-template-columns:repeat(2,minmax(0,1fr))}.gmSphere{padding:8px}.gmSphereName{font-size:10px}.gmLevelHead{align-items:flex-start}.gmGoalGrid{grid-template-columns:1fr}}
+</style>
+
 </head>
 <body>
 <!-- Grain overlay handled by CSS body::before -->
@@ -13329,10 +13367,10 @@ function setGoalFilter(hzn,btn){
 /* ═══ GOAL MIND MAP — live view of goals, milestones and linked tasks ═══ */
 let _goalMindScale=1;
 function goalMindZoom(delta){
-  if(delta===0)_goalMindScale=1;else _goalMindScale=Math.max(.55,Math.min(1.55,_goalMindScale+delta));
-  const svg=document.getElementById('goalMindSvg');if(!svg)return;
-  const base=Number(svg.dataset.baseWidth||1100);
-  svg.style.width=Math.round(base*_goalMindScale)+'px';
+  if(delta===0)_goalMindScale=1;else _goalMindScale=Math.max(.75,Math.min(1.25,_goalMindScale+delta));
+  const map=document.getElementById('goalMindSvg');if(!map)return;
+  map.style.transform='scale('+_goalMindScale+')';
+  map.style.marginBottom=_goalMindScale<1?'-'+Math.round((1-_goalMindScale)*100)+'px':'0';
   const btns=document.querySelectorAll('#goalMindPanel .goalMindTools button');
   if(btns[1])btns[1].textContent=Math.round(_goalMindScale*100)+'%';
 }
@@ -13352,44 +13390,65 @@ function openGoalMapPage(){
 function renderGoalMindMap(){
   const host=document.getElementById('goalMindViewport');if(!host)return;
   const all=goalsD().filter(g=>!g.archived);
-  if(!all.length){
-    host.innerHTML='<div class="goalMindEmpty"><div style="font-size:30px;margin-bottom:8px">🌱</div><b style="color:var(--text)">Твоя карта начинается с первой цели</b><div style="margin-top:6px">Создай цель — и она автоматически появится здесь вместе с этапами.</div><button class="btn btnE" style="margin-top:14px" onclick="openGoalModal(null)">＋ Создать первую цель</button></div>';
-    return;
-  }
-  const rows=[];
-  all.forEach(g=>{
-    const ms=(g.milestones||[]).map((m,i)=>({kind:'milestone',label:m.text||('Этап '+(i+1)),done:!!m.done,index:i}));
-    const tasks=tpD().filter(t=>t.goalId===g.id).map(t=>({kind:'task',label:t.title||t.text||'Задача',done:!!t.done,id:t.id}));
-    const children=[...ms,...tasks];
-    rows.push({g,children:children.length?children:[{kind:'empty',label:'Добавь первый этап',done:false}]});
-  });
-  const gap=106, top=64, childGap=43, left=28, goalX=370, leafX=770;
-  let y=top;
-  rows.forEach(r=>{r.start=y;r.center=y+(r.children.length-1)*childGap/2;r.children.forEach((c,i)=>{c.y=y+i*childGap});y+=Math.max(1,r.children.length)*childGap+48;});
-  const height=Math.max(260,y+20), width=1120, rootY=height/2;
-  const escSvg=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let paths='',nodes='';
-  const rounded=(x,y,w,h,fill,stroke)=>`<rect x="${x}" y="${y-h/2}" width="${w}" height="${h}" rx="13" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>`;
-  const text=(x,y,str,size=12,color='#f1f0ff',weight=600)=>`<text x="${x}" y="${y}" fill="${color}" font-size="${size}" font-weight="${weight}" font-family="Instrument Sans, sans-serif">${escSvg(str)}</text>`;
-  const line=(x1,y1,x2,y2,color)=>`<path d="M${x1} ${y1} C${x1+90} ${y1},${x2-100} ${y2},${x2} ${y2}" fill="none" stroke="${color}" stroke-opacity=".55" stroke-width="2"/>`;
-  nodes+=`<g>${rounded(left,rootY,230,76,'#24213e','#9b8ff5')}${text(left+18,rootY-9,'✦ МОЯ МИССИЯ',10,'#c4baff',800)}${text(left+18,rootY+13,'Центр твоего развития',14,'#fff',800)}${text(left+18,rootY+29,all.length+' активных целей',10,'#aaa4c9',500)}</g>`;
-  rows.forEach((r,ri)=>{
-    const g=r.g, ms=g.milestones||[], done=ms.filter(m=>m.done).length, pct=ms.length?Math.round(done/ms.length*100):0;
-    const catColor=({'Карьера':'#62a9e8','Здоровье':'#36c7b0','Финансы':'#e9b45b','Личностный рост':'#9b8ff5','❤️ Отношения':'#e88cae','🎨 Творчество':'#b18be8'}[g.cat])||['#9b8ff5','#36c7b0','#e9b45b','#62a9e8'][ri%4];
-    paths+=line(258,rootY,goalX,r.center,catColor);
-    nodes+=`<g class="gmNode" role="button" tabindex="0" onclick="goalMindOpenGoal('${escSvg(g.id)}')" onkeydown="if(event.key==='Enter')goalMindOpenGoal('${escSvg(g.id)}')" style="cursor:pointer">${rounded(goalX,r.center,270,72,'#1b2036',catColor)}<rect x="${goalX+12}" y="${r.center-24}" width="4" height="48" rx="2" fill="${catColor}"/>${text(goalX+27,r.center-9,(g.title||'Без названия').slice(0,29),13,'#fff',800)}${text(goalX+27,r.center+10,(g.cat||'Цель')+' · '+(g.horizon||'annual'),10,'#aaa9c2',500)}<rect x="${goalX+27}" y="${r.center+20}" width="190" height="4" rx="2" fill="rgba(255,255,255,.1)"/><rect x="${goalX+27}" y="${r.center+20}" width="${190*pct/100}" height="4" rx="2" fill="${catColor}"/>${text(goalX+228,r.center+24,pct+'%',9,catColor,700)}</g>`;
-    r.children.forEach(c=>{
-      const color=c.kind==='milestone'?(c.done?'#36c7b0':'#e9b45b'):c.kind==='task'?'#62a9e8':'#8b8ba5';
-      paths+=line(goalX+270,r.center,leafX,c.y,color);
-      const icon=c.kind==='milestone'?(c.done?'✓':'◇'):c.kind==='task'?'▣':'＋';
-      const label=(c.label||'').length>34?(c.label||'').slice(0,33)+'…':(c.label||'');
-      const click=c.kind==='empty'?`onclick="goalMindAddStep('${escSvg(g.id)}')"`:`onclick="goalMindOpenGoal('${escSvg(g.id)}')"`;
-      nodes+=`<g class="gmNode" ${click} style="cursor:pointer">${rounded(leafX,c.y,300,34,'#171d2d',color)}${text(leafX+12,c.y+4,icon,13,color,800)}${text(leafX+34,c.y+4,label,11,c.done?'#8e9b9a':'#d8d8e8',600)}</g>`;
-    });
-    nodes+=`<g class="gmNode" onclick="goalMindAddStep('${escSvg(g.id)}')" style="cursor:pointer">${text(leafX+4,r.children[r.children.length-1].y+31,'＋ Добавить этап',10,'#a99ff1',700)}</g>`;
-  });
-  host.innerHTML=`<svg id="goalMindSvg" class="goalMindSvg" data-base-width="${width}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">${paths}${nodes}</svg>`;
-  goalMindZoom(0);
+  const escMap=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const catMeta=[
+    {name:'🏋️ Здоровье',icon:'🏋️',color:'#36c7b0'},
+    {name:'📚 Образование',icon:'📚',color:'#62a9e8'},
+    {name:'💼 Карьера',icon:'💼',color:'#e9b45b'},
+    {name:'💰 Финансы',icon:'💰',color:'#43c99a'},
+    {name:'🌱 Личностный рост',icon:'🌱',color:'#9b8ff5'},
+    {name:'❤️ Отношения',icon:'❤️',color:'#e88cae'},
+    {name:'🎨 Творчество',icon:'🎨',color:'#b18be8'},
+    {name:'🌟 Прочее',icon:'🌟',color:'#9aa0b8'}
+  ];
+  const colorFor=g=>{const key=String(g.cat||'');const m=catMeta.find(x=>x.name===key||key.includes(x.name.replace(/^\S+\s/,'')));return m?m.color:'#9b8ff5'};
+  const iconFor=g=>{const key=String(g.cat||'');const m=catMeta.find(x=>x.name===key||key.includes(x.name.replace(/^\S+\s/,'')));return m?m.icon:'🎯'};
+  const tasksFor=g=>tpD().filter(t=>String(t.goalId)===String(g.id));
+  const mission=missionD();
+  const missionText=mission.statement||'Сформулируй свою миссию — главный ориентир, который объединяет все сферы жизни.';
+  const activeCats=catMeta.map(c=>({...c,goals:all.filter(g=>String(g.cat||'')===c.name||String(g.cat||'').includes(c.name.replace(/^\S+\s/,'')))}));
+  const sphereCount=activeCats.filter(c=>c.goals.length).length;
+  const levels=[
+    {key:'longterm',title:'ДОЛГОСРОЧНЫЙ УРОВЕНЬ',sub:'Видение на 3–10+ лет · фундамент будущего',icon:'🚀',color:'#b39af7',bg:'rgba(155,143,245,.14)'},
+    {key:'annual',title:'ГОДОВОЙ УРОВЕНЬ',sub:'Ключевые результаты этого года',icon:'🗓️',color:'#54c99c',bg:'rgba(54,199,176,.13)'},
+    {key:'monthly',title:'МЕСЯЧНЫЙ УРОВЕНЬ',sub:'Ближайшие измеримые результаты',icon:'📅',color:'#69b7ef',bg:'rgba(98,169,232,.13)'}
+  ];
+  const goalCard=g=>{
+    const ms=Array.isArray(g.milestones)?g.milestones:[];
+    const done=ms.filter(m=>m.done).length;
+    const pct=ms.length?Math.round(done/ms.length*100):0;
+    const tasks=tasksFor(g);
+    const color=colorFor(g);
+    const steps=ms.slice(0,4).map(m=>`<div class="gmStep ${m.done?'done':''}"><span class="gmStepMark">${m.done?'✓':'·'}</span><span class="gmStepText">${escMap(m.text||'Этап без названия')}</span></div>`).join('');
+    const more=ms.length>4?`<div class="gmProgressMeta"><span>и ещё ${ms.length-4} этап(а)</span></div>`:'';
+    return `<article class="gmGoalCard" style="--gm-color:${color};--gm-bg:${color}12" role="button" tabindex="0" onclick="goalMindOpenGoal('${escMap(g.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goalMindOpenGoal('${escMap(g.id)}')}">
+      <div class="gmGoalTop"><span class="gmGoalEmoji">${iconFor(g)}</span><div style="min-width:0;flex:1"><div class="gmGoalTitle">${escMap(g.title||'Цель без названия')}</div><div class="gmGoalSphere">${escMap(g.cat||'🌟 Прочее')}${g.deadline?' · до '+escMap(g.deadline):''}</div></div><span style="font-size:10px;font-weight:800;color:${color}">${pct}%</span></div>
+      <div class="gmProgress"><i style="width:${pct}%"></i></div><div class="gmProgressMeta"><span>${done}/${ms.length} этапов</span><span>${tasks.length} действий</span></div>
+      ${(steps||more)?`<div class="gmSteps">${steps}${more}</div>`:''}
+      <div style="display:flex;justify-content:flex-end;margin-top:9px"><span style="font-size:10px;color:${color};font-weight:750">Открыть цель →</span></div>
+    </article>`;
+  };
+  const levelMarkup=levels.map(level=>{
+    const group=all.filter(g=>(g.horizon||'annual')===level.key);
+    const countDone=group.filter(g=>{const m=g.milestones||[];return m.length>0&&m.every(x=>x.done)}).length;
+    return `<section class="gmLevel" style="--gm-level:${level.color};--gm-level-bg:${level.bg}">
+      <div class="gmLevelHead"><div class="gmLevelIcon">${level.icon}</div><div><div class="gmLevelTitle">${level.title}</div><div class="gmLevelDesc">${level.sub}</div></div><span class="gmLevelCount">${group.length} целей · ${countDone} завершено</span></div>
+      ${group.length?`<div class="gmGoalGrid">${group.map(goalCard).join('')}</div>`:`<div class="gmNoGoals">На этом уровне пока нет целей. <button type="button" class="btn btnG" style="margin-left:6px;padding:5px 9px;font-size:10px" onclick="openGoalModal(null);setTimeout(()=>selGoalHorizon('${level.key}'),0)">＋ Добавить</button></div>`}
+    </section>`;
+  }).join('');
+  const quarterly=all.filter(g=>(g.horizon||'annual')==='quarterly');
+  const quarterMarkup=quarterly.length?`<section class="gmLevel" style="--gm-level:#69b7ef;--gm-level-bg:rgba(98,169,232,.13)"><div class="gmLevelHead"><div class="gmLevelIcon">📆</div><div><div class="gmLevelTitle">КВАРТАЛЬНЫЙ ФОКУС</div><div class="gmLevelDesc">Промежуточные ориентиры между годом и месяцем</div></div><span class="gmLevelCount">${quarterly.length} целей</span></div><div class="gmGoalGrid">${quarterly.map(goalCard).join('')}</div></section>`:'';
+  const allTasks=all.flatMap(g=>tasksFor(g).map(t=>({task:t,goal:g}))).filter(x=>!x.task.done);
+  const taskMarkup=allTasks.length?allTasks.map(x=>`<div class="gmTask"><span class="gmTaskCheck">○</span><span style="min-width:0;overflow-wrap:anywhere;flex:1">${escMap(x.task.title||x.task.text||'Действие')}</span><span style="color:${colorFor(x.goal)};font-size:9px;white-space:nowrap">${escMap(x.goal.title||'Цель')}</span></div>`).join(''):'<div class="gmNoGoals">Связанных незавершённых действий пока нет. Добавляй задачи и связывай их с целями.</div>';
+  host.innerHTML=`<div id="goalMindSvg" class="gmVertical">
+    <section class="gmMission"><div class="gmEyebrow">✦ МОЯ МИССИЯ · ГЛАВНЫЙ ОРИЕНТИР</div><div class="gmMissionText">${escMap(missionText)}</div><div class="gmMissionMeta">${all.length} активных целей · ${sphereCount} сфер жизни</div><button type="button" class="btn btnG" style="margin-top:11px;padding:6px 11px;font-size:10px" onclick="navigateTo('goals')">Изменить миссию и цели</button></section>
+    <section class="gmSphereBlock"><div class="gmSectionHead"><div><div class="gmSectionTitle">⚖️ БАЛАНС СФЕР ЖИЗНИ</div><div class="gmSectionHint">Распределение целей по важным направлениям</div></div><span class="gmSectionHint">${sphereCount} / ${catMeta.length} сфер задействовано</span></div><div class="gmSpheres">${activeCats.map(c=>`<div class="gmSphere" style="--gm-color:${c.color};--gm-bg:${c.color}12"><span class="gmSphereIcon">${c.icon}</span><span class="gmSphereName">${escMap(c.name.replace(/^\S+\s/,''))}</span><span class="gmSphereCount">${c.goals.length}</span></div>`).join('')}</div></section>
+    <div class="gmSectionHead" style="padding:0 3px;margin-bottom:10px"><div><div class="gmSectionTitle">🧭 ПУТЬ ОТ МИССИИ К ДЕЙСТВИЯМ</div><div class="gmSectionHint">Три последовательных горизонта планирования</div></div></div>
+    <div class="gmLevels">${levelMarkup}${quarterMarkup}</div>
+    <section class="gmActions"><div class="gmActionsTitle">⚡ ДЕЙСТВИЯ И СЛЕДУЮЩИЕ ШАГИ · ${allTasks.length}</div><div class="gmTaskList">${taskMarkup}</div></section>
+  </div>`;
+  _goalMindScale=1;
+  const btns=document.querySelectorAll('#goalMindPanel .goalMindTools button');if(btns[1])btns[1].textContent='100%';
 }
 function renderGoals(){
   // ── Render mission banner ──
