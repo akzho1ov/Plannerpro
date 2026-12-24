@@ -13436,6 +13436,11 @@ function openGoalMapPage(){
   requestAnimationFrame(()=>renderGoalMindMap());
 }
 
+let _gmHideEmpty=false;
+function goalMindNewGoal(sphere,horizon){
+  openGoalModal(null);selGoalHorizon(horizon);
+  const s=document.getElementById('goalCatInp');if(s)s.value=sphere;
+}
 function renderGoalMindMap(){
   const host=document.getElementById('goalMindViewport');if(!host)return;
   goalSync();
@@ -13446,9 +13451,12 @@ function renderGoalMindMap(){
   const iconFor=g=>{const m=catMeta.find(x=>x.name===String(g.cat||'')||x.id===String(g.cat||''));return m?.icon||goalCatIcon(g.cat)};
   const tasksFor=g=>tpD().filter(t=>String(t.goalId)===String(g.id));
   const mission=missionD();
-  const activeCats=catMeta.map(c=>({...c,goals:all.filter(g=>String(g.cat||'')===c.name||String(g.cat||'').includes(c.name.replace(/^\S+\s/,'')))}));
+  const cleanName=n=>String(n||'').replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u,'')||String(n||'');
+  const inSphere=(g,c)=>{const v=String(g.cat||'');return v===c.name||v===c.id||cleanName(v)===cleanName(c.name)};
+  const activeCats=catMeta.map(c=>({...c,goals:all.filter(g=>inSphere(g,c))}));
   // Показываем ВСЕ сферы баланса, даже если в них пока нет целей.
-  const activeSpheres=activeCats;
+  const emptyCount=activeCats.filter(c=>!c.goals.length).length;
+  const activeSpheres=_gmHideEmpty?activeCats.filter(c=>c.goals.length):activeCats;
   const sphereCount=activeCats.length;
   const levels=[
     {key:'longterm',short:'ДОЛГОСРОЧНО',title:'Долгосрочные цели',sub:'3–10+ лет',icon:'✦',color:'#b39af7',bg:'rgba(155,143,245,.14)'},
@@ -13459,10 +13467,10 @@ function renderGoalMindMap(){
     const ms=Array.isArray(g.milestones)?g.milestones:[];
     const done=ms.filter(m=>m.done).length,pct=ms.length?Math.round(done/ms.length*100):0;
     const tasks=tasksFor(g),openTasks=tasks.filter(t=>!t.done),color=colorFor(g);
-    const sorted=[...ms].sort((a,b)=>!!a.done-!!b.done);
-    const steps=sorted.slice(0,5).map(m=>`<div class="gmStep ${m.done?'done':''}"><span class="gmStepMark">${m.done?'✓':'·'}</span><span class="gmStepText">${escMap(m.text||'Этап без названия')}</span></div>`).join('');
+    const sorted=ms.map((m,i)=>({...m,i})).sort((a,b)=>!!a.done-!!b.done);
+    const steps=sorted.slice(0,5).map(m=>`<button type="button" class="gmStep ${m.done?'done':''}" aria-pressed="${!!m.done}" onclick="event.stopPropagation();toggleMs('${escMap(g.id)}',${m.i},${!m.done})"><span class="gmStepMark">${m.done?'✓':''}</span><span class="gmStepText">${escMap(m.text||'Шаг без названия')}</span></button>`).join('');
     const actionMarkup=openTasks.length?`<div class="gmCardActions"><div class="gmCardActionsHead">↗ ДЕЙСТВИЯ · ${openTasks.length}</div><div class="gmTaskList">${openTasks.slice(0,2).map(t=>`<div class="gmTask"><span class="gmTaskCheck">○</span><span style="min-width:0;overflow-wrap:anywhere;flex:1">${escMap(t.title||t.text||'Действие')}</span></div>`).join('')}${openTasks.length>2?`<div class="gmProgressMeta">+ ещё ${openTasks.length-2}</div>`:''}</div></div>`:'';
-    return `<article class="gmGoalCard" style="--gm-color:${color};--gm-bg:${color}12" role="button" tabindex="0" onclick="goalMindOpenGoal('${escMap(g.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goalMindOpenGoal('${escMap(g.id)}')}">
+    return `<article class="gmGoalCard" style="--gm-color:${color};--gm-bg:${color}12" role="button" tabindex="0" onclick="goalMindOpenGoal('${escMap(g.id)}')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();goalMindOpenGoal('${escMap(g.id)}')}">
       <div class="gmGoalTop"><span class="gmGoalEmoji">${iconFor(g)}</span><div style="min-width:0;flex:1"><div class="gmGoalTitle">${escMap(g.title||'Цель без названия')}</div><div class="gmGoalSphere">${g.deadline?'до '+escMap(g.deadline):escMap(g.cat||'Цель')}</div></div><span class="gmGoalPct">${pct}%</span></div>
       <div class="gmProgress"><i style="width:${pct}%"></i></div><div class="gmProgressMeta"><span>${done}/${ms.length} шагов</span><span>${tasks.length} задач</span></div>
       ${steps?`<div class="gmSteps">${steps}${ms.length>5?`<div class="gmProgressMeta">+ ещё шагов: ${ms.length-5}</div>`:''}</div>`:''}
@@ -13472,27 +13480,31 @@ function renderGoalMindMap(){
   // На широком экране все сферы помещаются в одну общую сетку без скрытых колонок.
   // Минимальная ширина задаётся контейнером, а не фиксированной шириной каждой сферы.
   const colTemplate=`repeat(${Math.max(columns.length,1)},minmax(240px,1fr))`;
-  const sphereHeaders=columns.map(({sphere})=>`<div class="gmMatrixSphere" style="--gm-color:${sphere.color};--gm-bg:${sphere.color}18"><span class="gmMatrixSphereIcon">${sphere.icon}</span><span class="gmMatrixSphereName">${escMap(sphere.name.replace(/^\S+\s/,''))}</span><span class="gmMatrixSphereCount">${sphere.goals.length}</span></div>`).join('');
+  const sphereHeaders=columns.map(({sphere})=>{
+    const ms=sphere.goals.flatMap(g=>g.milestones||[]),done=ms.filter(m=>m.done).length,pct=ms.length?Math.round(done/ms.length*100):0;
+    return `<div class="gmMatrixSphere" style="--gm-color:${sphere.color};--gm-bg:${sphere.color}18"><span class="gmMatrixSphereIcon">${sphere.icon}</span><div style="flex:1;min-width:0"><div class="gmMatrixSphereName">${escMap(cleanName(sphere.name))}</div><div class="gmSphereStat">${sphere.goals.length?`целей: ${sphere.goals.length}, шагов: ${done}/${ms.length}`:'пока нет целей'}</div><div class="gmSphereBar"><i style="width:${pct}%"></i></div></div></div>`;
+  }).join('');
   const tierRows=levels.map((level,li)=>{
     const cells=columns.map(({sphere})=>{
       const group=sphere.goals.filter(g=>(g.horizon||'annual')===level.key);
-      return `<div class="gmMatrixCell" style="--gm-level:${level.color};--gm-level-bg:${level.bg}">${group.length?`<div class="gmGoalGrid">${group.map(goalCard).join('')}</div>`:`<div class="gmCellEmpty"><span>＋</span>Пока нет целей</div>`}</div>`;
+      return `<div class="gmMatrixCell" style="--gm-level:${level.color};--gm-level-bg:${level.bg}">${group.length?`<div class="gmGoalGrid">${group.map(goalCard).join('')}</div>`:`<button type="button" class="gmCellEmpty" data-sphere="${escMap(sphere.name)}" data-horizon="${level.key}" onclick="goalMindNewGoal(this.dataset.sphere,this.dataset.horizon)"><span>＋</span>Добавить цель</button>`}</div>`;
     }).join('');
     return `<div class="gmTierName" style="--gm-level:${level.color}">${level.title}</div><div class="gmTierRow gmTier-${level.key}" style="grid-template-columns:${colTemplate}">${cells}</div>${li<2?`<div class="gmArrowRow" style="grid-template-columns:${colTemplate}">${columns.map(()=>'<div class="gmArrowCell"><i></i></div>').join('')}</div>`:''}`;
   }).join('');
   const allTasks=all.flatMap(g=>tasksFor(g).map(t=>({task:t,goal:g}))).filter(x=>!x.task.done);
   const taskMarkup=allTasks.length?allTasks.map(x=>`<div class="gmTask"><span class="gmTaskCheck">○</span><span style="min-width:0;overflow-wrap:anywhere;flex:1">${escMap(x.task.title||x.task.text||'Действие')}</span><span style="color:${colorFor(x.goal)};font-size:9px;white-space:nowrap">${escMap(x.goal.title||'Цель')}</span></div>`).join(''):'<div class="gmNoGoals">Связанных незавершённых действий пока нет. Добавь задачи и свяжи их с целями.</div>';
+  const keepX=host.querySelector('.gmMatrixScroll')?.scrollLeft||0;
   host.innerHTML=`<div id="goalMindSvg" class="gmVertical gmMatrixLayout">
     <section class="gmMission"><div class="gmEyebrow">✦ ГЛАВНЫЙ ОРИЕНТИР</div><div class="gmMissionText">${escMap(mission.statement||'Сформулируй свою миссию — главный ориентир, который объединяет все сферы жизни.')}</div><div class="gmMissionMeta">${all.length} активных целей <span>·</span> ${sphereCount} сфер жизни</div><button type="button" class="btn btnG gmMissionEdit" onclick="navigateTo('goals')">Изменить миссию</button></section>
-    <div class="gmMapCaption"><div><b>КАРТА ЖИЗНИ</b><span>Одна сфера — один путь развития</span></div><span class="gmMapStat">${sphereCount} сфер · ${all.length} целей</span></div>
+    <div class="gmMapCaption"><div><b>КАРТА ЖИЗНИ</b><span>Одна сфера — один путь развития</span></div>${emptyCount?`<button type="button" class="btn btnG" style="font-size:12px" onclick="_gmHideEmpty=!_gmHideEmpty;renderGoalMindMap()">${_gmHideEmpty?'Показать пустые сферы':'Скрыть пустые сферы'} (${emptyCount})</button>`:''}</div>
     <div class="gmMatrixScroll" aria-label="Карта сфер жизни. Прокручивайте по горизонтали, чтобы увидеть все сферы"><div class="gmMatrix" style="--gm-cols:${columns.length}">
       <div class="gmMatrixTop" style="grid-template-columns:${colTemplate}">${sphereHeaders||'<div class="gmNoGoals">Добавь сферы в разделе «Баланс».</div>'}</div>
       ${tierRows}
     </div></div>
     <section class="gmActions"><div class="gmActionsTitle">⚡ СЛЕДУЮЩИЕ ДЕЙСТВИЯ <span>${allTasks.length}</span></div><div class="gmTaskList">${taskMarkup}</div></section>
   </div>`;
-  _goalMindScale=1;
-  const btns=document.querySelectorAll('#goalMindPanel .goalMindTools button');if(btns[1])btns[1].textContent='100%';
+  host.querySelector('.gmMatrixScroll').scrollLeft=keepX;
+  document.getElementById('goalMindSvg').style.zoom=_goalMindScale;
 }
 function renderGoals(){
   goalSync();
@@ -26153,6 +26165,16 @@ try{if(window.__syncPending){window.__syncPending=false;subscribeCloud();}}catch
 .gmMatrixCell .gmGoalPct{font-size:12px}
 .gmMatrixCell .gmGoalSphere,.gmMatrixCell .gmProgressMeta,.gmMatrixCell .gmStep,.gmMatrixCell .gmCardActionsHead,.gmMatrixCell .gmCardActions .gmTask,.gmCardOpen{font-size:12px;line-height:1.45}
 .gmCellEmpty{font-size:12px}
+.gmMatrixSphere{align-items:flex-start;height:auto;overflow:visible}
+.gmMatrixSphere .gmMatrixSphereName{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.gmSphereStat{font-size:11px;color:var(--muted);margin-top:4px}
+.gmSphereBar{height:4px;border-radius:4px;background:rgba(150,158,190,.18);margin-top:6px;overflow:hidden}
+.gmSphereBar i{display:block;height:100%;background:var(--gm-color)}
+button.gmCellEmpty{width:100%;background:none;font-family:inherit;cursor:pointer;opacity:1}
+button.gmCellEmpty:hover,button.gmCellEmpty:focus-visible{border-color:rgba(155,143,245,.7);color:var(--text)}
+button.gmStep{width:100%;padding:3px 0;border:0;background:none;text-align:left;font-family:inherit;cursor:pointer}
+button.gmStep .gmStepMark{border:1px solid rgba(150,158,190,.55)}
+button.gmStep:hover .gmStepMark{border-color:#36c7b0}
 </style>
 <script>
 /* Любое изменение задач (список, календарь, неделя, канбан) проходит через saveD */
