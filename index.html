@@ -17,7 +17,7 @@
 <meta name="apple-mobile-web-app-title" content="PlannerPro">
 <title>PlannerPro — Центр управления</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?fфamily=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <!-- DOMPurify — sanitizes innerHTML -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.5/purify.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <!-- Firebase -->
@@ -4767,6 +4767,21 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
 .gmActions{margin-top:12px;padding:14px;border:1px dashed rgba(98,169,232,.34);border-radius:13px;background:rgba(98,169,232,.055)}
 .gmActionsTitle{font-size:10px;font-weight:850;color:#8bc4f4;margin-bottom:8px}.gmTaskList{display:grid;gap:6px}.gmTask{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.04);font-size:11px;color:var(--text2)}.gmTaskCheck{width:16px;height:16px;border-radius:5px;border:1px solid rgba(98,169,232,.55);display:grid;place-items:center;color:#36c7b0;flex:none}.gmCardActions{margin-top:11px;padding:10px;border-radius:11px;background:rgba(98,169,232,.055);border:1px solid rgba(98,169,232,.17)}.gmCardActionsHead{display:flex;align-items:center;gap:6px;margin-bottom:7px;color:#8bc4f4;font-size:10px;font-weight:850}.gmCardActions .gmTask{padding:6px 8px;font-size:10px}.gmNoGoals{padding:18px;text-align:center;color:var(--muted);font-size:11px;border:1px dashed rgba(255,255,255,.12);border-radius:12px}
 @media(max-width:600px){.gmMission{padding:16px 13px}.gmSphereBlock,.gmLevel{padding:11px}.gmSpheres{gap:8px}.gmSphere{flex-basis:138px;min-width:138px;padding:10px}.gmSphereName{font-size:11px}.gmLevelHead{align-items:flex-start}.gmGoalGrid{grid-template-columns:1fr}.gmFlowConnector{height:36px!important}}
+
+/* Refined goal map: compact names, independent vertical journeys */
+#goalMindViewport{background:radial-gradient(ellipse at 50% 0%,rgba(132,112,220,.10),transparent 58%),var(--panel-bg,transparent);padding:clamp(10px,1.8vw,20px)}
+.gmVertical{max-width:1160px}
+.gmMission{max-width:620px;padding:17px 20px;margin-bottom:20px;border:1px solid rgba(155,143,245,.25);background:linear-gradient(135deg,rgba(155,143,245,.12),rgba(240,171,48,.045));box-shadow:0 10px 28px rgba(0,0,0,.10)}
+.gmEyebrow{font-size:9px;letter-spacing:1.35px}.gmMissionText{font-size:clamp(14px,1.7vw,18px)}
+.gmMapHeading{display:flex;align-items:center;gap:10px;padding:0 3px;margin:2px 0 12px}.gmMapHeading .gmSectionTitle{font-size:11px;letter-spacing:1px}.gmMapHeading .gmSectionHint{font-size:10px}.gmMapStat{margin-left:auto;font-size:10px;color:var(--muted);white-space:nowrap}
+.gmSphereJourneys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:12px;align-items:start}
+.gmSphereJourney{min-width:0;padding:12px 13px 14px;border:1px solid color-mix(in srgb,var(--gm-color) 22%,transparent);border-radius:16px;background:linear-gradient(145deg,var(--gm-bg),rgba(255,255,255,.012));box-shadow:0 5px 18px rgba(0,0,0,.055)}
+.gmJourneyHead{display:flex;align-items:center;gap:9px;padding:1px 2px 10px;border-bottom:1px solid rgba(255,255,255,.07)}.gmJourneyIcon{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;background:var(--gm-bg);font-size:16px;flex:none}.gmJourneyTitle{font-size:12px;font-weight:850;letter-spacing:.15px;color:var(--text);min-width:0;overflow-wrap:anywhere}.gmJourneyCount{margin-left:auto;font-size:9px;color:var(--muted);white-space:nowrap}
+.gmJourneyLevels{padding-top:9px}.gmSphereLevel{padding:7px 1px 5px;min-width:0;border:0!important;border-radius:0!important;background:transparent!important}.gmSphereLevelHead{display:flex;align-items:center;gap:7px;margin-bottom:7px}.gmSphereLevelIcon{width:23px;height:23px;display:grid;place-items:center;border-radius:7px;background:var(--gm-level-bg);font-size:12px}.gmSphereLevelName{font-size:9px;font-weight:850;letter-spacing:.7px;color:var(--gm-level)}.gmLevelCount{margin-left:auto;padding:2px 7px;font-size:9px}.gmSphereEmpty{padding:7px 0 5px 30px;font-size:10px;color:var(--muted);opacity:.72}
+.gmDownArrow{height:22px;display:flex;justify-content:center;align-items:center;position:relative}.gmDownArrow:before{content:"";height:15px;border-left:1px solid rgba(155,143,245,.42)}.gmDownArrow span{position:absolute;bottom:2px;width:7px;height:7px;border-right:1.5px solid rgba(155,143,245,.7);border-bottom:1.5px solid rgba(155,143,245,.7);transform:rotate(45deg)}
+.gmGoalGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:7px}.gmGoalCard{padding:10px;border-radius:11px;border-color:color-mix(in srgb,var(--gm-color) 25%,transparent);background:rgba(255,255,255,.022)}.gmGoalCard:hover{transform:translateY(-1px)}.gmGoalEmoji{font-size:16px}.gmGoalTitle{font-size:11px}.gmGoalSphere{font-size:9px}.gmProgress{margin-top:8px;height:4px}.gmSteps{margin-top:8px;padding-top:7px}.gmCardActions{margin-top:8px;padding:8px}.gmCardActions .gmTask{font-size:9px;padding:5px 6px}
+.gmActions{margin-top:14px;padding:12px}.gmActionsTitle{letter-spacing:.3px}
+@media(max-width:600px){.gmSphereJourneys{grid-template-columns:1fr;gap:9px}.gmSphereJourney{padding:10px}.gmMapHeading{flex-wrap:wrap}.gmMapHeading .gmSectionHint{width:100%;order:3}.gmGoalGrid{grid-template-columns:1fr}.gmMission{margin-bottom:16px}}
 </style>
 
 </head>
@@ -13432,21 +13447,26 @@ function renderGoalMindMap(){
       <div style="display:flex;justify-content:flex-end;margin-top:9px"><span style="font-size:10px;color:${color};font-weight:750">Открыть цель →</span></div>
     </article>`;
   };
-  const levelMarkup=levels.map(level=>{
-    const group=all.filter(g=>(g.horizon||'annual')===level.key);
-    const countDone=group.filter(g=>{const m=g.milestones||[];return m.length>0&&m.every(x=>x.done)}).length;
-    return `<section class="gmLevel" style="--gm-level:${level.color};--gm-level-bg:${level.bg}">
-      <div class="gmLevelHead"><div class="gmLevelIcon">${level.icon}</div><div><div class="gmLevelTitle">${level.title}</div><div class="gmLevelDesc">${level.sub}</div></div><span class="gmLevelCount">${group.length} целей · ${countDone} завершено</span></div>
-      ${group.length?`<div class="gmGoalGrid">${group.map(goalCard).join('')}</div>`:`<div class="gmNoGoals">На этом уровне пока нет целей. <button type="button" class="btn btnG" style="margin-left:6px;padding:5px 9px;font-size:10px" onclick="openGoalModal(null);setTimeout(()=>selGoalHorizon('${level.key}'),0)">＋ Добавить</button></div>`}
+  const sphereMarkup=activeCats.map((sphere,si)=>{
+    const sphereLevels=levels.map((level,li)=>{
+      const group=sphere.goals.filter(g=>(g.horizon||'annual')===level.key);
+      const countDone=group.filter(g=>{const m=g.milestones||[];return m.length>0&&m.every(x=>x.done)}).length;
+      return `<div class="gmSphereLevel" style="--gm-level:${level.color};--gm-level-bg:${level.bg}">
+        <div class="gmSphereLevelHead"><span class="gmSphereLevelIcon">${level.icon}</span><span class="gmSphereLevelName">${level.title.replace(' УРОВЕНЬ','')}</span><span class="gmLevelCount">${group.length}</span></div>
+        ${group.length?`<div class="gmGoalGrid">${group.map(goalCard).join('')}</div>`:`<div class="gmSphereEmpty">Нет целей</div>`}
+      </div>${li<2?'<div class="gmDownArrow" aria-hidden="true"><span></span></div>':''}`;
+    }).join('');
+    return `<section class="gmSphereJourney" style="--gm-color:${sphere.color};--gm-bg:${sphere.color}12">
+      <header class="gmJourneyHead"><span class="gmJourneyIcon">${sphere.icon}</span><div class="gmJourneyTitle">${escMap(sphere.name.replace(/^\S+\s/,''))}</div><span class="gmJourneyCount">${sphere.goals.length} целей</span></header>
+      <div class="gmJourneyLevels">${sphereLevels}</div>
     </section>`;
-  }).join('<div class="gmFlowConnector"><span>↓ следующий уровень</span></div>');
+  }).join('');
   const allTasks=all.flatMap(g=>tasksFor(g).map(t=>({task:t,goal:g}))).filter(x=>!x.task.done);
   const taskMarkup=allTasks.length?allTasks.map(x=>`<div class="gmTask"><span class="gmTaskCheck">○</span><span style="min-width:0;overflow-wrap:anywhere;flex:1">${escMap(x.task.title||x.task.text||'Действие')}</span><span style="color:${colorFor(x.goal)};font-size:9px;white-space:nowrap">${escMap(x.goal.title||'Цель')}</span></div>`).join(''):'<div class="gmNoGoals">Связанных незавершённых действий пока нет. Добавляй задачи и связывай их с целями.</div>';
   host.innerHTML=`<div id="goalMindSvg" class="gmVertical">
     <section class="gmMission"><div class="gmEyebrow">✦ МОЯ МИССИЯ · ГЛАВНЫЙ ОРИЕНТИР</div><div class="gmMissionText">${escMap(missionText)}</div><div class="gmMissionMeta">${all.length} активных целей · ${sphereCount} сфер жизни</div><button type="button" class="btn btnG" style="margin-top:11px;padding:6px 11px;font-size:10px" onclick="navigateTo('goals')">Изменить миссию и цели</button></section>
-    <section class="gmSphereBlock"><div class="gmSectionHead"><div><div class="gmSectionTitle">⚖️ БАЛАНС СФЕР ЖИЗНИ</div><div class="gmSectionHint">Распределение целей по важным направлениям</div></div><span class="gmSectionHint">${sphereCount} / ${catMeta.length} сфер задействовано</span></div><div class="gmSpheres">${activeCats.map(c=>`<div class="gmSphere" style="--gm-color:${c.color};--gm-bg:${c.color}12"><div class="gmSphereTop"><span class="gmSphereIcon">${c.icon}</span><span class="gmSphereName">${escMap(c.name.replace(/^\S+\s/,''))}</span></div><span class="gmSphereCount">${c.goals.length} ${c.goals.length===1?'цель':'целей'}</span></div>`).join('')}</div></section>
-    <div class="gmSectionHead" style="padding:0 3px;margin-bottom:10px"><div><div class="gmSectionTitle">🧭 ПУТЬ ОТ МИССИИ К ДЕЙСТВИЯМ</div><div class="gmSectionHint">Долгосрочная цель → результат года → цель месяца → конкретные действия</div></div></div>
-    <div class="gmLevels">${levelMarkup}</div>
+    <div class="gmMapHeading"><div class="gmSectionTitle">СФЕРЫ ЖИЗНИ</div><div class="gmSectionHint">Каждая сфера ведёт сверху вниз: долгосрочно → год → месяц</div><span class="gmMapStat">${sphereCount} из ${catMeta.length}</span></div>
+    <div class="gmSphereJourneys">${sphereMarkup||'<div class="gmNoGoals">Добавь сферы в разделе «Баланс», чтобы увидеть карту.</div>'}</div>
     <section class="gmActions"><div class="gmActionsTitle">⚡ ДЕЙСТВИЯ И СЛЕДУЮЩИЕ ШАГИ · ${allTasks.length}</div><div class="gmTaskList">${taskMarkup}</div></section>
   </div>`;
   _goalMindScale=1;
