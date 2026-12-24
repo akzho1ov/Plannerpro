@@ -8782,7 +8782,7 @@ function _renderWeekFocusBanner(){
   const glSel=document.getElementById('weekFocusGoalLink');
   if(glSel){
     glSel.innerHTML='<option value="">🎯 Привязать к цели...</option>';
-    goalsD().forEach(g=>{
+    goalsD().filter(g=>!g.archived||data.goalId===g.id).forEach(g=>{
       const opt=document.createElement('option');
       const title=g.title.length>28?g.title.slice(0,27)+'…':g.title;
       opt.value=g.id;opt.textContent=(g.horizon==='monthly'?'📅':g.horizon==='longterm'?'🚀':'🗓️')+' '+title;
@@ -10363,7 +10363,7 @@ function openTaskModal(idx,prefillDate,dstr){
   const glSel=document.getElementById('tm-goalLink');
   if(glSel){
     glSel.innerHTML='<option value="">— Без цели —</option>';
-    goalsD().forEach(g=>{
+    goalsD().filter(g=>!g.archived||t?.goalId===g.id).forEach(g=>{
       const opt=document.createElement('option');
       opt.value=g.id;
       opt.textContent=(g.horizon==='monthly'?'📅':g.horizon==='annual'?'🗓️':'🚀')+' '+g.title;
@@ -13438,6 +13438,7 @@ function openGoalMapPage(){
 
 function renderGoalMindMap(){
   const host=document.getElementById('goalMindViewport');if(!host)return;
+  goalSync();
   const all=goalsD().filter(g=>!g.archived);
   const escMap=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const catMeta=goalBalanceLabels().map(l=>({name:l.name,icon:l.icon||goalCatIcon(l.name),color:l.color||'#7188ed',id:l.id}));
@@ -13458,12 +13459,13 @@ function renderGoalMindMap(){
     const ms=Array.isArray(g.milestones)?g.milestones:[];
     const done=ms.filter(m=>m.done).length,pct=ms.length?Math.round(done/ms.length*100):0;
     const tasks=tasksFor(g),openTasks=tasks.filter(t=>!t.done),color=colorFor(g);
-    const steps=ms.slice(0,3).map(m=>`<div class="gmStep ${m.done?'done':''}"><span class="gmStepMark">${m.done?'✓':'·'}</span><span class="gmStepText">${escMap(m.text||'Этап без названия')}</span></div>`).join('');
+    const sorted=[...ms].sort((a,b)=>!!a.done-!!b.done);
+    const steps=sorted.slice(0,5).map(m=>`<div class="gmStep ${m.done?'done':''}"><span class="gmStepMark">${m.done?'✓':'·'}</span><span class="gmStepText">${escMap(m.text||'Этап без названия')}</span></div>`).join('');
     const actionMarkup=openTasks.length?`<div class="gmCardActions"><div class="gmCardActionsHead">↗ ДЕЙСТВИЯ · ${openTasks.length}</div><div class="gmTaskList">${openTasks.slice(0,2).map(t=>`<div class="gmTask"><span class="gmTaskCheck">○</span><span style="min-width:0;overflow-wrap:anywhere;flex:1">${escMap(t.title||t.text||'Действие')}</span></div>`).join('')}${openTasks.length>2?`<div class="gmProgressMeta">+ ещё ${openTasks.length-2}</div>`:''}</div></div>`:'';
     return `<article class="gmGoalCard" style="--gm-color:${color};--gm-bg:${color}12" role="button" tabindex="0" onclick="goalMindOpenGoal('${escMap(g.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goalMindOpenGoal('${escMap(g.id)}')}">
       <div class="gmGoalTop"><span class="gmGoalEmoji">${iconFor(g)}</span><div style="min-width:0;flex:1"><div class="gmGoalTitle">${escMap(g.title||'Цель без названия')}</div><div class="gmGoalSphere">${g.deadline?'до '+escMap(g.deadline):escMap(g.cat||'Цель')}</div></div><span class="gmGoalPct">${pct}%</span></div>
-      <div class="gmProgress"><i style="width:${pct}%"></i></div><div class="gmProgressMeta"><span>${done}/${ms.length} этапов</span><span>${tasks.length} задач</span></div>
-      ${steps?`<div class="gmSteps">${steps}${ms.length>3?`<div class="gmProgressMeta">+ ещё ${ms.length-3} этапа</div>`:''}</div>`:''}${actionMarkup}
+      <div class="gmProgress"><i style="width:${pct}%"></i></div><div class="gmProgressMeta"><span>${done}/${ms.length} шагов</span><span>${tasks.length} задач</span></div>
+      ${steps?`<div class="gmSteps">${steps}${ms.length>5?`<div class="gmProgressMeta">+ ещё шагов: ${ms.length-5}</div>`:''}</div>`:''}
       <div class="gmCardOpen">Открыть цель <span>↗</span></div></article>`;
   };
   const columns=activeSpheres.map((sphere,si)=>({sphere,si}));
@@ -13493,6 +13495,7 @@ function renderGoalMindMap(){
   const btns=document.querySelectorAll('#goalMindPanel .goalMindTools button');if(btns[1])btns[1].textContent='100%';
 }
 function renderGoals(){
+  goalSync();
   // ── Render mission banner ──
   renderMissionBanner();
   renderGoalMindMap();
@@ -13645,7 +13648,8 @@ function renderGoals(){
         ${g.why?`<div class="goalWhy">"${esc(g.why)}"</div>`:''}
         <div class="goalProg"><div class="goalProgFill" style="width:${pct}%;${allDone?'background:linear-gradient(90deg,var(--green),var(--cyan));':''}"></div></div>
         <div class="goalProgRow"><span>${doneCnt} из ${ms.length} шагов</span><span style="${allDone?'color:var(--green)':''}"><b>${pct}%</b></span></div>
-        ${ms.length?`<div class="goalMsList">${ms.map((m,i)=>`<label class="goalMs${m.done?' done':''}"><input type="checkbox" ${m.done?'checked':''} onchange="toggleMs('${g.id}',${i},this.checked)">${esc(m.text)}</label>`).join('')}</div>`:''}
+        ${ms.length?`<div class="goalMsList">${ms.map((m,i)=>`<label class="goalMs${m.done?' done':''}"><input type="checkbox" ${m.done?'checked':''} onchange="toggleMs('${g.id}',${i},this.checked)"><span style="flex:1;min-width:0">${esc(m.text)}</span><small style="flex:none;color:var(--muted)">${m.taskId?'задача ':''}${m.deadline?m.deadline.split('-').reverse().slice(0,2).join('.'):''}</small></label>`).join('')}</div>`:''}
+        <button type="button" class="btn btnG" style="width:100%;margin-top:8px;font-size:12px" onclick="goalAddTask('${g.id}')">+ Добавить задачу в цель</button>
 
         <!-- ── Expand toggle ── -->
         <button class="goalExpandBtn" onclick="_toggleGoalPanel(this,'gpanel-${g.id}')" style="width:100%;display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 0;margin:8px 0 0;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;cursor:pointer;color:var(--muted);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;transition:all .15s">
@@ -13852,7 +13856,7 @@ function openGoalModal(id){
   if(msRows){
     msRows.innerHTML='';
     const msList=g?(g.milestones||[]):[];
-    if(msList.length){msList.forEach(m=>_addMsRow(m.text,m.deadline||'',m.done||false));}
+    if(msList.length){msList.forEach(m=>_addMsRow(m.text,m.deadline||'',m.done||false,m.taskId||''));}
     else{_addMsRow();} // start with one empty row
   }
   const sel=document.getElementById('goalCatInp');sel.innerHTML='';
@@ -13864,7 +13868,7 @@ function openGoalModal(id){
     if(g&&g.cat&&!balanceLabels.some(l=>l.name===g.cat||l.id===g.cat)){const o=document.createElement('option');o.value=g.cat;o.textContent='Старая категория · '+g.cat;o.selected=true;sel.appendChild(o);}
   }
   // Horizon
-  const hzn=g?(g.horizon||'annual'):'annual';
+  const hzn=g?(g.horizon||'annual'):'monthly';
   selGoalHorizon(hzn);
   // Photo preview
   const img=document.getElementById('goalPhotoImg');
@@ -13936,7 +13940,9 @@ async function saveGoal(){
       if(!text)return;
       const deadline=row.querySelector('.gMsDl')?.value||'';
       const done=row.querySelector('.gMsDone')?.checked||false;
-      milestones.push({text,deadline,done});
+      const taskId=row.dataset.taskId||'';
+      const prev=taskId&&(existing?.milestones||[]).find(m=>m.taskId===taskId);
+      milestones.push(prev?{...prev,text,deadline,done}:{text,deadline,done});
     });
   } else {
     // fallback: old textarea
@@ -13945,21 +13951,29 @@ async function saveGoal(){
     msLines.forEach((text,i)=>milestones.push({text,done:existingMs[i]?existingMs[i].done:false}));
   }
   const goalId=goalEditId||uid();
+  // изменения связанных шагов переносим в задачи
+  (existing?.milestones||[]).forEach(old=>{
+    const t=old.taskId&&tpD().find(x=>x.id===old.taskId);if(!t)return;
+    const now=milestones.find(m=>m.taskId===old.taskId);
+    if(!now){t.goalId='';return;}            // шаг убрали: задача остаётся, но без цели
+    if(now.text!==old.text)t.text=now.text;
+    if(now.done!==old.done)t.done=now.done;
+    if((now.deadline||'')!==(old.deadline||'')&&!t.repeat)t.deadline=now.deadline;
+  });
   console.log('[saveGoal] photo length:', photo?.length||0, 'KB:', Math.round((photo?.length||0)/1024));
   const data={title,why:document.getElementById('goalWhyInp').value,cat:document.getElementById('goalCatInp').value,deadline:document.getElementById('goalDlInp').value,horizon:document.getElementById('goalHorizonInp').value||'annual',milestones,photo};
   if(goalEditId){const idx=goalsD().findIndex(x=>x.id===goalEditId);if(idx>=0)goalsD()[idx]={...goalsD()[idx],...data};}
   else{goalsD().push({...data,id:goalId});}
   saveD(); closeGoalModal(); renderGoals();
-  // Sync milestones with deadlines → auto-create tasks
-  _syncMilestonesToTasks(goalId);
   _syncGoalProgressFromTasks();
 }
 
 /* ═══ Milestone rows UI ═══ */
-function _addMsRow(text='',deadline='',done=false){
+function _addMsRow(text='',deadline='',done=false,taskId=''){
   const cont=document.getElementById('goalMsRows');if(!cont)return;
   const row=document.createElement('div');
   row.className='gMsRow';
+  if(taskId){row.dataset.taskId=taskId;row.title='Шаг связан с задачей';}
   row.style.cssText='display:grid;grid-template-columns:auto 1fr auto auto;gap:6px;align-items:center;padding:6px 8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;transition:border-color .15s';
   row.innerHTML=`
     <input type="checkbox" class="gMsDone" ${done?'checked':''} style="accent-color:var(--p);width:14px;height:14px;cursor:pointer;flex-shrink:0" title="Отметить выполненным">
@@ -13967,55 +13981,6 @@ function _addMsRow(text='',deadline='',done=false){
     <input type="date" class="inp gMsDl" value="${deadline}" style="font-size:11px;font-family:var(--font-mono);padding:4px 8px;width:130px;flex-shrink:0;color-scheme:dark" title="Дедлайн шага">
     <button type="button" onclick="this.closest('.gMsRow').remove()" style="padding:3px 6px;background:rgba(240,80,80,.1);border:1px solid rgba(240,80,80,.2);border-radius:7px;color:var(--red);font-size:12px;cursor:pointer;flex-shrink:0;line-height:1" title="Удалить шаг">✕</button>`;
   cont.appendChild(row);
-}
-
-/* ═══ Sync milestones with deadlines → auto-create tasks ═══ */
-/* ═══ Sync milestones with deadlines → child goals ═══ */
-function _msHorizonFromDeadline(deadline){
-  if(!deadline)return'monthly';
-  const diff=Math.ceil((new Date(deadline)-new Date())/(1000*60*60*24));
-  if(diff<=35)return'monthly';
-  if(diff<=365)return'annual';
-  return'longterm';
-}
-
-function _syncMilestonesToTasks(goalId){
-  const g=goalsD().find(x=>x.id===goalId);if(!g)return;
-  (g.milestones||[]).forEach(ms=>{
-    if(!ms.deadline)return;
-    const horizon=_msHorizonFromDeadline(ms.deadline);
-    // Check if child goal already exists for this milestone
-    const existingGoal=goalsD().find(cg=>cg.parentGoalId===goalId&&cg.title.trim()===ms.text.trim());
-    if(!existingGoal){
-      const childId=uid();
-      // Remember link on milestone
-      ms.childGoalId=childId;
-      goalsD().push({
-        id:childId,
-        parentGoalId:goalId,
-        title:ms.text,
-        why:`Шаг цели «${g.title}»`,
-        cat:g.cat||'🌟 Прочее',
-        deadline:ms.deadline,
-        horizon,
-        milestones:[],
-        photo:'',
-        _fromMilestone:true
-      });
-    } else {
-      // Update if deadline/horizon changed
-      if(existingGoal.deadline!==ms.deadline){
-        existingGoal.deadline=ms.deadline;
-        existingGoal.horizon=_msHorizonFromDeadline(ms.deadline);
-      }
-      if(ms.done&&!(existingGoal.milestones||[]).length){
-        // Mark done by adding a done milestone
-        existingGoal._done=ms.done;
-      }
-      ms.childGoalId=existingGoal.id;
-    }
-  });
-  saveD();renderGoals();
 }
 
 function _toggleGoalPanel(btn,panelId){
@@ -14031,14 +13996,14 @@ function _toggleGoalPanel(btn,panelId){
   btn.style.color=open?'var(--muted)':'var(--p)';
 }
 
-async function delGoal(id){if(!await appConfirm('Удалить цель?'))return;const i=goalsD().findIndex(x=>x.id===id);if(i>=0){goalsD().splice(i,1);saveD();renderGoals()}}
+async function delGoal(id){if(!await appConfirm('Удалить цель?'))return;const i=goalsD().findIndex(x=>x.id===id);if(i>=0){goalsD().splice(i,1);tpD().forEach(t=>{if(t.goalId===id)t.goalId='';});saveD();renderGoals();_refreshAllTaskViews()}}
 function toggleMs(gid,idx,c){
   const g=goalsD().find(x=>x.id===gid);
   if(g&&g.milestones&&g.milestones[idx]){
     g.milestones[idx].done=c;
     // Sync to linked task if exists
     const ms=g.milestones[idx];
-    const linked=tpD().find(t=>t.goalId===gid&&t.text.trim()===ms.text.trim());
+    const linked=ms.taskId&&tpD().find(t=>t.id===ms.taskId);
     if(linked)linked.done=c;
   }
   saveD();renderGoals();_refreshAllTaskViews();
@@ -14211,33 +14176,59 @@ function _nlQuickAdd(rawText){
   document.body.appendChild(toast);setTimeout(()=>toast.remove(),3500);
 }
 
-function _syncGoalProgressFromTasks(){
-  // For each goal, find tasks linked to it. Auto-add/check milestones from done tasks.
-  // This is additive — we only check existing milestones if the task text matches, 
-  // and auto-mark them done when the task is done.
-  goalsD().forEach(g=>{
-    const linked=tpD().filter(t=>t.goalId===g.id);
-    if(!linked.length)return;
-    // Auto-sync milestone done state from tasks
-    (g.milestones||[]).forEach(ms=>{
-      const match=linked.find(t=>t.text.trim().toLowerCase()===ms.text.trim().toLowerCase());
-      if(match)ms.done=match.done||false;
-    });
-    // Auto-add new tasks as milestones if not already present
-    linked.forEach(t=>{
-      const exists=(g.milestones||[]).some(ms=>ms.text.trim().toLowerCase()===t.text.trim().toLowerCase());
-      if(!exists){
-        if(!g.milestones)g.milestones=[];
-        g.milestones.push({text:t.text,done:t.done||false,fromTask:true});
-      }
-    });
+/* ═══ Связь «цель → шаги ← задачи» ═══
+   Задача с целью всегда имеет ровно один шаг в этой цели (step.taskId).
+   Название, дата и галочка такого шага берутся из задачи. */
+function goalSync(){
+  if(!G||!Array.isArray(G.goals))return;
+  const tasks=G.tasks||[];
+  const byId=new Map(tasks.map(t=>[t.id,t]));
+  const norm=s=>String(s||'').trim().toLowerCase();
+
+  // Разовая уборка: цели-дубликаты, созданные раньше из шагов с датой, уходят в архив.
+  G.goals.forEach(c=>{
+    if(!c._fromMilestone||c._stepCleanup)return;
+    c._stepCleanup=true;
+    const used=(c.milestones||[]).length||c.photo||tasks.some(t=>t.goalId===c.id);
+    if(used||c.archived)return;
+    c.archived=true;c._archivedAt=dk(new Date());
   });
-  saveD();
+
+  G.goals.forEach(g=>{
+    if(g.archived)return;
+    const linked=tasks.filter(t=>t.goalId===g.id);
+    // задачу удалили или перенесли в другую цель
+    const steps=(g.milestones||[]).filter(m=>{
+      if(!m.taskId)return true;
+      const t=byId.get(m.taskId);
+      if(t&&t.goalId===g.id)return true;
+      const keep=(!t&&m.done)||!m.fromTask;   // выполненное и созданное вручную не теряем
+      delete m.taskId;delete m.fromTask;
+      return keep;
+    });
+    linked.forEach(t=>{
+      if(steps.some(m=>m.taskId===t.id))return;
+      const same=steps.find(m=>!m.taskId&&norm(m.text)===norm(t.text));
+      if(same)same.taskId=t.id;
+      else steps.push({text:t.text,done:!!t.done,taskId:t.id,fromTask:true});
+    });
+    steps.forEach(m=>{
+      const t=m.taskId&&byId.get(m.taskId);if(!t)return;
+      m.text=t.text;m.done=!!t.done;
+      if(t.deadline)m.deadline=t.deadline;
+    });
+    if(steps.length||g.milestones)g.milestones=steps;
+  });
+}
+function _syncGoalProgressFromTasks(){goalSync();saveD();}
+function goalAddTask(goalId){
+  openTaskModal(null);
+  const sel=document.getElementById('tm-goalLink');if(sel)sel.value=goalId;
 }
 
 /* ─── Get current month's highlight goal ─── */
 function _getMonthGoal(){
-  const monthly=goalsD().filter(g=>g.horizon==='monthly'||(g.horizon==='annual'&&g.deadline&&g.deadline.slice(0,7)===new Date().toISOString().slice(0,7)));
+  const monthly=goalsD().filter(g=>!g.archived).filter(g=>g.horizon==='monthly'||(g.horizon==='annual'&&g.deadline&&g.deadline.slice(0,7)===new Date().toISOString().slice(0,7)));
   if(monthly.length)return monthly[0];
   return goalsD()[0]||null;
 }
@@ -22878,7 +22869,7 @@ function openWeeklyReview(){
   const weekTasks=tpD().filter(t=>days.some(dk2=>taskAppearsOnDate(t,dk2)));
   const doneTasks=weekTasks.filter(t=>t.done||days.some(dk2=>(t.doneDates||[]).includes(dk2)));
   const pct=weekTasks.length?Math.round(doneTasks.length/weekTasks.length*100):0;
-  const activeGoals=goalsD().filter(g=>!((g.milestones||[]).length&&(g.milestones||[]).every(m=>m.done)));
+  const activeGoals=goalsD().filter(g=>!g.archived&&!((g.milestones||[]).length&&(g.milestones||[]).every(m=>m.done)));
 
   const overlay=document.createElement('div');
   overlay.id='weeklyReviewOverlay';
@@ -26163,6 +26154,10 @@ try{if(window.__syncPending){window.__syncPending=false;subscribeCloud();}}catch
 .gmMatrixCell .gmGoalSphere,.gmMatrixCell .gmProgressMeta,.gmMatrixCell .gmStep,.gmMatrixCell .gmCardActionsHead,.gmMatrixCell .gmCardActions .gmTask,.gmCardOpen{font-size:12px;line-height:1.45}
 .gmCellEmpty{font-size:12px}
 </style>
+<script>
+/* Любое изменение задач (список, календарь, неделя, канбан) проходит через saveD */
+(function(){const save=window.saveD;window.saveD=function(){try{goalSync();}catch(e){console.warn('[goalSync]',e);}return save.apply(this,arguments);};})();
+</script>
 </body>
 </html>
 
