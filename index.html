@@ -5937,7 +5937,6 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
       <div style="display:flex;gap:6px;flex-wrap:wrap" id="goalHznFilter">
         <button class="goalFltBtn on" data-hzn="all"       onclick="setGoalFilter('all',this)">🌐 Все</button>
         <button class="goalFltBtn"    data-hzn="monthly"   onclick="setGoalFilter('monthly',this)">📅 Месяц</button>
-        <button class="goalFltBtn"    data-hzn="quarterly" onclick="setGoalFilter('quarterly',this)">📆 Квартал</button>
         <button class="goalFltBtn"    data-hzn="annual"    onclick="setGoalFilter('annual',this)">🗓️ Год</button>
         <button class="goalFltBtn"    data-hzn="longterm"  onclick="setGoalFilter('longterm',this)">🚀 Долгосрочные</button>
         <button class="goalFltBtn"    data-hzn="archive"   onclick="setGoalFilter('archive',this)">📦 Архив <span id="goalArchCnt"></span></button>
@@ -7113,9 +7112,8 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
     <!-- Horizon selector -->
     <div class="fldGrp">
       <div class="fldLbl">⏱️ Горизонт цели</div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px" id="goalHorizonPicker">
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px" id="goalHorizonPicker">
         <button type="button" class="goalHznBtn" data-h="monthly"    onclick="selGoalHorizon('monthly')"   >📅<br><span>Месяц</span></button>
-        <button type="button" class="goalHznBtn" data-h="quarterly"  onclick="selGoalHorizon('quarterly')" >📆<br><span>Квартал</span></button>
         <button type="button" class="goalHznBtn" data-h="annual"     onclick="selGoalHorizon('annual')"    >🗓️<br><span>Год</span></button>
         <button type="button" class="goalHznBtn" data-h="longterm"   onclick="selGoalHorizon('longterm')"  >🚀<br><span>Долгосрочная</span></button>
       </div>
@@ -8743,7 +8741,7 @@ function _renderWeekFocusBanner(){
     goalsD().forEach(g=>{
       const opt=document.createElement('option');
       const title=g.title.length>28?g.title.slice(0,27)+'…':g.title;
-      opt.value=g.id;opt.textContent=(g.horizon==='monthly'?'📅':g.horizon==='quarterly'?'📆':'🗓️')+' '+title;
+      opt.value=g.id;opt.textContent=(g.horizon==='monthly'?'📅':g.horizon==='longterm'?'🚀':'🗓️')+' '+title;
       if(data.goalId===g.id)opt.selected=true;
       glSel.appendChild(opt);
     });
@@ -10324,7 +10322,7 @@ function openTaskModal(idx,prefillDate,dstr){
     goalsD().forEach(g=>{
       const opt=document.createElement('option');
       opt.value=g.id;
-      opt.textContent=(g.horizon==='monthly'?'📅':g.horizon==='quarterly'?'📆':g.horizon==='annual'?'🗓️':'🚀')+' '+g.title;
+      opt.textContent=(g.horizon==='monthly'?'📅':g.horizon==='annual'?'🗓️':'🚀')+' '+g.title;
       if(t&&t.goalId===g.id)opt.selected=true;
       glSel.appendChild(opt);
     });
@@ -13338,16 +13336,24 @@ function renderCatBudgetEditor(){
 /* ═══════════════════════════════════
    7. GOALS & GROWTH
 ═══════════════════════════════════ */
-const GOAL_CATS=['🏋️ Здоровье','📚 Образование','💼 Карьера','💰 Финансы','🌱 Личностный рост','❤️ Отношения','🎨 Творчество','🌟 Прочее'];
-const GOAL_CAT_COLORS={'🏋️ Здоровье':'var(--green)','📚 Образование':'var(--blue)','💼 Карьера':'var(--gold)','💰 Финансы':'var(--green)','🌱 Личностный рост':'var(--green)','❤️ Отношения':'var(--pink)','🎨 Творчество':'var(--purple)','🌟 Прочее':'var(--muted)'};
-
-function goalsD(){if(!G.goals)G.goals=[];return G.goals}
+function goalBalanceLabels(){
+  const group=(typeof labelGroupsD==='function'?labelGroupsD():[]).find(x=>String(x.name||'').trim().toLowerCase()==='баланс');
+  return group&&Array.isArray(group.labels)?group.labels:[];
+}
+function goalCatColor(cat){const l=goalBalanceLabels().find(x=>x.name===cat||x.id===cat);return l?.color||'var(--muted)'}
+function goalCatIcon(cat){const l=goalBalanceLabels().find(x=>x.name===cat||x.id===cat);if(l?.icon)return l.icon;const n=String(cat||'').toLowerCase();return /работ|карьер/.test(n)?'💼':/личн|отнош|сем/.test(n)?'❤️':/уч|образ|разв/.test(n)?'📚':/здоров|спорт/.test(n)?'🌿':/финанс|инвест/.test(n)?'💰':'🏷️'}
+function goalsD(){
+  if(!G.goals)G.goals=[];
+  let migrated=false;
+  G.goals.forEach(g=>{if(g.horizon==='quarterly'){g.horizon='annual';migrated=true;}});
+  if(migrated&&typeof saveD==='function')saveD();
+  return G.goals;
+}
 function journalD(){if(!G.journal)G.journal=[];return G.journal}
 let goalEditId=null,jMoodSel='😊',_goalPhotoData=null,_goalPhotoFile=null,_goalHznFilter='all';
 
 const GOAL_HORIZONS={
   monthly:  {label:'Месяц',       emoji:'📅', color:'var(--cyan)',   hint:'Цель на этот месяц'},
-  quarterly:{label:'Квартал',     emoji:'📆', color:'var(--blue)',   hint:'Цель на квартал'},
   annual:   {label:'Год',         emoji:'🗓️', color:'var(--green)',  hint:'Цель на этот год'},
   longterm: {label:'Долгосрочная',emoji:'🚀', color:'var(--purple)', hint:'3–10+ лет'},
 };
@@ -13391,18 +13397,9 @@ function renderGoalMindMap(){
   const host=document.getElementById('goalMindViewport');if(!host)return;
   const all=goalsD().filter(g=>!g.archived);
   const escMap=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const catMeta=[
-    {name:'🏋️ Здоровье',icon:'🏋️',color:'#36c7b0'},
-    {name:'📚 Образование',icon:'📚',color:'#62a9e8'},
-    {name:'💼 Карьера',icon:'💼',color:'#e9b45b'},
-    {name:'💰 Финансы',icon:'💰',color:'#43c99a'},
-    {name:'🌱 Личностный рост',icon:'🌱',color:'#9b8ff5'},
-    {name:'❤️ Отношения',icon:'❤️',color:'#e88cae'},
-    {name:'🎨 Творчество',icon:'🎨',color:'#b18be8'},
-    {name:'🌟 Прочее',icon:'🌟',color:'#9aa0b8'}
-  ];
-  const colorFor=g=>{const key=String(g.cat||'');const m=catMeta.find(x=>x.name===key||key.includes(x.name.replace(/^\S+\s/,'')));return m?m.color:'#9b8ff5'};
-  const iconFor=g=>{const key=String(g.cat||'');const m=catMeta.find(x=>x.name===key||key.includes(x.name.replace(/^\S+\s/,'')));return m?m.icon:'🎯'};
+  const catMeta=goalBalanceLabels().map(l=>({name:l.name,icon:l.icon||goalCatIcon(l.name),color:l.color||'#4f87f7',id:l.id}));
+  const colorFor=g=>{const m=catMeta.find(x=>x.name===String(g.cat||'')||x.id===String(g.cat||''));return m?.color||'#9b8ff5'};
+  const iconFor=g=>{const m=catMeta.find(x=>x.name===String(g.cat||'')||x.id===String(g.cat||''));return m?.icon||goalCatIcon(g.cat)};
   const tasksFor=g=>tpD().filter(t=>String(t.goalId)===String(g.id));
   const mission=missionD();
   const missionText=mission.statement||'Сформулируй свою миссию — главный ориентир, который объединяет все сферы жизни.';
@@ -13436,15 +13433,13 @@ function renderGoalMindMap(){
       ${group.length?`<div class="gmGoalGrid">${group.map(goalCard).join('')}</div>`:`<div class="gmNoGoals">На этом уровне пока нет целей. <button type="button" class="btn btnG" style="margin-left:6px;padding:5px 9px;font-size:10px" onclick="openGoalModal(null);setTimeout(()=>selGoalHorizon('${level.key}'),0)">＋ Добавить</button></div>`}
     </section>`;
   }).join('');
-  const quarterly=all.filter(g=>(g.horizon||'annual')==='quarterly');
-  const quarterMarkup=quarterly.length?`<section class="gmLevel" style="--gm-level:#69b7ef;--gm-level-bg:rgba(98,169,232,.13)"><div class="gmLevelHead"><div class="gmLevelIcon">📆</div><div><div class="gmLevelTitle">КВАРТАЛЬНЫЙ ФОКУС</div><div class="gmLevelDesc">Промежуточные ориентиры между годом и месяцем</div></div><span class="gmLevelCount">${quarterly.length} целей</span></div><div class="gmGoalGrid">${quarterly.map(goalCard).join('')}</div></section>`:'';
   const allTasks=all.flatMap(g=>tasksFor(g).map(t=>({task:t,goal:g}))).filter(x=>!x.task.done);
   const taskMarkup=allTasks.length?allTasks.map(x=>`<div class="gmTask"><span class="gmTaskCheck">○</span><span style="min-width:0;overflow-wrap:anywhere;flex:1">${escMap(x.task.title||x.task.text||'Действие')}</span><span style="color:${colorFor(x.goal)};font-size:9px;white-space:nowrap">${escMap(x.goal.title||'Цель')}</span></div>`).join(''):'<div class="gmNoGoals">Связанных незавершённых действий пока нет. Добавляй задачи и связывай их с целями.</div>';
   host.innerHTML=`<div id="goalMindSvg" class="gmVertical">
     <section class="gmMission"><div class="gmEyebrow">✦ МОЯ МИССИЯ · ГЛАВНЫЙ ОРИЕНТИР</div><div class="gmMissionText">${escMap(missionText)}</div><div class="gmMissionMeta">${all.length} активных целей · ${sphereCount} сфер жизни</div><button type="button" class="btn btnG" style="margin-top:11px;padding:6px 11px;font-size:10px" onclick="navigateTo('goals')">Изменить миссию и цели</button></section>
     <section class="gmSphereBlock"><div class="gmSectionHead"><div><div class="gmSectionTitle">⚖️ БАЛАНС СФЕР ЖИЗНИ</div><div class="gmSectionHint">Распределение целей по важным направлениям</div></div><span class="gmSectionHint">${sphereCount} / ${catMeta.length} сфер задействовано</span></div><div class="gmSpheres">${activeCats.map(c=>`<div class="gmSphere" style="--gm-color:${c.color};--gm-bg:${c.color}12"><span class="gmSphereIcon">${c.icon}</span><span class="gmSphereName">${escMap(c.name.replace(/^\S+\s/,''))}</span><span class="gmSphereCount">${c.goals.length}</span></div>`).join('')}</div></section>
     <div class="gmSectionHead" style="padding:0 3px;margin-bottom:10px"><div><div class="gmSectionTitle">🧭 ПУТЬ ОТ МИССИИ К ДЕЙСТВИЯМ</div><div class="gmSectionHint">Три последовательных горизонта планирования</div></div></div>
-    <div class="gmLevels">${levelMarkup}${quarterMarkup}</div>
+    <div class="gmLevels">${levelMarkup}</div>
     <section class="gmActions"><div class="gmActionsTitle">⚡ ДЕЙСТВИЯ И СЛЕДУЮЩИЕ ШАГИ · ${allTasks.length}</div><div class="gmTaskList">${taskMarkup}</div></section>
   </div>`;
   _goalMindScale=1;
@@ -13507,8 +13502,8 @@ function renderGoals(){
   }
 
   // Group by horizon
-  const hznOrder=['monthly','quarterly','annual','longterm'];
-  const buckets={monthly:[],quarterly:[],annual:[],longterm:[]};
+  const hznOrder=['longterm','annual','monthly'];
+  const buckets={monthly:[],annual:[],longterm:[]};
   goals.forEach(g=>{
     const h=g.horizon||'annual';
     if(buckets[h])buckets[h].push(g);
@@ -13553,7 +13548,7 @@ function renderGoals(){
       const ms=g.milestones||[];
       const doneCnt=ms.filter(m=>m.done).length;
       const pct=ms.length?Math.round(doneCnt/ms.length*100):0;
-      const color=GOAL_CAT_COLORS[g.cat]||'var(--muted)';
+      const color=goalCatColor(g.cat);
       const hz2=GOAL_HORIZONS[g.horizon||'annual']||GOAL_HORIZONS.annual;
       const dl=dlLabel(g.deadline,g.horizon);
       const allDone=ms.length>0&&doneCnt===ms.length;
@@ -13794,10 +13789,7 @@ function toggleMissionEdit(){
 
 function saveMissionStatementInline(v){missionD().statement=v;saveD();}
 
-function goalCatEmoji(cat){
-  const m={'🏋️ Здоровье':'🏋️','📚 Образование':'📚','💼 Карьера':'💼','💰 Финансы':'💰','🌱 Личностный рост':'🌱','❤️ Отношения':'❤️','🎨 Творчество':'🎨','🌟 Прочее':'🌟'};
-  return m[cat]||'🎯';
-}
+function goalCatEmoji(cat){return goalCatIcon(cat);}
 
 function openGoalModal(id){
   goalEditId=id;
@@ -13817,7 +13809,13 @@ function openGoalModal(id){
     else{_addMsRow();} // start with one empty row
   }
   const sel=document.getElementById('goalCatInp');sel.innerHTML='';
-  GOAL_CATS.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;if(g&&g.cat===c)o.selected=true;sel.appendChild(o)});
+  const balanceLabels=goalBalanceLabels();
+  if(!balanceLabels.length){const o=document.createElement('option');o.value='';o.textContent='Сначала добавь метки в группу «Баланс»';sel.appendChild(o);sel.disabled=true;}
+  else{
+    sel.disabled=false;
+    balanceLabels.forEach(l=>{const o=document.createElement('option');o.value=l.name;o.textContent=(l.icon?l.icon+' ':'')+l.name;o.style.color=l.color||'';if(g&&g.cat===l.name)o.selected=true;sel.appendChild(o)});
+    if(g&&g.cat&&!balanceLabels.some(l=>l.name===g.cat||l.id===g.cat)){const o=document.createElement('option');o.value=g.cat;o.textContent='Старая категория · '+g.cat;o.selected=true;sel.appendChild(o);}
+  }
   // Horizon
   const hzn=g?(g.horizon||'annual'):'annual';
   selGoalHorizon(hzn);
@@ -13930,7 +13928,6 @@ function _msHorizonFromDeadline(deadline){
   if(!deadline)return'monthly';
   const diff=Math.ceil((new Date(deadline)-new Date())/(1000*60*60*24));
   if(diff<=35)return'monthly';
-  if(diff<=100)return'quarterly';
   if(diff<=365)return'annual';
   return'longterm';
 }
