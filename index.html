@@ -7542,7 +7542,7 @@ window.addEventListener('online',()=>{setSyncDot('syncing');try{saveD();}catch(e
 
 // ── Re-render whichever tab is currently visible (called after cloud sync) ──
 function reRenderCurrentTab(){
-  const renders={dash:renderDash,weekly:renderWP,habits:renderHT,tasks:renderTP,routine:renderRoutine,calendar:renderCal,kanban:renderKanban,finance:renderFin,goals:renderGrowth,rewards:rwRender,gym:gymRender,analytics:renderAnalytics,pomodoro:renderPomodoro,challenges:renderCh,sleep:renderSleepTracker,notes:renderNotes};
+  const renders={dash:renderDash,weekly:renderWP,habits:renderHT,tasks:renderTP,routine:renderRoutine,calendar:renderCal,kanban:renderKanban,finance:renderFin,goals:renderGrowth,goalmap:renderGoalMindMap,rewards:rwRender,gym:gymRender,analytics:renderAnalytics,pomodoro:renderPomodoro,challenges:renderCh,sleep:renderSleepTracker,notes:renderNotes};
   for(const[name,fn] of Object.entries(renders)){
     if(document.getElementById('tab-'+name)?.classList.contains('on')){
       try{fn();}catch(e){console.warn('rerender err',e);}
@@ -8048,6 +8048,7 @@ function initApp(){
   }
 
   renderDash();
+  reRenderCurrentTab(); // после обновления страницы открыта может быть не «Главная»
   if(typeof taskScheduleAllReminders==='function')setTimeout(taskScheduleAllReminders,500);
   initMobileNav();
 }
@@ -8549,7 +8550,7 @@ function navigateTo(tabName){
   // ── Run render ──
   const renders={dash:renderDash,weekly:renderWP,habits:renderHT,tasks:renderTP,
     routine:renderRoutine,calendar:renderCal,kanban:renderKanban,finance:renderFin,
-    goals:renderGrowth,rewards:rwRender,gym:gymRender,analytics:renderAnalytics,pomodoro:renderPomodoro,challenges:renderCh,
+    goals:renderGrowth,goalmap:renderGoalMindMap,rewards:rwRender,gym:gymRender,analytics:renderAnalytics,pomodoro:renderPomodoro,challenges:renderCh,
     sleep:renderSleepTracker,notes:renderNotes};
   if(renders[tabName])renders[tabName]();
 
