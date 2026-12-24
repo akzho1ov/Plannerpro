@@ -13419,8 +13419,7 @@ let _goalMindScale=1;
 function goalMindZoom(delta){
   if(delta===0)_goalMindScale=1;else _goalMindScale=Math.max(.75,Math.min(1.25,_goalMindScale+delta));
   const map=document.getElementById('goalMindSvg');if(!map)return;
-  map.style.transform='scale('+_goalMindScale+')';
-  map.style.marginBottom=_goalMindScale<1?'-'+Math.round((1-_goalMindScale)*100)+'px':'0';
+  map.style.zoom=_goalMindScale;
   const btns=document.querySelectorAll('#goalMindPanel .goalMindTools button');
   if(btns[1])btns[1].textContent=Math.round(_goalMindScale*100)+'%';
 }
@@ -13470,14 +13469,14 @@ function renderGoalMindMap(){
   const columns=activeSpheres.map((sphere,si)=>({sphere,si}));
   // На широком экране все сферы помещаются в одну общую сетку без скрытых колонок.
   // Минимальная ширина задаётся контейнером, а не фиксированной шириной каждой сферы.
-  const colTemplate=`repeat(${Math.max(columns.length,1)},minmax(220px,1fr))`;
+  const colTemplate=`repeat(${Math.max(columns.length,1)},minmax(240px,1fr))`;
   const sphereHeaders=columns.map(({sphere})=>`<div class="gmMatrixSphere" style="--gm-color:${sphere.color};--gm-bg:${sphere.color}18"><span class="gmMatrixSphereIcon">${sphere.icon}</span><span class="gmMatrixSphereName">${escMap(sphere.name.replace(/^\S+\s/,''))}</span><span class="gmMatrixSphereCount">${sphere.goals.length}</span></div>`).join('');
   const tierRows=levels.map((level,li)=>{
     const cells=columns.map(({sphere})=>{
       const group=sphere.goals.filter(g=>(g.horizon||'annual')===level.key);
       return `<div class="gmMatrixCell" style="--gm-level:${level.color};--gm-level-bg:${level.bg}">${group.length?`<div class="gmGoalGrid">${group.map(goalCard).join('')}</div>`:`<div class="gmCellEmpty"><span>＋</span>Пока нет целей</div>`}</div>`;
     }).join('');
-    return `<div class="gmTierRow gmTier-${level.key}" style="grid-template-columns:${colTemplate}">${cells}</div>${li<2?`<div class="gmArrowRow" style="grid-template-columns:${colTemplate}">${columns.map(()=>'<div class="gmArrowCell"><i></i></div>').join('')}</div>`:''}`;
+    return `<div class="gmTierName" style="--gm-level:${level.color}">${level.title}</div><div class="gmTierRow gmTier-${level.key}" style="grid-template-columns:${colTemplate}">${cells}</div>${li<2?`<div class="gmArrowRow" style="grid-template-columns:${colTemplate}">${columns.map(()=>'<div class="gmArrowCell"><i></i></div>').join('')}</div>`:''}`;
   }).join('');
   const allTasks=all.flatMap(g=>tasksFor(g).map(t=>({task:t,goal:g}))).filter(x=>!x.task.done);
   const taskMarkup=allTasks.length?allTasks.map(x=>`<div class="gmTask"><span class="gmTaskCheck">○</span><span style="min-width:0;overflow-wrap:anywhere;flex:1">${escMap(x.task.title||x.task.text||'Действие')}</span><span style="color:${colorFor(x.goal)};font-size:9px;white-space:nowrap">${escMap(x.goal.title||'Цель')}</span></div>`).join(''):'<div class="gmNoGoals">Связанных незавершённых действий пока нет. Добавь задачи и свяжи их с целями.</div>';
@@ -24551,36 +24550,7 @@ async function ntDeleteFolder(){
 
 /* ── html → markdown ── */
 function ntToMd(html){
-  const d=new DOMParser().parseFromString('<body>'+html+'
-<style id="goal-map-layout-final-fix">
-#goalMindViewport{width:100%;max-width:100%;overflow:hidden}
-.gmMatrixScroll{display:block;width:100%;max-width:100%;overflow-x:auto!important;overflow-y:visible!important;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:rgba(160,145,245,.72) rgba(255,255,255,.06);padding:4px 2px 16px;}
-.gmMatrixScroll::-webkit-scrollbar{height:10px}.gmMatrixScroll::-webkit-scrollbar-track{background:rgba(255,255,255,.055);border-radius:20px}.gmMatrixScroll::-webkit-scrollbar-thumb{background:rgba(160,145,245,.55);border-radius:20px}.gmMatrixScroll::-webkit-scrollbar-thumb:hover{background:rgba(177,160,255,.85)}
-.gmMatrix{display:block;width:max-content!important;min-width:100%;max-width:none!important;--gm-col-width:230px}
-.gmMatrixTop,.gmTierRow,.gmArrowRow{display:grid;width:max-content;grid-template-columns:repeat(var(--gm-cols),230px);column-gap:12px;align-items:stretch}
-.gmMatrixTop{padding:2px 0 12px}
-.gmMatrixSphere{min-width:0;min-height:58px;padding:11px 13px;gap:10px;overflow:visible}
-.gmMatrixSphereIcon{width:32px;height:32px;font-size:17px;border-radius:10px}
-.gmMatrixSphereName{font-size:12px;line-height:1.35;white-space:normal;overflow-wrap:break-word;word-break:normal;flex:1;min-width:0}
-.gmMatrixSphereCount{flex:none;margin-left:auto}
-.gmTierRow{border-top:1px dashed rgba(150,158,190,.22);padding:13px 0 9px}
-.gmMatrixCell{width:100%;min-width:0;padding:0 1px 4px}
-.gmMatrixCell .gmGoalGrid{grid-template-columns:minmax(0,1fr);gap:9px}
-.gmMatrixCell .gmGoalCard{width:100%;min-width:0;padding:13px 14px;border-radius:13px}
-.gmMatrixCell .gmGoalTitle{font-size:12px;line-height:1.45;overflow-wrap:anywhere;word-break:normal}
-.gmMatrixCell .gmGoalSphere{font-size:10px;line-height:1.4;overflow-wrap:anywhere}
-.gmMatrixCell .gmGoalEmoji{font-size:18px}
-.gmMatrixCell .gmProgressMeta,.gmMatrixCell .gmStep,.gmMatrixCell .gmCardActions .gmTask{font-size:10px;line-height:1.4}
-.gmCellEmpty{min-height:72px;justify-content:flex-start;padding:13px 14px;font-size:11px}
-.gmArrowRow{height:30px;align-items:center}
-.gmArrowCell{height:30px;display:flex;justify-content:center;position:relative}
-.gmArrowCell:before{content:"";height:19px;border-left:1px solid rgba(155,143,245,.48)}
-.gmArrowCell:after{content:"";position:absolute;bottom:2px;width:7px;height:7px;border-right:1.5px solid rgba(155,143,245,.78);border-bottom:1.5px solid rgba(155,143,245,.78);transform:rotate(45deg)}
-.gmTierLabel,.gmMatrixCorner{display:none!important}
-@media(max-width:650px){.gmMatrix{min-width:0!important}.gmMatrixTop,.gmTierRow,.gmArrowRow{grid-template-columns:repeat(var(--gm-cols),215px);column-gap:9px}.gmMatrixSphere{padding:10px}.gmMatrixSphereName{font-size:11px}.gmMatrixCell .gmGoalCard{padding:11px}}
-</style>
-
-</body>','text/html');
+  const d=new DOMParser().parseFromString('<body>'+html+'</body>','text/html');
 
   const txt=n=>n.nodeType===3?n.nodeValue.replace(/\u200b/g,''):'';
   const inl=n=>{
@@ -26174,6 +26144,25 @@ try{if(window.__syncPending){window.__syncPending=false;subscribeCloud();}}catch
 </style>
 
 
+<style id="goal-map-readable">
+/* Карта целей: колонки читаемой ширины, остальное листается вбок */
+#goalMindViewport{width:100%;max-width:100%;overflow:hidden;box-sizing:border-box}
+#goalMindViewport *{box-sizing:border-box}
+.gmMatrixScroll{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;padding:2px 1px 14px;scrollbar-width:auto;scrollbar-color:rgba(155,143,245,.7) rgba(150,158,190,.15)}
+.gmMatrix{width:100%;min-width:calc(var(--gm-cols) * 252px - 12px)}
+.gmMatrixTop,.gmTierRow,.gmArrowRow{width:100%}
+.gmMatrixTop,.gmTierRow,.gmArrowRow{column-gap:12px}
+.gmMatrixSphere{min-height:56px}
+.gmMatrixSphereIcon,.gmMatrixSphereCount{flex:none}
+.gmMatrixSphereName{font-size:13px;line-height:1.35;flex:1;overflow-wrap:break-word}
+.gmTierName{position:sticky;left:0;width:max-content;margin-bottom:8px;font-size:13px;font-weight:800;color:var(--gm-level)}
+.gmTierRow{padding:12px 0 8px}
+.gmMatrixCell .gmGoalCard{padding:12px}
+.gmMatrixCell .gmGoalTitle{font-size:14px;line-height:1.4}
+.gmMatrixCell .gmGoalPct{font-size:12px}
+.gmMatrixCell .gmGoalSphere,.gmMatrixCell .gmProgressMeta,.gmMatrixCell .gmStep,.gmMatrixCell .gmCardActionsHead,.gmMatrixCell .gmCardActions .gmTask,.gmCardOpen{font-size:12px;line-height:1.45}
+.gmCellEmpty{font-size:12px}
+</style>
 </body>
 </html>
 
@@ -26286,44 +26275,5 @@ try{if(window.__syncPending){window.__syncPending=false;subscribeCloud();}}catch
 @media(max-width:420px){
   #tab-calendar .planner-calendar-switch .tvSwitchBtn,
   #tab-kanban .planning-view-switch .tvSwitchBtn{padding:0 8px!important;gap:4px!important;font-size:10.5px!important}
-}
-</style>
-<style>
-/* Goal map visibility fix: show every life sphere in the available desktop width */
-#goalMindPanel, #goalMindViewport, #goalMindViewport *{box-sizing:border-box}
-#goalMindViewport{width:100%;max-width:100%;overflow-x:hidden}
-.gmMatrixScroll{width:100%;max-width:100%;overflow-x:hidden;overflow-y:visible;padding:3px 0 12px}
-.gmMatrix{width:100%;min-width:0!important;max-width:100%}
-.gmMatrixTop,.gmTierRow,.gmArrowRow{width:100%;grid-template-columns:104px repeat(var(--gm-cols),minmax(0,1fr));column-gap:8px}
-.gmMatrixTop{align-items:stretch}
-.gmMatrixSphere{min-width:0;padding:9px 8px;gap:7px;overflow:hidden}
-.gmMatrixSphereIcon{width:25px;height:25px;font-size:14px}
-.gmMatrixSphereName{font-size:10px;line-height:1.25;overflow-wrap:anywhere}
-.gmMatrixSphereCount{min-width:18px;padding:2px 5px;flex:none}
-.gmMatrixCell{min-width:0;width:100%;padding-left:0;padding-right:0}
-.gmMatrixCell .gmGoalGrid{grid-template-columns:minmax(0,1fr);min-width:0}
-.gmMatrixCell .gmGoalCard{min-width:0;width:100%;padding:9px 8px;overflow:hidden}
-.gmMatrixCell .gmGoalTop{min-width:0;gap:6px}
-.gmMatrixCell .gmGoalTitle,.gmMatrixCell .gmGoalSphere,.gmMatrixCell .gmStepText{overflow-wrap:anywhere;word-break:normal}
-.gmMatrixCell .gmGoalPct{font-size:9px}
-.gmCellEmpty{min-height:58px;display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 3px;text-align:center;border:1px dashed rgba(155,143,245,.16);border-radius:9px;color:var(--muted);font-size:9px;line-height:1.3}
-.gmCellEmpty span{font-size:13px;color:#a99af1}
-.gmTierLabel{min-width:0;padding-right:5px}
-.gmTierLabel b{font-size:8px;letter-spacing:.35px;overflow-wrap:anywhere}
-.gmTierLabel small{font-size:8px;overflow-wrap:anywhere}
-.gmArrowRow{height:25px}
-.gmArrowCell{min-width:0}
-.gmMapCaption{max-width:100%}
-@media(max-width:900px){
-  .gmMatrixScroll{overflow-x:auto;overscroll-behavior-x:contain}
-  .gmMatrix{min-width:max(100%,calc(104px + var(--gm-cols)*185px))!important;max-width:none}
-  .gmMatrixTop,.gmTierRow,.gmArrowRow{grid-template-columns:104px repeat(var(--gm-cols),minmax(185px,1fr))}
-}
-@media(max-width:600px){
-  .gmMatrix{min-width:max(100%,calc(86px + var(--gm-cols)*165px))!important}
-  .gmMatrixTop,.gmTierRow,.gmArrowRow{grid-template-columns:86px repeat(var(--gm-cols),minmax(165px,1fr));column-gap:7px}
-  .gmMatrixSphere{padding:8px 7px}
-  .gmMatrixSphereName{font-size:10px}
-  .gmTierLabel b{font-size:8px}
 }
 </style>
