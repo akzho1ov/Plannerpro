@@ -13470,22 +13470,22 @@ function renderGoalMindMap(){
   const columns=activeSpheres.map((sphere,si)=>({sphere,si}));
   // На широком экране все сферы помещаются в одну общую сетку без скрытых колонок.
   // Минимальная ширина задаётся контейнером, а не фиксированной шириной каждой сферы.
-  const colTemplate=`104px repeat(${Math.max(columns.length,1)},minmax(0,1fr))`;
+  const colTemplate=`repeat(${Math.max(columns.length,1)},minmax(220px,1fr))`;
   const sphereHeaders=columns.map(({sphere})=>`<div class="gmMatrixSphere" style="--gm-color:${sphere.color};--gm-bg:${sphere.color}18"><span class="gmMatrixSphereIcon">${sphere.icon}</span><span class="gmMatrixSphereName">${escMap(sphere.name.replace(/^\S+\s/,''))}</span><span class="gmMatrixSphereCount">${sphere.goals.length}</span></div>`).join('');
   const tierRows=levels.map((level,li)=>{
     const cells=columns.map(({sphere})=>{
       const group=sphere.goals.filter(g=>(g.horizon||'annual')===level.key);
       return `<div class="gmMatrixCell" style="--gm-level:${level.color};--gm-level-bg:${level.bg}">${group.length?`<div class="gmGoalGrid">${group.map(goalCard).join('')}</div>`:`<div class="gmCellEmpty"><span>＋</span>Пока нет целей</div>`}</div>`;
     }).join('');
-    return `<div class="gmTierRow gmTier-${level.key}" style="grid-template-columns:${colTemplate}"><div class="gmTierLabel"><span class="gmTierIcon" style="--gm-level:${level.color};--gm-level-bg:${level.bg}">${level.icon}</span><b>${level.short}</b><small>${level.sub}</small></div>${cells}</div>${li<2?`<div class="gmArrowRow" style="grid-template-columns:${colTemplate}"><span></span>${columns.map(()=>'<div class="gmArrowCell"><i></i></div>').join('')}</div>`:''}`;
+    return `<div class="gmTierRow gmTier-${level.key}" style="grid-template-columns:${colTemplate}">${cells}</div>${li<2?`<div class="gmArrowRow" style="grid-template-columns:${colTemplate}">${columns.map(()=>'<div class="gmArrowCell"><i></i></div>').join('')}</div>`:''}`;
   }).join('');
   const allTasks=all.flatMap(g=>tasksFor(g).map(t=>({task:t,goal:g}))).filter(x=>!x.task.done);
   const taskMarkup=allTasks.length?allTasks.map(x=>`<div class="gmTask"><span class="gmTaskCheck">○</span><span style="min-width:0;overflow-wrap:anywhere;flex:1">${escMap(x.task.title||x.task.text||'Действие')}</span><span style="color:${colorFor(x.goal)};font-size:9px;white-space:nowrap">${escMap(x.goal.title||'Цель')}</span></div>`).join(''):'<div class="gmNoGoals">Связанных незавершённых действий пока нет. Добавь задачи и свяжи их с целями.</div>';
   host.innerHTML=`<div id="goalMindSvg" class="gmVertical gmMatrixLayout">
     <section class="gmMission"><div class="gmEyebrow">✦ ГЛАВНЫЙ ОРИЕНТИР</div><div class="gmMissionText">${escMap(mission.statement||'Сформулируй свою миссию — главный ориентир, который объединяет все сферы жизни.')}</div><div class="gmMissionMeta">${all.length} активных целей <span>·</span> ${sphereCount} сфер жизни</div><button type="button" class="btn btnG gmMissionEdit" onclick="navigateTo('goals')">Изменить миссию</button></section>
     <div class="gmMapCaption"><div><b>КАРТА ЖИЗНИ</b><span>Одна сфера — один путь развития</span></div><span class="gmMapStat">${sphereCount} сфер · ${all.length} целей</span></div>
-    <div class="gmMatrixScroll"><div class="gmMatrix" style="--gm-cols:${columns.length}">
-      <div class="gmMatrixTop" style="grid-template-columns:${colTemplate}"><div class="gmMatrixCorner">СФЕРЫ <span>→</span></div>${sphereHeaders||'<div class="gmNoGoals">Добавь сферы в разделе «Баланс».</div>'}</div>
+    <div class="gmMatrixScroll" aria-label="Карта сфер жизни. Прокручивайте по горизонтали, чтобы увидеть все сферы"><div class="gmMatrix" style="--gm-cols:${columns.length}">
+      <div class="gmMatrixTop" style="grid-template-columns:${colTemplate}">${sphereHeaders||'<div class="gmNoGoals">Добавь сферы в разделе «Баланс».</div>'}</div>
       ${tierRows}
     </div></div>
     <section class="gmActions"><div class="gmActionsTitle">⚡ СЛЕДУЮЩИЕ ДЕЙСТВИЯ <span>${allTasks.length}</span></div><div class="gmTaskList">${taskMarkup}</div></section>
@@ -24551,7 +24551,36 @@ async function ntDeleteFolder(){
 
 /* ── html → markdown ── */
 function ntToMd(html){
-  const d=new DOMParser().parseFromString('<body>'+html+'</body>','text/html');
+  const d=new DOMParser().parseFromString('<body>'+html+'
+<style id="goal-map-layout-final-fix">
+#goalMindViewport{width:100%;max-width:100%;overflow:hidden}
+.gmMatrixScroll{display:block;width:100%;max-width:100%;overflow-x:auto!important;overflow-y:visible!important;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:rgba(160,145,245,.72) rgba(255,255,255,.06);padding:4px 2px 16px;}
+.gmMatrixScroll::-webkit-scrollbar{height:10px}.gmMatrixScroll::-webkit-scrollbar-track{background:rgba(255,255,255,.055);border-radius:20px}.gmMatrixScroll::-webkit-scrollbar-thumb{background:rgba(160,145,245,.55);border-radius:20px}.gmMatrixScroll::-webkit-scrollbar-thumb:hover{background:rgba(177,160,255,.85)}
+.gmMatrix{display:block;width:max-content!important;min-width:100%;max-width:none!important;--gm-col-width:230px}
+.gmMatrixTop,.gmTierRow,.gmArrowRow{display:grid;width:max-content;grid-template-columns:repeat(var(--gm-cols),230px);column-gap:12px;align-items:stretch}
+.gmMatrixTop{padding:2px 0 12px}
+.gmMatrixSphere{min-width:0;min-height:58px;padding:11px 13px;gap:10px;overflow:visible}
+.gmMatrixSphereIcon{width:32px;height:32px;font-size:17px;border-radius:10px}
+.gmMatrixSphereName{font-size:12px;line-height:1.35;white-space:normal;overflow-wrap:break-word;word-break:normal;flex:1;min-width:0}
+.gmMatrixSphereCount{flex:none;margin-left:auto}
+.gmTierRow{border-top:1px dashed rgba(150,158,190,.22);padding:13px 0 9px}
+.gmMatrixCell{width:100%;min-width:0;padding:0 1px 4px}
+.gmMatrixCell .gmGoalGrid{grid-template-columns:minmax(0,1fr);gap:9px}
+.gmMatrixCell .gmGoalCard{width:100%;min-width:0;padding:13px 14px;border-radius:13px}
+.gmMatrixCell .gmGoalTitle{font-size:12px;line-height:1.45;overflow-wrap:anywhere;word-break:normal}
+.gmMatrixCell .gmGoalSphere{font-size:10px;line-height:1.4;overflow-wrap:anywhere}
+.gmMatrixCell .gmGoalEmoji{font-size:18px}
+.gmMatrixCell .gmProgressMeta,.gmMatrixCell .gmStep,.gmMatrixCell .gmCardActions .gmTask{font-size:10px;line-height:1.4}
+.gmCellEmpty{min-height:72px;justify-content:flex-start;padding:13px 14px;font-size:11px}
+.gmArrowRow{height:30px;align-items:center}
+.gmArrowCell{height:30px;display:flex;justify-content:center;position:relative}
+.gmArrowCell:before{content:"";height:19px;border-left:1px solid rgba(155,143,245,.48)}
+.gmArrowCell:after{content:"";position:absolute;bottom:2px;width:7px;height:7px;border-right:1.5px solid rgba(155,143,245,.78);border-bottom:1.5px solid rgba(155,143,245,.78);transform:rotate(45deg)}
+.gmTierLabel,.gmMatrixCorner{display:none!important}
+@media(max-width:650px){.gmMatrix{min-width:0!important}.gmMatrixTop,.gmTierRow,.gmArrowRow{grid-template-columns:repeat(var(--gm-cols),215px);column-gap:9px}.gmMatrixSphere{padding:10px}.gmMatrixSphereName{font-size:11px}.gmMatrixCell .gmGoalCard{padding:11px}}
+</style>
+
+</body>','text/html');
 
   const txt=n=>n.nodeType===3?n.nodeValue.replace(/\u200b/g,''):'';
   const inl=n=>{
