@@ -4784,6 +4784,31 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
 @media(max-width:600px){.gmSphereJourneys{grid-template-columns:1fr;gap:9px}.gmSphereJourney{padding:10px}.gmMapHeading{flex-wrap:wrap}.gmMapHeading .gmSectionHint{width:100%;order:3}.gmGoalGrid{grid-template-columns:1fr}.gmMission{margin-bottom:16px}}
 </style>
 
+
+<style>
+/* Goal map — mission-led horizontal matrix, aligned vertical paths */
+#goalMindPanel{padding:clamp(12px,1.8vw,22px)}
+#goalMindViewport{padding:clamp(10px,1.6vw,20px);background:radial-gradient(ellipse at 50% 0%,rgba(132,112,220,.10),transparent 58%),var(--panel-bg,transparent)}
+.gmMatrixLayout{max-width:none;margin:0 auto}
+.gmMatrixLayout .gmMission{max-width:560px;margin:0 auto 20px;padding:17px 22px;border-radius:18px;border:1px solid rgba(155,143,245,.28);background:linear-gradient(130deg,rgba(155,143,245,.14),rgba(98,169,232,.055));box-shadow:0 12px 32px rgba(0,0,0,.10)}
+.gmMatrixLayout .gmMission:after{content:"";position:absolute;left:50%;bottom:-20px;height:20px;border-left:1px solid rgba(155,143,245,.48)}
+.gmMatrixLayout .gmEyebrow{font-size:9px;letter-spacing:1.6px}.gmMatrixLayout .gmMissionText{font-size:clamp(14px,1.6vw,18px);line-height:1.4}.gmMatrixLayout .gmMissionMeta{font-size:10px}.gmMissionEdit{margin-top:9px!important;padding:6px 10px!important;font-size:10px!important}
+.gmMapCaption{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 10px}.gmMapCaption>div{display:flex;align-items:baseline;gap:10px}.gmMapCaption b{font-size:10px;letter-spacing:1.25px;color:var(--text)}.gmMapCaption span{font-size:10px;color:var(--muted)}.gmMapStat{white-space:nowrap}
+.gmMatrixScroll{overflow-x:auto;overflow-y:hidden;padding:2px 1px 12px;scrollbar-width:thin;scrollbar-color:rgba(155,143,245,.35) transparent}
+.gmMatrix{width:100%;}
+.gmMatrixTop,.gmTierRow,.gmArrowRow{display:grid;column-gap:10px;align-items:stretch}
+.gmMatrixTop{padding-bottom:10px}
+.gmMatrixCorner{display:flex;align-items:center;gap:6px;font-size:9px;font-weight:850;letter-spacing:1px;color:var(--muted)}.gmMatrixCorner span{color:#a99af1;font-size:15px}
+.gmMatrixSphere{display:flex;align-items:center;gap:9px;min-width:0;padding:10px 12px;border:1px solid color-mix(in srgb,var(--gm-color) 30%,transparent);border-radius:12px;background:linear-gradient(135deg,var(--gm-bg),rgba(255,255,255,.018));box-shadow:0 5px 16px rgba(0,0,0,.06)}
+.gmMatrixSphereIcon{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;background:var(--gm-bg);font-size:16px;flex:none}.gmMatrixSphereName{font-size:11px;font-weight:850;color:var(--text);min-width:0;overflow-wrap:anywhere}.gmMatrixSphereCount{margin-left:auto;min-width:20px;text-align:center;padding:3px 6px;border-radius:20px;background:rgba(255,255,255,.07);font-size:9px;color:var(--muted)}
+.gmTierRow{border-top:1px dashed rgba(150,158,190,.24);padding:12px 0 8px}.gmTierLabel{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px;padding:7px 3px 0 0;position:sticky;left:0;background:var(--panel-bg, #111522);z-index:2}.gmTierIcon{width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:var(--gm-level-bg);color:var(--gm-level);font-size:13px}.gmTierLabel b{font-size:9px;letter-spacing:.65px;color:var(--gm-level);line-height:1.3}.gmTierLabel small{font-size:9px;line-height:1.35;color:var(--muted)}
+.gmMatrixCell{min-width:0;padding:0 1px 3px}.gmMatrixCell .gmGoalGrid{display:grid;grid-template-columns:1fr;gap:7px}.gmMatrixCell .gmGoalCard{padding:10px 11px;border-radius:11px;border:1px solid color-mix(in srgb,var(--gm-color) 25%,transparent);background:linear-gradient(145deg,var(--gm-bg),rgba(255,255,255,.018));box-shadow:0 3px 12px rgba(0,0,0,.045)}.gmMatrixCell .gmGoalCard:hover{transform:translateY(-1px);box-shadow:0 7px 18px rgba(0,0,0,.12)}.gmMatrixCell .gmGoalEmoji{font-size:16px}.gmMatrixCell .gmGoalTitle{font-size:11px;line-height:1.4}.gmMatrixCell .gmGoalSphere{font-size:9px}.gmGoalPct{font-size:10px;font-weight:850;color:var(--gm-color);flex:none}.gmMatrixCell .gmProgress{height:4px;margin-top:8px}.gmMatrixCell .gmProgressMeta{font-size:9px}.gmMatrixCell .gmSteps{gap:5px;margin-top:8px;padding-top:7px}.gmMatrixCell .gmStep{font-size:9px}.gmMatrixCell .gmCardActions{margin-top:7px;padding:7px;border-radius:8px}.gmMatrixCell .gmCardActionsHead{font-size:9px;margin-bottom:5px}.gmMatrixCell .gmCardActions .gmTask{font-size:9px;padding:5px 6px}.gmCardOpen{display:flex;justify-content:flex-end;gap:5px;margin-top:8px;font-size:9px;font-weight:750;color:var(--gm-color)}
+.gmCellEmpty{min-height:58px;display:flex;align-items:center;gap:7px;padding:10px 12px;border:1px dashed rgba(150,158,190,.19);border-radius:10px;color:var(--muted);font-size:10px;opacity:.72}.gmCellEmpty span{font-size:15px;color:#9b8ff5}
+.gmArrowRow{height:25px;align-items:center}.gmArrowCell{height:25px;display:flex;justify-content:center;position:relative}.gmArrowCell:before{content:"";height:16px;border-left:1px solid rgba(155,143,245,.46)}.gmArrowCell:after{content:"";position:absolute;bottom:2px;width:7px;height:7px;border-right:1.5px solid rgba(155,143,245,.72);border-bottom:1.5px solid rgba(155,143,245,.72);transform:rotate(45deg)}
+.gmMatrixLayout .gmActions{margin-top:15px;padding:12px;border:1px solid rgba(98,169,232,.16);border-radius:12px;background:rgba(98,169,232,.045)}.gmMatrixLayout .gmActionsTitle{display:flex;align-items:center;gap:8px}.gmMatrixLayout .gmActionsTitle span{padding:2px 7px;border-radius:20px;background:rgba(98,169,232,.12);font-size:9px}.gmMatrixLayout .gmTaskList{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+@media(max-width:650px){.gmMapCaption{align-items:flex-start;flex-direction:column;gap:4px}.gmMapCaption>div{flex-wrap:wrap;gap:4px 8px}.gmMatrixTop,.gmTierRow,.gmArrowRow{column-gap:7px}.gmMatrixLayout .gmMission{padding:14px}.gmMatrixLayout .gmActions .gmTaskList{grid-template-columns:1fr}}
+</style>
+
 </head>
 <body>
 <!-- Grain overlay handled by CSS body::before -->
@@ -13416,58 +13441,51 @@ function renderGoalMindMap(){
   const host=document.getElementById('goalMindViewport');if(!host)return;
   const all=goalsD().filter(g=>!g.archived);
   const escMap=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const catMeta=goalBalanceLabels().map(l=>({name:l.name,icon:l.icon||goalCatIcon(l.name),color:l.color||'#4f87f7',id:l.id}));
+  const catMeta=goalBalanceLabels().map(l=>({name:l.name,icon:l.icon||goalCatIcon(l.name),color:l.color||'#7188ed',id:l.id}));
   const colorFor=g=>{const m=catMeta.find(x=>x.name===String(g.cat||'')||x.id===String(g.cat||''));return m?.color||'#9b8ff5'};
   const iconFor=g=>{const m=catMeta.find(x=>x.name===String(g.cat||'')||x.id===String(g.cat||''));return m?.icon||goalCatIcon(g.cat)};
   const tasksFor=g=>tpD().filter(t=>String(t.goalId)===String(g.id));
   const mission=missionD();
-  const missionText=mission.statement||'Сформулируй свою миссию — главный ориентир, который объединяет все сферы жизни.';
   const activeCats=catMeta.map(c=>({...c,goals:all.filter(g=>String(g.cat||'')===c.name||String(g.cat||'').includes(c.name.replace(/^\S+\s/,'')))}));
+  const activeSpheres=activeCats.filter(c=>c.goals.length||catMeta.length<=4);
   const sphereCount=activeCats.filter(c=>c.goals.length).length;
   const levels=[
-    {key:'longterm',title:'ДОЛГОСРОЧНЫЙ УРОВЕНЬ',sub:'Видение на 3–10+ лет · фундамент будущего',icon:'🚀',color:'#b39af7',bg:'rgba(155,143,245,.14)'},
-    {key:'annual',title:'ГОДОВОЙ УРОВЕНЬ',sub:'Ключевые результаты этого года',icon:'🗓️',color:'#54c99c',bg:'rgba(54,199,176,.13)'},
-    {key:'monthly',title:'МЕСЯЧНЫЙ УРОВЕНЬ',sub:'Ближайшие измеримые результаты',icon:'📅',color:'#69b7ef',bg:'rgba(98,169,232,.13)'}
+    {key:'longterm',short:'ДОЛГОСРОЧНО',title:'Долгосрочные цели',sub:'3–10+ лет',icon:'✦',color:'#b39af7',bg:'rgba(155,143,245,.14)'},
+    {key:'annual',short:'НА ГОД',title:'Годовые цели',sub:'Главные результаты года',icon:'◷',color:'#54c99c',bg:'rgba(54,199,176,.13)'},
+    {key:'monthly',short:'НА МЕСЯЦ',title:'Месячные цели',sub:'Ближайшие результаты',icon:'▦',color:'#69b7ef',bg:'rgba(98,169,232,.13)'}
   ];
   const goalCard=g=>{
     const ms=Array.isArray(g.milestones)?g.milestones:[];
-    const done=ms.filter(m=>m.done).length;
-    const pct=ms.length?Math.round(done/ms.length*100):0;
-    const tasks=tasksFor(g);
-    const openTasks=tasks.filter(t=>!t.done);
-    const color=colorFor(g);
-    const steps=ms.slice(0,4).map(m=>`<div class="gmStep ${m.done?'done':''}"><span class="gmStepMark">${m.done?'✓':'·'}</span><span class="gmStepText">${escMap(m.text||'Этап без названия')}</span></div>`).join('');
-    const actionMarkup=openTasks.length?`<div class="gmCardActions"><div class="gmCardActionsHead">⚡ СЛЕДУЮЩИЕ ДЕЙСТВИЯ · ${openTasks.length}</div><div class="gmTaskList">${openTasks.slice(0,3).map(t=>`<div class="gmTask"><span class="gmTaskCheck">○</span><span style="min-width:0;overflow-wrap:anywhere;flex:1">${escMap(t.title||t.text||'Действие')}</span></div>`).join('')}${openTasks.length>3?`<div class="gmProgressMeta">и ещё ${openTasks.length-3} действий</div>`:''}</div></div>`:'';
-    const more=ms.length>4?`<div class="gmProgressMeta"><span>и ещё ${ms.length-4} этап(а)</span></div>`:'';
+    const done=ms.filter(m=>m.done).length,pct=ms.length?Math.round(done/ms.length*100):0;
+    const tasks=tasksFor(g),openTasks=tasks.filter(t=>!t.done),color=colorFor(g);
+    const steps=ms.slice(0,3).map(m=>`<div class="gmStep ${m.done?'done':''}"><span class="gmStepMark">${m.done?'✓':'·'}</span><span class="gmStepText">${escMap(m.text||'Этап без названия')}</span></div>`).join('');
+    const actionMarkup=openTasks.length?`<div class="gmCardActions"><div class="gmCardActionsHead">↗ ДЕЙСТВИЯ · ${openTasks.length}</div><div class="gmTaskList">${openTasks.slice(0,2).map(t=>`<div class="gmTask"><span class="gmTaskCheck">○</span><span style="min-width:0;overflow-wrap:anywhere;flex:1">${escMap(t.title||t.text||'Действие')}</span></div>`).join('')}${openTasks.length>2?`<div class="gmProgressMeta">+ ещё ${openTasks.length-2}</div>`:''}</div></div>`:'';
     return `<article class="gmGoalCard" style="--gm-color:${color};--gm-bg:${color}12" role="button" tabindex="0" onclick="goalMindOpenGoal('${escMap(g.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goalMindOpenGoal('${escMap(g.id)}')}">
-      <div class="gmGoalTop"><span class="gmGoalEmoji">${iconFor(g)}</span><div style="min-width:0;flex:1"><div class="gmGoalTitle">${escMap(g.title||'Цель без названия')}</div><div class="gmGoalSphere">${escMap(g.cat||'🌟 Прочее')}${g.deadline?' · до '+escMap(g.deadline):''}</div></div><span style="font-size:10px;font-weight:800;color:${color}">${pct}%</span></div>
-      <div class="gmProgress"><i style="width:${pct}%"></i></div><div class="gmProgressMeta"><span>${done}/${ms.length} этапов</span><span>${tasks.length} действий</span></div>
-      ${(steps||more)?`<div class="gmSteps">${steps}${more}</div>`:''}
-      ${actionMarkup}
-      <div style="display:flex;justify-content:flex-end;margin-top:9px"><span style="font-size:10px;color:${color};font-weight:750">Открыть цель →</span></div>
-    </article>`;
+      <div class="gmGoalTop"><span class="gmGoalEmoji">${iconFor(g)}</span><div style="min-width:0;flex:1"><div class="gmGoalTitle">${escMap(g.title||'Цель без названия')}</div><div class="gmGoalSphere">${g.deadline?'до '+escMap(g.deadline):escMap(g.cat||'Цель')}</div></div><span class="gmGoalPct">${pct}%</span></div>
+      <div class="gmProgress"><i style="width:${pct}%"></i></div><div class="gmProgressMeta"><span>${done}/${ms.length} этапов</span><span>${tasks.length} задач</span></div>
+      ${steps?`<div class="gmSteps">${steps}${ms.length>3?`<div class="gmProgressMeta">+ ещё ${ms.length-3} этапа</div>`:''}</div>`:''}${actionMarkup}
+      <div class="gmCardOpen">Открыть цель <span>↗</span></div></article>`;
   };
-  const sphereMarkup=activeCats.map((sphere,si)=>{
-    const sphereLevels=levels.map((level,li)=>{
+  const columns=activeSpheres.map((sphere,si)=>({sphere,si}));
+  const colTemplate=`112px repeat(${Math.max(columns.length,1)},minmax(238px,1fr))`;
+  const sphereHeaders=columns.map(({sphere})=>`<div class="gmMatrixSphere" style="--gm-color:${sphere.color};--gm-bg:${sphere.color}18"><span class="gmMatrixSphereIcon">${sphere.icon}</span><span class="gmMatrixSphereName">${escMap(sphere.name.replace(/^\S+\s/,''))}</span><span class="gmMatrixSphereCount">${sphere.goals.length}</span></div>`).join('');
+  const tierRows=levels.map((level,li)=>{
+    const cells=columns.map(({sphere})=>{
       const group=sphere.goals.filter(g=>(g.horizon||'annual')===level.key);
-      const countDone=group.filter(g=>{const m=g.milestones||[];return m.length>0&&m.every(x=>x.done)}).length;
-      return `<div class="gmSphereLevel" style="--gm-level:${level.color};--gm-level-bg:${level.bg}">
-        <div class="gmSphereLevelHead"><span class="gmSphereLevelIcon">${level.icon}</span><span class="gmSphereLevelName">${level.title.replace(' УРОВЕНЬ','')}</span><span class="gmLevelCount">${group.length}</span></div>
-        ${group.length?`<div class="gmGoalGrid">${group.map(goalCard).join('')}</div>`:`<div class="gmSphereEmpty">Нет целей</div>`}
-      </div>${li<2?'<div class="gmDownArrow" aria-hidden="true"><span></span></div>':''}`;
+      return `<div class="gmMatrixCell" style="--gm-level:${level.color};--gm-level-bg:${level.bg}">${group.length?`<div class="gmGoalGrid">${group.map(goalCard).join('')}</div>`:`<div class="gmCellEmpty"><span>＋</span>Пока нет целей</div>`}</div>`;
     }).join('');
-    return `<section class="gmSphereJourney" style="--gm-color:${sphere.color};--gm-bg:${sphere.color}12">
-      <header class="gmJourneyHead"><span class="gmJourneyIcon">${sphere.icon}</span><div class="gmJourneyTitle">${escMap(sphere.name.replace(/^\S+\s/,''))}</div><span class="gmJourneyCount">${sphere.goals.length} целей</span></header>
-      <div class="gmJourneyLevels">${sphereLevels}</div>
-    </section>`;
+    return `<div class="gmTierRow gmTier-${level.key}" style="grid-template-columns:${colTemplate}"><div class="gmTierLabel"><span class="gmTierIcon" style="--gm-level:${level.color};--gm-level-bg:${level.bg}">${level.icon}</span><b>${level.short}</b><small>${level.sub}</small></div>${cells}</div>${li<2?`<div class="gmArrowRow" style="grid-template-columns:112px repeat(${Math.max(columns.length,1)},minmax(238px,1fr))"><span></span>${columns.map(()=>'<div class="gmArrowCell"><i></i></div>').join('')}</div>`:''}`;
   }).join('');
   const allTasks=all.flatMap(g=>tasksFor(g).map(t=>({task:t,goal:g}))).filter(x=>!x.task.done);
-  const taskMarkup=allTasks.length?allTasks.map(x=>`<div class="gmTask"><span class="gmTaskCheck">○</span><span style="min-width:0;overflow-wrap:anywhere;flex:1">${escMap(x.task.title||x.task.text||'Действие')}</span><span style="color:${colorFor(x.goal)};font-size:9px;white-space:nowrap">${escMap(x.goal.title||'Цель')}</span></div>`).join(''):'<div class="gmNoGoals">Связанных незавершённых действий пока нет. Добавляй задачи и связывай их с целями.</div>';
-  host.innerHTML=`<div id="goalMindSvg" class="gmVertical">
-    <section class="gmMission"><div class="gmEyebrow">✦ МОЯ МИССИЯ · ГЛАВНЫЙ ОРИЕНТИР</div><div class="gmMissionText">${escMap(missionText)}</div><div class="gmMissionMeta">${all.length} активных целей · ${sphereCount} сфер жизни</div><button type="button" class="btn btnG" style="margin-top:11px;padding:6px 11px;font-size:10px" onclick="navigateTo('goals')">Изменить миссию и цели</button></section>
-    <div class="gmMapHeading"><div class="gmSectionTitle">СФЕРЫ ЖИЗНИ</div><div class="gmSectionHint">Каждая сфера ведёт сверху вниз: долгосрочно → год → месяц</div><span class="gmMapStat">${sphereCount} из ${catMeta.length}</span></div>
-    <div class="gmSphereJourneys">${sphereMarkup||'<div class="gmNoGoals">Добавь сферы в разделе «Баланс», чтобы увидеть карту.</div>'}</div>
-    <section class="gmActions"><div class="gmActionsTitle">⚡ ДЕЙСТВИЯ И СЛЕДУЮЩИЕ ШАГИ · ${allTasks.length}</div><div class="gmTaskList">${taskMarkup}</div></section>
+  const taskMarkup=allTasks.length?allTasks.map(x=>`<div class="gmTask"><span class="gmTaskCheck">○</span><span style="min-width:0;overflow-wrap:anywhere;flex:1">${escMap(x.task.title||x.task.text||'Действие')}</span><span style="color:${colorFor(x.goal)};font-size:9px;white-space:nowrap">${escMap(x.goal.title||'Цель')}</span></div>`).join(''):'<div class="gmNoGoals">Связанных незавершённых действий пока нет. Добавь задачи и свяжи их с целями.</div>';
+  host.innerHTML=`<div id="goalMindSvg" class="gmVertical gmMatrixLayout">
+    <section class="gmMission"><div class="gmEyebrow">✦ ГЛАВНЫЙ ОРИЕНТИР</div><div class="gmMissionText">${escMap(mission.statement||'Сформулируй свою миссию — главный ориентир, который объединяет все сферы жизни.')}</div><div class="gmMissionMeta">${all.length} активных целей <span>·</span> ${sphereCount} сфер жизни</div><button type="button" class="btn btnG gmMissionEdit" onclick="navigateTo('goals')">Изменить миссию</button></section>
+    <div class="gmMapCaption"><div><b>КАРТА ЖИЗНИ</b><span>Одна сфера — один путь развития</span></div><span class="gmMapStat">${sphereCount} сфер · ${all.length} целей</span></div>
+    <div class="gmMatrixScroll"><div class="gmMatrix" style="--gm-cols:${columns.length};min-width:${Math.max(350,112+columns.length*250)}px">
+      <div class="gmMatrixTop" style="grid-template-columns:${colTemplate}"><div class="gmMatrixCorner">СФЕРЫ <span>→</span></div>${sphereHeaders||'<div class="gmNoGoals">Добавь сферы в разделе «Баланс».</div>'}</div>
+      ${tierRows}
+    </div></div>
+    <section class="gmActions"><div class="gmActionsTitle">⚡ СЛЕДУЮЩИЕ ДЕЙСТВИЯ <span>${allTasks.length}</span></div><div class="gmTaskList">${taskMarkup}</div></section>
   </div>`;
   _goalMindScale=1;
   const btns=document.querySelectorAll('#goalMindPanel .goalMindTools button');if(btns[1])btns[1].textContent='100%';
