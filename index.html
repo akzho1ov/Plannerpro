@@ -13477,7 +13477,10 @@ function renderGoalMindMap(){
       ${steps?`<div class="gmSteps">${steps}${ms.length>5?`<div class="gmProgressMeta">+ ещё шагов: ${ms.length-5}</div>`:''}</div>`:''}
       <div class="gmCardOpen">Открыть цель <span>↗</span></div></article>`;
   };
-  const columns=activeSpheres.map((sphere,si)=>({sphere,si}));
+  // цели без сферы из «Баланса» не прячем: их видно отдельной колонкой
+  const orphans=all.filter(g=>!activeCats.some(c=>inSphere(g,c)));
+  const shown=orphans.length&&activeCats.length?[...activeSpheres,{name:'Без сферы',icon:'❔',color:'#f59e0b',goals:orphans,orphan:true}]:activeSpheres;
+  const columns=shown.map((sphere,si)=>({sphere,si}));
   // На широком экране все сферы помещаются в одну общую сетку без скрытых колонок.
   // Минимальная ширина задаётся контейнером, а не фиксированной шириной каждой сферы.
   const colTemplate=`repeat(${Math.max(columns.length,1)},minmax(240px,1fr))`;
@@ -13488,7 +13491,7 @@ function renderGoalMindMap(){
   const tierRows=levels.map((level,li)=>{
     const cells=columns.map(({sphere})=>{
       const group=sphere.goals.filter(g=>(g.horizon||'annual')===level.key);
-      return `<div class="gmMatrixCell" style="--gm-level:${level.color};--gm-level-bg:${level.bg}">${group.length?`<div class="gmGoalGrid">${group.map(goalCard).join('')}</div>`:`<button type="button" class="gmCellEmpty" data-sphere="${escMap(sphere.name)}" data-horizon="${level.key}" onclick="goalMindNewGoal(this.dataset.sphere,this.dataset.horizon)"><span>＋</span>Добавить цель</button>`}</div>`;
+      return `<div class="gmMatrixCell" style="--gm-level:${level.color};--gm-level-bg:${level.bg}">${group.length?`<div class="gmGoalGrid">${group.map(goalCard).join('')}</div>`:(sphere.orphan?'<div></div>':`<button type="button" class="gmCellEmpty" data-sphere="${escMap(sphere.name)}" data-horizon="${level.key}" onclick="goalMindNewGoal(this.dataset.sphere,this.dataset.horizon)"><span>＋</span>Добавить цель</button>`)}</div>`;
     }).join('');
     return `<div class="gmTierName" style="--gm-level:${level.color}">${level.title}</div><div class="gmTierRow gmTier-${level.key}" style="grid-template-columns:${colTemplate}">${cells}</div>${li<2?`<div class="gmArrowRow" style="grid-template-columns:${colTemplate}">${columns.map(()=>'<div class="gmArrowCell"><i></i></div>').join('')}</div>`:''}`;
   }).join('');
@@ -13878,7 +13881,7 @@ function openGoalModal(id){
   else{
     sel.disabled=false;
     balanceLabels.forEach(l=>{const o=document.createElement('option');o.value=l.name;o.textContent=(l.icon?l.icon+' ':'')+l.name;o.style.color=l.color||'';if(g&&g.cat===l.name)o.selected=true;sel.appendChild(o)});
-    if(g&&g.cat&&!balanceLabels.some(l=>l.name===g.cat||l.id===g.cat)){const o=document.createElement('option');o.value=g.cat;o.textContent='Старая категория · '+g.cat;o.selected=true;sel.appendChild(o);}
+    if(g&&g.cat&&!balanceLabels.some(l=>l.name===g.cat||l.id===g.cat)){const o=document.createElement('option');o.value=g.cat;o.textContent='Выбери сферу из «Баланса» (было: '+g.cat+')';o.selected=true;sel.appendChild(o);}
   }
   // Horizon
   const hzn=g?(g.horizon||'annual'):'monthly';
@@ -14192,8 +14195,27 @@ function _nlQuickAdd(rawText){
 /* ═══ Связь «цель → шаги ← задачи» ═══
    Задача с целью всегда имеет ровно один шаг в этой цели (step.taskId).
    Название, дата и галочка такого шага берутся из задачи. */
+/* Сфера цели всегда берётся из меток группы «Баланс» */
+function goalSyncSpheres(){
+  const labels=goalBalanceLabels();if(!labels.length)return;
+  const clean=s=>String(s||'').replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u,'').trim().toLowerCase();
+  const groups=[/работ|карьер|бизнес|work|career/,/здоров|спорт|health|sport/,/уч[её]б|обуч|образов|study|learn|educat/,/личн|personal/,/финанс|деньг|financ|money/,/семь|отнош|family/];
+  G.goals.forEach(g=>{
+    if(!g.cat&&!g.catId)return;
+    const v=clean(g.cat);
+    let l=labels.find(x=>x.id===g.cat||clean(x.name)===v)   // то же название
+        ||labels.find(x=>x.id===g.catId);                   // метку переименовали
+    if(!l){                                                 // старая категория: только однозначное совпадение
+      const re=groups.find(r=>r.test(v));
+      const found=re?labels.filter(x=>re.test(clean(x.name))):[];
+      if(found.length===1)l=found[0];
+    }
+    if(l){g.cat=l.name;g.catId=l.id;}
+  });
+}
 function goalSync(){
   if(!G||!Array.isArray(G.goals))return;
+  goalSyncSpheres();
   const tasks=G.tasks||[];
   const byId=new Map(tasks.map(t=>[t.id,t]));
   const norm=s=>String(s||'').trim().toLowerCase();
