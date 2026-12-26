@@ -26233,7 +26233,7 @@ function draw(quiet){
   pane.innerHTML=`<div class="nwWrap"><header class="nwMast"><div><h1>Новости</h1><div class="nwMeta">${day} · обновлено ${when(S.at)||'ещё нет'}</div></div>
     <div class="nwTools"><button data-nw="refresh" title="Обновить">${busy?'…':'↻'}</button><button data-nw="ru" class="${ruOn?'on':''}" title="Перевод на русский">RU</button><button data-nw="digest">✨ Разбор дня</button><button data-nw="notify" class="${c.notify?'on':''}" title="${c.notify?'Уведомления включены':'Включить уведомления'}">🔔</button><button data-nw="setup" title="Сервер">⚙️</button></div></header>
   <nav class="nwTabs">${CATS.map(([k,l])=>`<button data-cat="${k}" class="${cat===k?'on':''}">${l}</button>`).join('')}</nav>
-  ${setup?`<div class="nwCard" id="nwSetup">Адрес вашего сервера новостей (Cloudflare Worker):<input class="inp" type="url" placeholder="https://news.имя.workers.dev" value="${esc(c.url||'')}"><div class="nwAct"><button data-nw="save">Сохранить</button></div></div>`:''}
+  ${setup?`<div class="nwCard" id="nwSetup">Адрес вашего сервера новостей (Cloudflare Worker):<input class="inp" type="url" placeholder="https://news.имя.workers.dev" value="${esc(c.url||'')}"><div class="nwMeta">Для связи с Telegram: пароль SEND_KEY (хранится только на этом устройстве)</div><input class="inp" id="nwKey" type="password" autocomplete="off" placeholder="не короче 8 символов" value="${esc(window.tgKey?.()||'')}"><div class="nwAct"><button data-nw="save">Сохранить</button></div></div>`:''}
   ${!c.url?'<div class="nwCard">Сейчас показывается только Hacker News. Чтобы подключить остальные источники, добавьте адрес сервера в «⚙️».</div>':''}
   ${msg?`<div class="nwCard">${esc(msg)}</div>`:''}
   ${S.digest&&cat==='all'?`<details class="nwDigest"><summary>✨ Главное за день от ИИ · ${when(S.digest.at)}</summary><div class="nwText">${esc(S.digest.text)}</div><div class="nwMeta">Составлено по заголовкам, важное проверяйте по источнику.</div></details>`:''}
@@ -26273,7 +26273,7 @@ function wire(root){root.addEventListener('click',async e=>{
   else if(d.nw==='ru'){if(!c.url){setup=true;draw();return;}ruOn=!ruOn;msg='';try{localStorage.setItem('pp_news_ru',ruOn?'1':'0')}catch(_){}draw();}
   else if(d.nw==='digest')makeDigest().then(()=>{const x=pane.querySelector('.nwDigest');if(x){x.open=true;x.scrollIntoView({block:'nearest'});}});
   else if(d.nw==='setup'){setup=!setup;draw();}
-  else if(d.nw==='save'){const v=pane.querySelector('#nwSetup input').value.trim();if(v&&!/^https:\/\//.test(v)){msg='Адрес должен начинаться с https://';draw();return;}c.url=v;saveD();setup=false;S.seen=null;S.digest=null;fresh.clear();load();}
+  else if(d.nw==='save'){const v=pane.querySelector('#nwSetup input').value.trim();if(v&&!/^https:\/\//.test(v)){msg='Адрес должен начинаться с https://';draw();return;}c.url=v;window.tgSetKey?.(pane.querySelector('#nwKey')?.value.trim()||'');saveD();setup=false;S.seen=null;S.digest=null;fresh.clear();load();}
   else if(d.nw==='notify'){
     if(!c.notify){if(!('Notification' in window)){msg='Этот браузер не поддерживает уведомления.';draw();return;}
       if(await Notification.requestPermission()!=='granted'){msg='Браузер запретил уведомления. Разрешите их в настройках сайта.';draw();return;}}
@@ -26511,6 +26511,56 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest?.('#tdBox .tdAdd'))add();});
 const rd=window.renderDash;
 window.renderDash=function(){const r=rd.apply(this,arguments);draw();return r;};
+})();
+</script>
+<script>
+/* ═══ Telegram: забрать задачи из бота и передать план на ближайшие дни ═══ */
+(function(){
+const KEY='pp_tg_key';
+const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
+const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+window.tgKey=()=>get(KEY);
+window.tgSetKey=v=>{set(KEY,v);set('pp_tg_plan','');setTimeout(sync,500);};
+let ready=false,busy=false,timer=0;
+const base=()=>(G.news?.url||'').replace(/\/+$/,'');
+const call=async(path,data)=>(await fetch(base()+path,{method:'POST',body:JSON.stringify({key:get(KEY),...data})})).json();
+
+/* только названия дел: без заметок, финансов и фото */
+function plan(){
+  const days={},now=t0();
+  for(let n=0;n<4;n++){const d=new Date(now);d.setDate(d.getDate()+n);const day=dk(d);
+    days[day]=tpD().filter(t=>taskAppearsOnDate(t,day)&&!(t.repeat?(t.doneDates||[]).includes(day):t.done)).slice(0,20).map(t=>({text:t.text,time:t.time||'',repeat:!!t.repeat}));}
+  const late=tpD().filter(t=>!t.repeat&&!t.done&&t.deadline&&t.deadline<dk(now)).slice(0,15).map(t=>t.text);
+  const steps=goalsD().filter(g=>!g.archived).map(g=>{const m=(g.milestones||[]).find(x=>!x.done&&!x.taskId);return m?`${m.text} (${g.title})`:null}).filter(Boolean).slice(0,6);
+  const habits=((G[`ht_${now.getFullYear()}_${now.getMonth()}`]||{}).habits||[]).map(x=>x.name).filter(Boolean).slice(0,20);
+  return {days,late,steps,habits};
+}
+async function sendPlan(){
+  if(!ready||!base()||!get(KEY))return;
+  const body=plan(),mark=JSON.stringify(body);if(mark===get('pp_tg_plan'))return;   // без изменений не пишем: бережём лимит KV
+  try{if((await call('/plan',{plan:body})).ok)set('pp_tg_plan',mark);}catch(e){}
+}
+async function sync(){
+  if(!ready||busy||!base()||!get(KEY))return;busy=true;
+  try{
+    const d=await call('/inbox',{});
+    if(d.tasks?.length){
+      let added=0;
+      d.tasks.forEach(m=>{const id='tg-'+m.id.slice(5);if(tpD().some(t=>t.id===id))return;
+        tpD().push({id,text:m.text,deadline:m.date,done:false,time:'',labelIds:[],subtasks:[],goalId:''});added++;});
+      if(added){saveD();_refreshAllTaskViews();if(document.getElementById('tab-dash')?.classList.contains('on'))renderDash();ntToast(`Из Telegram добавлено задач: ${added}`);}
+      await syFlush(true).catch(()=>{});
+      await call('/inbox/done',{ids:d.tasks.map(t=>t.id)});
+    }
+    await sendPlan();
+  }catch(e){console.warn('[telegram]',e);}
+  busy=false;
+}
+const save=window.saveD;
+window.saveD=function(){const r=save.apply(this,arguments);if(ready){clearTimeout(timer);timer=setTimeout(sendPlan,30000);}return r;};
+const init=window.initApp;
+window.initApp=function(){const r=init.apply(this,arguments);if(!ready){ready=true;setTimeout(sync,4000);setInterval(sync,2*60e3);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();else sendPlan();});}return r;};
 })();
 </script>
 </body>
