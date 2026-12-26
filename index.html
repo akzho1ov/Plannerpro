@@ -26233,7 +26233,7 @@ function draw(quiet){
   pane.innerHTML=`<div class="nwWrap"><header class="nwMast"><div><h1>Новости</h1><div class="nwMeta">${day} · обновлено ${when(S.at)||'ещё нет'}</div></div>
     <div class="nwTools"><button data-nw="refresh" title="Обновить">${busy?'…':'↻'}</button><button data-nw="ru" class="${ruOn?'on':''}" title="Перевод на русский">RU</button><button data-nw="digest">✨ Разбор дня</button><button data-nw="notify" class="${c.notify?'on':''}" title="${c.notify?'Уведомления включены':'Включить уведомления'}">🔔</button><button data-nw="setup" title="Сервер">⚙️</button></div></header>
   <nav class="nwTabs">${CATS.map(([k,l])=>`<button data-cat="${k}" class="${cat===k?'on':''}">${l}</button>`).join('')}</nav>
-  ${setup?`<div class="nwCard" id="nwSetup">Адрес вашего сервера новостей (Cloudflare Worker):<input class="inp" type="url" placeholder="https://news.имя.workers.dev" value="${esc(c.url||'')}"><div class="nwMeta">Для связи с Telegram: пароль SEND_KEY (хранится только на этом устройстве)</div><input class="inp" id="nwKey" type="password" autocomplete="off" placeholder="не короче 8 символов" value="${esc(window.tgKey?.()||'')}"><div class="nwAct"><button data-nw="save">Сохранить</button></div></div>`:''}
+  ${setup?`<div class="nwCard" id="nwSetup">Адрес вашего сервера новостей (Cloudflare Worker):<input class="inp" type="url" placeholder="https://news.имя.workers.dev" value="${esc(c.url||'')}"><div class="nwMeta">Для связи с Telegram: пароль SEND_KEY (хранится только на этом устройстве)</div><input class="inp" id="nwKey" type="password" autocomplete="off" placeholder="не короче 8 символов" value="${esc(window.tgKey?.()||'')}"><div class="nwAct"><button data-nw="save">Сохранить</button><button data-nw="tgcheck">Проверить Telegram</button></div><div class="nwMeta" id="nwTg" role="status"></div></div>`:''}
   ${!c.url?'<div class="nwCard">Сейчас показывается только Hacker News. Чтобы подключить остальные источники, добавьте адрес сервера в «⚙️».</div>':''}
   ${msg?`<div class="nwCard">${esc(msg)}</div>`:''}
   ${S.digest&&cat==='all'?`<details class="nwDigest"><summary>✨ Главное за день от ИИ · ${when(S.digest.at)}</summary><div class="nwText">${esc(S.digest.text)}</div><div class="nwMeta">Составлено по заголовкам, важное проверяйте по источнику.</div></details>`:''}
@@ -26270,6 +26270,10 @@ function wire(root){root.addEventListener('click',async e=>{
   else if(d.task!==undefined){const i=T(readerList[d.task]);closeReader();openTaskModal(null);const t=document.getElementById('tm-text');if(t)t.value='Изучить: '+i.title;}
   else if(d.nw==='close')closeReader();
   else if(d.nw==='refresh')load();
+  else if(d.nw==='tgcheck'){
+    const url=pane.querySelector('#nwSetup input').value.trim(),key=pane.querySelector('#nwKey').value.trim();
+    c.url=url;window.tgSetKey?.(key,true);saveD();const out=pane.querySelector('#nwTg');out.textContent='Проверяю…';
+    out.textContent=await window.tgCheck();}
   else if(d.nw==='ru'){if(!c.url){setup=true;draw();return;}ruOn=!ruOn;msg='';try{localStorage.setItem('pp_news_ru',ruOn?'1':'0')}catch(_){}draw();}
   else if(d.nw==='digest')makeDigest().then(()=>{const x=pane.querySelector('.nwDigest');if(x){x.open=true;x.scrollIntoView({block:'nearest'});}});
   else if(d.nw==='setup'){setup=!setup;draw();}
@@ -26520,7 +26524,19 @@ const KEY='pp_tg_key';
 const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
 const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 window.tgKey=()=>get(KEY);
-window.tgSetKey=v=>{set(KEY,v);set('pp_tg_plan','');setTimeout(sync,500);};
+window.tgSetKey=(v,quiet)=>{set(KEY,v);set('pp_tg_plan','');if(!quiet)setTimeout(sync,500);};
+window.tgCheck=async()=>{
+  if(!/^https:\/\//.test(base()))return '❌ Не указан адрес сервера (начинается с https://).';
+  if(!get(KEY))return '❌ Не введён пароль SEND_KEY.';
+  if(!ready)return '❌ Данные ещё не загружены. Войдите в аккаунт и подождите несколько секунд.';
+  try{
+    const d=await call('/inbox',{});
+    if(d.error)return '❌ Сервер ответил: '+d.error;
+    if(!d.tasks)return '❌ На сервере старый код. Замените его новым news-worker.js и нажмите Deploy.';
+    const n=d.tasks.length;await sync();
+    return n?`✅ Получено из Telegram: ${n}. Задачи добавлены в раздел «Задачи».`:'✅ Связь есть, новых задач на сервере нет. Напишите боту и проверьте через минуту.';
+  }catch(e){return '❌ Сервер не отвечает. Проверьте адрес и что новый код задеплоен. ('+e.message+')';}
+};
 let ready=false,busy=false,timer=0;
 const base=()=>(G.news?.url||'').replace(/\/+$/,'');
 const call=async(path,data)=>(await fetch(base()+path,{method:'POST',body:JSON.stringify({key:get(KEY),...data})})).json();
