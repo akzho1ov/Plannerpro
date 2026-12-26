@@ -14012,7 +14012,7 @@ function _toggleGoalPanel(btn,panelId){
   btn.style.color=open?'var(--muted)':'var(--p)';
 }
 
-async function delGoal(id){if(!await appConfirm('Удалить цель?'))return;const i=goalsD().findIndex(x=>x.id===id);if(i>=0){goalsD().splice(i,1);tpD().forEach(t=>{if(t.goalId===id)t.goalId='';});saveD();renderGoals();_refreshAllTaskViews()}}
+async function delGoal(id){if(!await appConfirm('Удалить цель?'))return;const i=goalsD().findIndex(x=>x.id===id);if(i>=0){goalsD().splice(i,1);tpD().forEach(t=>{if(t.goalId===id)t.goalId='';});(G.notes||[]).forEach(n=>{n.links=(n.links||[]).filter(l=>!(l.t==='goal'&&l.id===id))});saveD();renderGoals();_refreshAllTaskViews()}}
 function toggleMs(gid,idx,c){
   const g=goalsD().find(x=>x.id===gid);
   if(g&&g.milestones&&g.milestones[idx]){
@@ -23737,16 +23737,18 @@ function rwEngine(){
   // 1) automatic points from the app's tasks & habits
   if(cfg.auto){
     let nT=0,nH=0;
-    try{tpD().forEach(t=>{if(!taskAppearsOnDate(t,today))return;const dn=t.repeat?((t.doneDates||[]).includes(today)):t.done;if(dn)nT++;});}catch(e){}
+    try{tpD().forEach(t=>{const dn=t.repeat?(t.doneDates||[]).includes(today):(t.done&&t.completedOn===today);if(dn)nT++;});}catch(e){}
+    let nS=0,nG=0;
+    goalsD().forEach(g=>{(g.milestones||[]).forEach(m=>{if(!m.taskId&&m.done&&m.completedOn===today)nS++;});if(g._achievedAt===today)nG++;});
     try{const n=t0();const m=G[`ht_${n.getFullYear()}_${n.getMonth()}`];if(m&&m.habits)m.habits.forEach((h,hi)=>{if(m.checks&&(m.checks[`${hi}_${n.getDate()}`]||m.checks[`${hi}_${today}`]))nH++;});}catch(e){}
-    const target=Math.round((nT*cfg.autoTaskPts+nH*cfg.autoHabitPts)*mult);
+    const target=Math.round(((nT+nS)*cfg.autoTaskPts+nH*cfg.autoHabitPts+nG*50)*mult);
     const a=(d.auto&&d.auto.date===today)?d.auto:(d.auto={date:today,earned:0,t:0,h:0});
-    if(a.earned!==target||a.t!==nT||a.h!==nH){
+    if(a.earned!==target||a.t!==nT+nS||a.h!==nH){
       const diff=target-a.earned;
       d.pts=Math.max(0,d.pts+diff);d.totalEarned=Math.max(0,d.totalEarned+diff);
-      a.earned=target;a.t=nT;a.h=nH;
+      a.earned=target;a.t=nT+nS;a.h=nH;
       const i=d.history.findIndex(e=>e.auto&&e.date===today);if(i>=0)d.history.splice(i,1);
-      if(target>0)d.history.unshift({date:today,name:`Авто: задачи ${nT} · привычки ${nH}`,pts:target,auto:true});
+      if(target>0)d.history.unshift({date:today,name:`Авто: задачи ${nT} · шаги ${nS} · привычки ${nH}${nG?' · цели '+nG:''}`,pts:target,auto:true});
       ch=true;
     }
   }
@@ -26480,6 +26482,137 @@ const typing=el=>el&&el.matches?.('input:not([type=checkbox]):not([type=radio]),
 document.addEventListener('focusin',e=>document.body.classList.toggle('m-typing',!!typing(e.target)));
 document.addEventListener('focusout',()=>setTimeout(()=>document.body.classList.toggle('m-typing',!!typing(document.activeElement)),50));
 mark();
+})();
+</script>
+<style id="goal-links">
+.glBox{margin-top:8px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--text2)}
+.glWarn{color:#f59e0b;font-weight:600}
+.glChips{display:flex;flex-wrap:wrap;gap:6px}
+.glChips button,.glNext button{border:1px solid var(--border);background:none;color:var(--text);border-radius:20px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
+.glNext{margin:12px 0;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--card)}
+.glNext h3{margin:0 0 8px;font-size:14px;color:var(--text)}
+.glRow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--border);font-size:13px;color:var(--text)}
+.glRow>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.glRow small{display:block;color:var(--muted);font-size:11px}
+#glHabits{margin:12px 0}
+#glHabits label{display:inline-flex;align-items:center;gap:6px;margin:4px 12px 4px 0;font-size:13px;color:var(--text)}
+</style>
+<script>
+/* ═══ Сквозные связки: задачи и шаги → баллы; цель ↔ привычки и заметки; цель → главная ═══ */
+(function(){
+let ready=false,busy=false;
+const today=()=>dk(t0());
+const monthHabits=()=>{const n=t0();return G[`ht_${n.getFullYear()}_${n.getMonth()}`]||{habits:[],checks:{}};};
+
+/* дата выполнения: ставится в момент галочки и снимается вместе с ней */
+function stampDone(){
+  const first=!G._doneInit,day=today();
+  const stamp=(x,old)=>{ if(x.done){if(x.completedOn===undefined)x.completedOn=first?old:day;} else delete x.completedOn; };
+  (G.tasks||[]).forEach(t=>{if(!t.repeat)stamp(t,t.deadline||'')});
+  (G.goals||[]).forEach(g=>(g.milestones||[]).forEach(m=>{if(!m.taskId)stamp(m,'')}));
+  G._doneInit=true;
+}
+/* баллы начисляются сразу, а не только при открытии «Наград» */
+function rewards(){
+  if(!ready||busy)return;busy=true;
+  try{rwCheckReset();rwEngine();}catch(e){console.warn('[rewards]',e);}
+  busy=false;
+}
+const save=window.saveD;
+window.saveD=function(){
+  if(ready){try{goalSync();stampDone();}catch(e){console.warn(e);}}
+  const r=save.apply(this,arguments);rewards();return r;
+};
+const init=window.initApp;
+window.initApp=function(){
+  try{goalSync();stampDone();}catch(e){console.warn(e);}
+  ready=true;const r=init.apply(this,arguments);
+  // один раз включаем авто-баллы; потом настройка остаётся за пользователем
+  try{if(!rwD().autoLinked){rwCfg().auto=true;rwD().autoLinked=true;saveD();}}catch(e){console.warn(e);}
+  rewards();return r;
+};
+
+/* ── карточка цели: предупреждения, привычки, заметки ── */
+function goalInfo(g){
+  const box=[];
+  const ms=g.milestones||[],openSteps=ms.filter(m=>!m.done);
+  if(!ms.length)box.push('<div class="glWarn">Нет ни одного шага. Добавь первый, чтобы цель двигалась.</div>');
+  else if(!openSteps.length)box.push('<div class="glWarn">Все шаги выполнены. Отметь цель достигнутой.</div>');
+  const late=openSteps.filter(m=>m.deadline&&m.deadline<today()).length;
+  if(late)box.push(`<div class="glWarn">Просрочено шагов: ${late}</div>`);
+  const h=monthHabits(),day=t0().getDate();
+  (g.habits||[]).forEach(name=>{
+    const i=(h.habits||[]).findIndex(x=>x.name===name);if(i<0)return;
+    let n=0;for(let d=1;d<=day;d++)if(h.checks&&h.checks[`${i}_${d}`])n++;
+    box.push(`<div>🔥 ${esc(name)}: ${n} из ${day} дн. в этом месяце</div>`);
+  });
+  const notes=(G.notes||[]).filter(n=>(n.links||[]).some(l=>l.t==='goal'&&l.id===g.id));
+  box.push(`<div class="glChips">${notes.map(n=>`<button type="button" data-gl-note="${esc(n.id)}">📝 ${esc(n.title||'Без названия')}</button>`).join('')}<button type="button" data-gl-new="${esc(g.id)}">＋ Заметка к цели</button></div>`);
+  return `<div class="glBox">${box.join('')}</div>`;
+}
+const rg=window.renderGoals;
+window.renderGoals=function(){
+  const r=rg.apply(this,arguments);
+  document.querySelectorAll('#tab-goals [onclick^="goalAddTask("]').forEach(btn=>{
+    const id=btn.getAttribute('onclick').split("'")[1],g=goalsD().find(x=>x.id===id);
+    if(!g||btn.previousElementSibling?.classList.contains('glBox'))return;
+    btn.insertAdjacentHTML('beforebegin',goalInfo(g));
+  });
+  return r;
+};
+
+/* ── главная: следующий шаг по каждой цели ── */
+function nextSteps(){
+  const pane=document.getElementById('tab-dash');if(!pane)return;
+  let el=document.getElementById('glNext');
+  const rank={monthly:0,annual:1,longterm:2};
+  const rows=goalsD().filter(g=>!g.archived).sort((a,b)=>(rank[a.horizon]??1)-(rank[b.horizon]??1)).slice(0,5).map(g=>{
+    const ms=g.milestones||[];
+    const open=ms.map((m,i)=>[m,i]).filter(([m])=>!m.done).sort((a,b)=>(a[0].deadline||'9').localeCompare(b[0].deadline||'9'))[0];
+    return `<div class="glRow"><span>${esc(open?open[0].text:(ms.length?'Все шаги выполнены':'Нет шагов'))}<small>🎯 ${esc(g.title)}${open&&open[0].deadline?' · до '+open[0].deadline.split('-').reverse().join('.'):''}</small></span>`
+      +(open?`<button type="button" data-gl-done="${esc(g.id)}" data-i="${open[1]}">✓ Готово</button>`:`<button type="button" data-gl-open="${esc(g.id)}">Открыть</button>`)+'</div>';
+  });
+  if(!rows.length){el?.remove();return;}
+  if(!el){el=document.createElement('section');el.id='glNext';el.className='glNext';const head=pane.querySelector('.db-header');head?head.after(el):pane.prepend(el);}
+  el.innerHTML='<h3>Следующие шаги к целям</h3>'+rows.join('');
+}
+const rd=window.renderDash;
+window.renderDash=function(){const r=rd.apply(this,arguments);nextSteps();return r;};
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-gl-note],[data-gl-new],[data-gl-done],[data-gl-open]');if(!b)return;
+  e.stopPropagation();const d=b.dataset;
+  if(d.glDone){toggleMs(d.glDone,+d.i,true);renderDash();}
+  else if(d.glOpen)openGoalModal(d.glOpen);
+  else if(d.glNote){_ntId=d.glNote;_ntMob=true;_ntTrashView=false;navigateTo('notes');renderNotes();}
+  else{
+    const g=goalsD().find(x=>x.id===d.glNew);if(!g)return;
+    navigateTo('notes');_ntTrashView=false;ntNew();
+    const n=ntCur();if(n){n.title=g.title;n.links=[{t:'goal',id:g.id}];saveD();renderNotes();}
+  }
+},true);
+
+/* ── окно цели: выбор привычек, которые ведут к цели ── */
+const om=window.openGoalModal;
+window.openGoalModal=function(id){
+  const r=om.apply(this,arguments);
+  const anchor=document.getElementById('goalCatInp');if(!anchor)return r;
+  let box=document.getElementById('glHabits');
+  if(!box){box=document.createElement('div');box.id='glHabits';(anchor.closest('.fg,.field')||anchor).after(box);}
+  const chosen=goalsD().find(x=>x.id===id)?.habits||[];
+  const names=[...new Set([...(monthHabits().habits||[]).map(h=>h.name).filter(Boolean),...chosen])];
+  box.innerHTML=names.length?'<div class="mgpTitle">Привычки для этой цели</div>'+names.map(n=>`<label><input type="checkbox" value="${esc(n)}"${chosen.includes(n)?' checked':''}>${esc(n)}</label>`).join(''):'';
+  return r;
+};
+const sg=window.saveGoal;
+window.saveGoal=async function(){
+  const picked=[...document.querySelectorAll('#glHabits input:checked')].map(i=>i.value);
+  const editing=goalEditId,before=new Set(goalsD().map(g=>g.id));
+  const r=await sg.apply(this,arguments);
+  const g=goalsD().find(x=>editing?x.id===editing:!before.has(x.id));
+  if(g){g.habits=picked;saveD();renderGoals();}
+  return r;
+};
 })();
 </script>
 </body>
