@@ -26379,6 +26379,109 @@ window.ntRenderEditor=function(){
 };
 })();
 </script>
+<style id="mobile-app">
+#mBar,#mSheet,#mShade{display:none}
+@media(max-width:700px){
+  /* вместо бокового меню — нижние кнопки */
+  #appSidebar,#sidebarBackdrop,#mobileNav,.mobileSidebarToggle,#quickAddBtn,.ntFab{display:none!important}
+  #mBar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:600;background:var(--card);border-top:1px solid var(--border);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+  #mBar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;border:0;background:none;color:var(--muted);font:600 11px var(--font-body);border-radius:12px;cursor:pointer}
+  #mBar button b{font-size:20px;line-height:1;font-weight:400}
+  #mBar button.on{color:var(--text);background:rgba(155,143,245,.18)}
+  #mBar .mAdd b{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#7c68ee,#a78cf8);color:#fff;font-size:28px;margin-top:-18px;box-shadow:0 4px 16px rgba(124,104,238,.5)}
+  body.m-typing #mBar{display:none}
+  #mShade.open{display:block;position:fixed;inset:0;z-index:690;background:rgba(0,0,0,.55)}
+  #mSheet.open{display:block;position:fixed;left:0;right:0;bottom:0;z-index:700;max-height:80dvh;overflow-y:auto;background:var(--card);border-radius:22px 22px 0 0;border-top:1px solid var(--border);padding:10px 14px calc(20px + env(safe-area-inset-bottom,0px))}
+  .mGrab{width:40px;height:4px;border-radius:4px;background:var(--border);margin:0 auto 12px}
+  .mTitle{font-weight:800;font-size:15px;margin-bottom:10px;color:var(--text)}
+  .mGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .mGrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:78px;padding:8px 4px;border:1px solid var(--border);border-radius:14px;background:none;color:var(--text);font:600 12px var(--font-body);cursor:pointer;text-align:center}
+  .mGrid button b{font-size:22px;font-weight:400}
+  .mGrid button.on{border-color:#9b8ff5;background:rgba(155,143,245,.18)}
+
+  html,body{overflow-x:hidden}
+  .pane{padding:12px 10px calc(96px + env(safe-area-inset-bottom,0px))!important}
+  input,select,textarea{font-size:16px!important}          /* iPhone не приближает экран при вводе */
+  .btn{min-height:40px}
+  .paneHeadActions{flex-wrap:wrap}
+
+  /* карта целей: листаем сферы свайпом, по одной на экран */
+  .gmMatrixScroll{scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+  .gmMatrix{min-width:calc(var(--gm-cols) * 78vw)!important;width:calc(var(--gm-cols) * 78vw)!important}
+  .gmMatrixSphere,.gmMatrixCell{scroll-snap-align:start}
+  button.gmStep{min-height:34px}
+  .gmTierName{left:0}
+
+  /* заметки: сначала дерево на весь экран, затем заметка */
+  .ntSide{padding:0!important}
+  .ntList{max-height:none!important;overflow:visible!important}
+  .ntRow{min-height:44px;font-size:15px}
+  .ntTreeBar button{height:44px}
+  .ntRowBtn{width:36px;height:36px;opacity:1}
+  .ntWrap:not(.ntFocus) .ntTb{flex-wrap:nowrap;overflow-x:auto}
+  .ntMenu{left:8px!important;right:8px;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+  .ntMenu button{min-height:44px;font-size:15px}
+}
+</style>
+<nav id="mBar" aria-label="Главное меню">
+  <button type="button" data-go="dash"><b>🏠</b>Главная</button>
+  <button type="button" data-go="tasks"><b>✅</b>Задачи</button>
+  <button type="button" class="mAdd" data-sheet="add" aria-label="Добавить"><b>＋</b></button>
+  <button type="button" data-go="goals"><b>🎯</b>Цели</button>
+  <button type="button" data-sheet="more"><b>☰</b>Ещё</button>
+</nav>
+<div id="mShade"></div>
+<div id="mSheet" role="dialog"></div>
+<script>
+/* ═══ Мобильная навигация: нижние кнопки и выезжающее меню ═══ */
+(function(){
+const $=id=>document.getElementById(id),bar=$('mBar'),sheet=$('mSheet'),shade=$('mShade');
+const current=()=>document.querySelector('.pane.on')?.id.replace('tab-','')||'dash';
+const close=()=>{sheet.classList.remove('open');shade.classList.remove('open')};
+function mark(){
+  const t=current(),main=['dash','tasks','goals'];
+  bar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.go===t||(b.dataset.sheet==='more'&&!main.includes(t))));
+}
+function sections(){
+  const list=[];
+  if(typeof MOB_GROUPS==='object')Object.values(MOB_GROUPS).forEach(g=>g.items.forEach(i=>list.push([i.tab,i.icon,i.label])));
+  list.push(['goalmap','🧠','Карта целей'],['finance','💰','Финансы'],['planner','🗓️','Планер']);
+  // всё остальное, что есть в боковом меню компьютера
+  document.querySelectorAll('#hNav [data-tab]').forEach(el=>list.push([el.dataset.tab,el.querySelector('.navDropIcon')?.textContent.trim()||'▫️',(el.querySelector('.navDropLabel')||el).textContent.trim()]));
+  const seen=new Set(['dash','tasks','goals']);
+  return list.filter(([t])=>!seen.has(t)&&seen.add(t)&&$('tab-'+t));
+}
+const ADD=[['task','✅','Задача'],['goal','🎯','Цель'],['note','📝','Заметка']];
+const EXTRA=[['search','🔎','Поиск'],['guide','❔','Инструкция'],['logout','🚪','Выйти']];
+const actions={
+  task:()=>openTaskModal(null),goal:()=>openGoalModal(null),
+  note:()=>{navigateTo('notes');ntNew()},
+  search:()=>openCmdPalette(),guide:()=>openGuideModal(),logout:()=>showUserMenu()
+};
+const tile=(attr,[key,icon,label],on)=>`<button type="button" ${attr}="${key}" class="${on?'on':''}"><b>${icon}</b>${esc(label)}</button>`;
+function openSheet(kind){
+  sheet.innerHTML='<div class="mGrab"></div>'+(kind==='add'
+    ?`<div class="mTitle">Добавить</div><div class="mGrid">${ADD.map(a=>tile('data-act',a)).join('')}</div>`
+    :`<div class="mTitle">Все разделы</div><div class="mGrid">${sections().map(s=>tile('data-go',s,s[0]===current())).join('')}${EXTRA.map(a=>tile('data-act',a)).join('')}</div>`);
+  sheet.classList.add('open');shade.classList.add('open');
+}
+function go(tab){close();navigateTo(tab);window.scrollTo(0,0);}
+[bar,sheet].forEach(root=>root.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.sheet){sheet.classList.contains('open')?close():openSheet(b.dataset.sheet);}
+  else if(b.dataset.go){if(b.dataset.go==='notes'){_ntMob=false;}go(b.dataset.go);}
+  else if(b.dataset.act){close();actions[b.dataset.act]?.();}
+}));
+shade.addEventListener('click',close);
+// подсветка текущего раздела, откуда бы его ни открыли
+new MutationObserver(mark).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+// пока открыта клавиатура, кнопки не закрывают текст
+const typing=el=>el&&el.matches?.('input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable="true"]');
+document.addEventListener('focusin',e=>document.body.classList.toggle('m-typing',!!typing(e.target)));
+document.addEventListener('focusout',()=>setTimeout(()=>document.body.classList.toggle('m-typing',!!typing(document.activeElement)),50));
+mark();
+})();
+</script>
 </body>
 </html>
 
