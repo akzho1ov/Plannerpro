@@ -14181,16 +14181,6 @@ function _nlParse(text){
   return result.deadline?result:null;
 }
 
-function _nlQuickAdd(rawText){
-  const parsed=_nlParse(rawText);
-  if(!parsed){openTaskModal(null);setTimeout(()=>{const el=document.getElementById('tm-text');if(el){el.value=rawText;el.dispatchEvent(new Event('input'));}},100);return;}
-  const task={id:'t'+Date.now(),text:parsed.cleanText||rawText,deadline:parsed.deadline,deadlineTime:parsed.time||null,done:false,labelId:'',labelIds:[],subtasks:[],notes:'',repeat:null,goalId:''};
-  tpD().push(task);saveD();_refreshAllTaskViews();
-  const toast=document.createElement('div');
-  toast.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;background:var(--card);border:1px solid rgba(155,143,245,.5);border-radius:16px;padding:12px 18px;box-shadow:var(--shadow3);animation:slideUp .3s var(--ease);display:flex;align-items:center;gap:12px;max-width:440px';
-  toast.innerHTML=`<span style="font-size:16px">✅</span><span style="font-size:12px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">«${esc((parsed.cleanText||rawText).slice(0,36))}» — ${parsed.deadline}${parsed.time?' в '+parsed.time:''}</span><span style="font-size:11px;color:var(--p);font-weight:700;flex-shrink:0;white-space:nowrap">Создано!</span>`;
-  document.body.appendChild(toast);setTimeout(()=>toast.remove(),3500);
-}
 
 /* ═══ Связь «цель → шаги ← задачи» ═══
    Задача с целью всегда имеет ровно один шаг в этой цели (step.taskId).
@@ -14268,49 +14258,6 @@ function _getMonthGoal(){
   return goalsD()[0]||null;
 }
 
-function renderJournal(){
-  const list=document.getElementById('journalList');if(!list)return;
-  list.innerHTML='';
-  const entries=[...journalD()].sort((a,b)=>b.date.localeCompare(a.date));
-  if(!entries.length){
-    list.innerHTML=`<div class="card" style="padding:28px;text-align:center;color:var(--text2);font-size:13px;border:1.5px dashed var(--border2)">
-      <div style="font-size:32px;margin-bottom:12px">📓</div>
-      <div style="font-weight:600;margin-bottom:6px">Начни вести дневник</div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:16px">Мощный инструмент роста и самопознания</div>
-      <button class="btn btnP" onclick="openJournalModal()">+ Первая запись</button>
-    </div>`;
-    return;
-  }
-  const questions=jQuestionsD();
-  entries.slice(0,20).forEach(e=>{
-    const el=document.createElement('div');el.className='jEntry';
-    // Build answers display
-    let answersHtml='';
-    if(e.answers){
-      questions.forEach((q,i)=>{
-        const a=e.answers[i]||'';
-        if(a)answersHtml+=`<div style="margin-bottom:8px"><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:3px">${esc(q)}</div><div style="font-size:12.5px;color:var(--text2);line-height:1.65;white-space:pre-line">${esc(a)}</div></div>`;
-      });
-    } else {
-      // legacy format
-      if(e.text)answersHtml+=`<div style="font-size:13px;color:var(--text);margin-bottom:8px;line-height:1.65">${esc(e.text)}</div>`;
-      if(e.gratitude)answersHtml+=`<div style="margin-bottom:8px"><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--green);margin-bottom:3px">🙏 Благодарность</div><div style="font-size:12px;color:var(--text2);white-space:pre-line;line-height:1.6">${esc(e.gratitude)}</div></div>`;
-      if(e.learned)answersHtml+=`<div><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--cyan);margin-bottom:3px">💡 Урок дня</div><div style="font-size:12px;color:var(--text2);line-height:1.6">${esc(e.learned)}</div></div>`;
-    }
-    el.innerHTML=`<div class="jEntHead">
-      <div style="display:flex;align-items:center;gap:8px">
-        <span style="font-size:22px">${e.mood||'📓'}</span>
-        <div><div class="jEntDate">${e.date}</div></div>
-      </div>
-      <div style="display:flex;gap:6px;flex-shrink:0">
-        <button class="btn btnG" style="font-size:10px;padding:4px 10px" onclick="openJournalModal('${e.id}')">✏️</button>
-        <button class="jEntDel" onclick="delJEntry('${e.id}')">×</button>
-      </div>
-    </div>
-    ${answersHtml}`;
-    list.appendChild(el);
-  });
-}
 
 // Journal questions data
 const J_DEFAULT_QUESTIONS=[
@@ -14345,21 +14292,6 @@ function selMood(m){
   jMoodSel=m;
   document.querySelectorAll('.moodBtn').forEach(b=>b.classList.toggle('sel',b.dataset.m===m));
 }
-function saveJEntry(){
-  const questions=jQuestionsD();
-  const answers=questions.map((_,i)=>document.getElementById('jQ-'+i)?.value||'');
-  const entry={
-    id:_jEditId||uid(),
-    date:document.getElementById('jDateInp').value||dk(t0()),
-    mood:jMoodSel,
-    answers
-  };
-  if(_jEditId){
-    const idx=journalD().findIndex(x=>x.id===_jEditId);
-    if(idx>=0)journalD()[idx]=entry;else journalD().push(entry);
-  } else {journalD().push(entry);}
-  saveD();closeJournalModal();renderJournal();
-}
 async function jDeleteEntry(){
   if(!_jEditId||!await appConfirm('Удалить запись?'))return;
   const idx=journalD().findIndex(x=>x.id===_jEditId);
@@ -14367,8 +14299,6 @@ async function jDeleteEntry(){
   closeJournalModal();renderJournal();
 }
 // Keep old name working
-function addJEntry(){saveJEntry();}
-function delJEntry(id){const i=journalD().findIndex(x=>x.id===id);if(i>=0){journalD().splice(i,1);saveD();renderJournal()}}
 
 // Journal questions editor
 function openJournalQuestionsEditor(){
@@ -18690,44 +18620,6 @@ function openCmdPalette(){
   setTimeout(()=>document.getElementById('cmdInput').focus(),50);
 }
 function closeCmdPalette(){document.getElementById('cmdOverlay').classList.remove('open');}
-function renderCmdList(q){
-  const q2=q.toLowerCase();
-  const list=document.getElementById('cmdList');
-  // NL quick-add: if query looks like a task (longer than 3 chars, not matching nav items)
-  const nlParsed=q.length>3?_nlParse(q):null;
-  const items=CMD_ITEMS.filter(i=>!q2||i.label.toLowerCase().includes(q2));
-  _cmdIdx=0;
-  let html='';
-  // Show NL quick-add at top if date detected
-  if(nlParsed){
-    html+=`<div class="cmdGroup">⌨️ Быстрое создание задачи</div>
-    <div class="cmdItem active" data-idx="nl" onclick="closeCmdPalette();_nlQuickAdd(${JSON.stringify(q)})">
-      <div class="cmdItemIcon">✅</div>
-      <div class="cmdItemText">
-        <div style="font-weight:700">${esc(nlParsed.cleanText||q)}</div>
-        <div style="font-size:10px;color:var(--p);margin-top:2px">📅 ${nlParsed.deadline}${nlParsed.time?' · ⏰ '+nlParsed.time:''} — нажми Enter для создания</div>
-      </div>
-    </div>`;
-    _cmdIdx=0;
-  } else if(q.length>2&&!items.length){
-    // No date but long text — offer to open task modal
-    html+=`<div class="cmdGroup">⌨️ Создать задачу</div>
-    <div class="cmdItem active" data-idx="nl" onclick="closeCmdPalette();_nlQuickAdd(${JSON.stringify(q)})">
-      <div class="cmdItemIcon">✅</div>
-      <div class="cmdItemText">Создать задачу: <strong>${esc(q.slice(0,40))}</strong></div>
-    </div>`;
-  }
-  if(items.length){
-    html+=`<div class="cmdGroup">Разделы и действия</div>`+items.map((it,i)=>`
-    <div class="cmdItem${!nlParsed&&i===0?' active':''}" data-idx="${i}" onclick="cmdExec(${CMD_ITEMS.indexOf(it)})">
-      <div class="cmdItemIcon">${it.icon}</div>
-      <div class="cmdItemText">${it.label}</div>
-      ${it.shortcut?`<div class="cmdItemShortcut">${it.shortcut}</div>`:''}
-    </div>`).join('');
-  }
-  if(!html){html=`<div class="cmdEmpty">Ничего не найдено · начни вводить текст задачи</div>`;}
-  list.innerHTML=html;
-}
 function cmdFilter(){renderCmdList(document.getElementById('cmdInput').value);}
 function cmdKeyNav(e){
   const items=document.querySelectorAll('.cmdItem');
@@ -18913,51 +18805,6 @@ function princD(){
 let _princEditId=null;
 let _princActiveCat=null;
 
-function princRenderList(){
-  const el=document.getElementById('princList');if(!el)return;
-  const all=princD();
-  // Update count
-  const countEl=document.getElementById('princCount');
-  if(countEl)countEl.textContent=all.length;
-
-  // Category chips
-  const catFilterEl=document.getElementById('princCatFilter');
-  if(catFilterEl){
-    const cats=[...new Set(all.map(p=>p.cat||'Общие'))].sort();
-    catFilterEl.innerHTML=`<span class="princCatChip${!_princActiveCat?' on':''}" onclick="_princActiveCat=null;princRenderList()">Все (${all.length})</span>`
-      +cats.map(c=>{
-        const cnt=all.filter(p=>(p.cat||'Общие')===c).length;
-        return `<span class="princCatChip${_princActiveCat===c?' on':''}" onclick="_princActiveCat='${esc(c)}';princRenderList()">${esc(c)} <span style="opacity:.6">${cnt}</span></span>`;
-      }).join('');
-  }
-
-  const search=(document.getElementById('princSearch')?.value||'').toLowerCase();
-  let list=all;
-  if(_princActiveCat)list=list.filter(p=>(p.cat||'Общие')===_princActiveCat);
-  if(search)list=list.filter(p=>p.text.toLowerCase().includes(search)||(p.cat||'').toLowerCase().includes(search));
-
-  if(!list.length){
-    el.innerHTML=`<div style="text-align:center;padding:40px;color:var(--muted)">
-      <div style="font-size:36px;margin-bottom:12px">⚡</div>
-      <div style="font-weight:600;margin-bottom:6px">${search?'Ничего не найдено':'Нет принципов'}</div>
-      ${!search?`<button class="btn btnO" style="margin-top:8px" onclick="princOpenModal(null)">+ Первый принцип</button>`:''}
-    </div>`;
-    return;
-  }
-
-  // Numbered cards in a responsive grid
-  const html=`<div class="princGrid">${list.map((p,i)=>{
-    const globalIdx=all.indexOf(p)+1;
-    const catColor={'Дисциплина':'var(--blue)','Мышление':'var(--purple)','Действие':'var(--gold)','Финансы':'var(--green)','Отношения':'var(--pink)','Честь':'var(--cyan)','Духовность':'var(--orange)'}[p.cat]||'var(--muted)';
-    return `<div class="princCard" onclick="princOpenModal('${p.id}')" style="border-left:3px solid ${catColor}22;padding-left:14px">
-      <div class="princNum">№${globalIdx}</div>
-      <div class="princIcon">${esc(p.icon||'⚡')}</div>
-      <div class="princText">${esc(p.text)}</div>
-      ${p.cat?`<div class="princCat" style="background:${catColor}18;color:${catColor}">${esc(p.cat)}</div>`:''}
-    </div>`;
-  }).join('')}</div>`;
-  el.innerHTML=html;
-}
 
 function princOpenModal(id){
   _princEditId=id||null;
@@ -19151,55 +18998,11 @@ function kzOpenModal(id){
   document.getElementById('kzModal').style.display='flex';
 }
 function kzCloseModal(){document.getElementById('kzModal').style.display='none';}
-function kzSave(){
-  const score=parseInt(document.getElementById('kz-score').value)||7;
-  const questions=kzD().questions;
-  const answers=questions.map((_,i)=>document.getElementById('kz-q-'+i)?.value||'');
-  const entry={
-    id:_kzEditId||uid(),
-    date:document.getElementById('kz-date').value||dk(t0()),
-    score,answers
-  };
-  if(_kzEditId){
-    const idx=kzD().entries.findIndex(x=>x.id===_kzEditId);
-    if(idx>=0)kzD().entries[idx]=entry;else kzD().entries.push(entry);
-  } else {kzD().entries.push(entry);}
-  saveD();kzCloseModal();kzRenderList();
-}
 async function kzDelete(){
   if(!_kzEditId||!await appConfirm('Удалить запись?'))return;
   const idx=kzD().entries.findIndex(x=>x.id===_kzEditId);
   if(idx>=0){kzD().entries.splice(idx,1);saveD();}
   kzCloseModal();kzRenderList();
-}
-function kzRenderList(){
-  const el=document.getElementById('kzList');if(!el)return;
-  const entries=[...kzD().entries].sort((a,b)=>b.date.localeCompare(a.date));
-  if(!entries.length){
-    el.innerHTML=`<div style="text-align:center;padding:40px;color:var(--text2)">
-      <div style="font-size:32px;margin-bottom:12px">🧠</div>
-      <div style="font-weight:600;margin-bottom:6px">Начни Кайдзен-дневник</div>
-      <div style="color:var(--muted);font-size:12px;margin-bottom:16px">1% улучшений каждый день = 37× рост за год</div>
-      <button class="btn btnB" onclick="kzOpenModal(null)">+ Первая запись</button>
-    </div>`;
-    return;
-  }
-  const questions=kzD().questions;
-  el.innerHTML=entries.map(e=>{
-    const pct=(e.score/10)*100;
-    const col=e.score>=8?'var(--green)':e.score>=5?'var(--gold)':'var(--red)';
-    return`<div class="kzEntry">
-      <div class="kzEntHead">
-        <div style="font-size:22px;font-weight:800;color:${col};font-family:var(--font-display)">${e.score}<span style="font-size:12px;color:var(--muted)">/10</span></div>
-        <div style="flex:1">
-          <div class="kzDate">${e.date}</div>
-          <div class="kzScoreBar"><div class="kzScoreFill" style="width:${pct}%;background:${col}"></div></div>
-        </div>
-        <button class="btn btnG" style="font-size:10px;padding:3px 8px" onclick="kzOpenModal('${e.id}')">✏️</button>
-      </div>
-      ${(e.answers||[]).map((a,i)=>a?`<div class="kzQ"><div class="kzQLbl">${esc(questions[i]||'Вопрос '+(i+1))}</div><div class="kzQVal">${esc(a)}</div></div>`:'').join('')}
-    </div>`;
-  }).join('');
 }
 function kzOpenQuestions(){
   kzRenderQList();
@@ -20375,206 +20178,6 @@ function updateSleepQualityDisplay(){
   if(el){el.textContent=sleepQLabel(v);el.style.color=sleepQColor(v);}
 }
 
-function renderSleepTracker(){
-  var root=document.getElementById('sleepTrackerRoot');if(!root)return;
-  var entries=[...sleepEntries()].sort(function(a,b){return a.date.localeCompare(b.date);});
-  var today=dk(t0());
-  var todayEntry=entries.find(function(e){return e.date===today;});
-
-  var last30=entries.filter(function(e){var d=new Date(e.date+'T00:00:00');return(t0()-d)<=30*86400000;});
-  var avgDur=last30.length?Math.round(last30.reduce(function(s,e){return s+e.dur;},0)/last30.length):0;
-  var avgQ=last30.filter(function(e){return e.quality;}).length?
-    (last30.filter(function(e){return e.quality;}).reduce(function(s,e){return s+e.quality;},0)/last30.filter(function(e){return e.quality;}).length).toFixed(1):0;
-  var validForBest=last30.filter(function(e){return e.dur<=600;});
-  var best=(validForBest.length?validForBest:last30).reduce(function(m,e){return e.dur>m?e.dur:m;},0);
-  var validForWorst=last30.filter(function(e){return e.dur>=60;});
-  var worst=validForWorst.length?validForWorst.reduce(function(m,e){return e.dur<m?e.dur:m;},Infinity):0;
-  if(worst===Infinity)worst=0;
-  var consistency=Math.round(last30.length/30*100);
-  var coveragePct=consistency;
-  var normCount=last30.filter(function(e){return e.dur>=7*60&&e.dur<=9*60;}).length;
-  var last7=entries.slice(-7);
-  var debtMin=last7.reduce(function(s,e){return s+(8*60-e.dur);},0);
-  var debtStr=debtMin>0?('-'+fmtSleep(debtMin)):('+'+fmtSleep(Math.abs(debtMin)));
-  var lastEntry=entries.length?entries[entries.length-1]:null;
-  var lastScore=lastEntry?(lastEntry.score||0):0;
-
-  // Build stats cards HTML
-  var statsCards=[
-    {icon:'⏱️',val:fmtSleep(avgDur)+(coveragePct<70?'<div style="font-size:9px;color:var(--gold);margin-top:3px;font-weight:700">⚠ данных за '+coveragePct+'% дней</div>':''),lbl:'Среднее (30д)',color:'var(--cyan)'},
-    {icon:'⭐',val:avgQ?avgQ+'/5':'—',lbl:'Ср. качество',color:'var(--gold)'},
-    {icon:'🏆',val:fmtSleep(best),lbl:'Лучшая ночь',color:'var(--green)'},
-    {icon:'📉',val:fmtSleep(worst),lbl:'Худшая ночь',color:'var(--red)'},
-    {icon:'🎯',val:consistency+'%',lbl:'Регулярность',color:'var(--p)'},
-    {icon:'✅',val:normCount+'/'+last30.length,lbl:'Норма 7–9ч',color:'var(--blue)'},
-  ].map(function(s){
-    return '<div style="background:linear-gradient(145deg,var(--card),var(--bg));border:1px solid var(--border);border-radius:14px;padding:12px 10px;text-align:center;transition:transform .2s,border-color .2s" onmouseover="this.style.transform=\'translateY(-2px)\';this.style.borderColor=\'rgba(34,204,232,.18)\'" onmouseout="this.style.transform=\'\';this.style.borderColor=\'var(--border)\'">'
-      +'<div style="font-size:18px;margin-bottom:4px">'+s.icon+'</div>'
-      +'<div style="font-family:var(--font-display);font-size:17px;font-weight:800;color:'+s.color+';line-height:1;letter-spacing:-.4px">'+s.val+'</div>'
-      +'<div style="font-size:9px;color:var(--muted);margin-top:3px;font-weight:700;text-transform:uppercase;letter-spacing:.3px">'+s.lbl+'</div>'
-      +'</div>';
-  }).join('');
-
-  // (tag picker removed — sleep score no longer asks for abstract "what affected sleep" factors)
-
-  // Score ring HTML
-  var scoreRingHTML='';
-  if(lastEntry){
-    var sc=sleepScoreColor(lastScore);
-    var circ=2*Math.PI*33;
-    var dash=(circ*lastScore/100).toFixed(1);
-    scoreRingHTML='<div style="display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:linear-gradient(135deg,rgba(34,204,232,.06),rgba(155,143,245,.04));border:1px solid rgba(34,204,232,.15);border-radius:20px;padding:18px 20px;margin-bottom:18px">'
-      +'<div style="text-align:center">'
-      +'<div style="position:relative;width:80px;height:80px">'
-      +'<svg width="80" height="80" viewBox="0 0 80 80" style="transform:rotate(-90deg)">'
-      +'<circle cx="40" cy="40" r="33" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="7"/>'
-      +'<circle cx="40" cy="40" r="33" fill="none" stroke="'+sc+'" stroke-width="7" stroke-dasharray="'+dash+' '+circ.toFixed(1)+'" stroke-linecap="round"/>'
-      +'</svg>'
-      +'<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">'
-      +'<div style="font-family:var(--font-display);font-size:18px;font-weight:800;color:'+sc+';line-height:1">'+lastScore+'</div>'
-      +'<div style="font-size:7px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px">балл</div>'
-      +'</div></div>'
-      +'<div style="font-size:9px;font-weight:700;color:var(--muted);margin-top:4px">последняя ночь</div>'
-      +'</div>'
-      +'<div>'
-      +'<div style="font-size:13px;font-weight:700;color:'+sc+';margin-bottom:8px">'+sleepScoreLabel(lastScore)+'</div>'
-      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'
-      +'<div style="font-size:11px;color:var(--text2)"><span style="color:var(--red);font-family:var(--font-mono);font-weight:700">'+(lastEntry.bedtime||'—')+'</span> лёг</div>'
-      +'<div style="font-size:11px;color:var(--text2)"><span style="color:var(--green);font-family:var(--font-mono);font-weight:700">'+(lastEntry.wakeup||'—')+'</span> встал</div>'
-      +'<div style="font-size:11px;color:var(--text2)"><span style="color:var(--cyan);font-weight:700">'+fmtSleep(lastEntry.dur)+'</span> продолж.</div>'
-      +'<div style="font-size:11px;color:var(--text2)"><span style="color:'+(debtMin>0?'var(--red)':'var(--green)')+';font-weight:700">'+(debtMin>0?'🔴 ':'🟢 ')+debtStr+'</span> долг (7д)</div>'
-      +'</div></div></div>';
-  } else {
-    scoreRingHTML='<div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;text-align:center;color:var(--muted);margin-bottom:18px">🌙 Нет записей — начни отслеживать сон!</div>';
-  }
-
-  // Heatmap legend
-  var heatLegend=['rgba(255,255,255,.05)','rgba(34,204,232,.2)','rgba(34,204,232,.45)','rgba(34,204,232,.7)','var(--cyan)'].map(function(c){
-    return '<div style="width:10px;height:10px;border-radius:2px;background:'+c+'"></div>';
-  }).join('');
-
-  // Build complete HTML using string concatenation
-  var html='';
-  html+='<div id="sleepNotif" style="display:none;padding:10px 14px;border-radius:10px;border:1px solid;font-size:12px;font-weight:600;margin-bottom:12px;transition:.2s"></div>';
-
-  // Header
-  html+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">';
-  html+='<div><div style="font-family:var(--font-display);font-size:22px;font-weight:800;letter-spacing:-.4px;background:linear-gradient(135deg,var(--cyan),var(--p));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">🌙 Трекер сна</div>';
-  html+='<div style="font-size:12px;color:var(--text2);margin-top:2px">Записывай сон · улучшай качество жизни</div></div>';
-  html+='<button class="btn btnB" onclick="slpToggleForm()">+ Добавить запись</button>';
-  html+='</div>';
-
-  // Add Form
-  var formDisplay=todayEntry?'none':'block';
-  html+='<div id="slp-add-form" style="display:'+formDisplay+';background:var(--card2);border:1px solid rgba(34,204,232,.2);border-radius:20px;padding:18px 16px;margin-bottom:20px">';
-  html+='<div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;color:var(--cyan);margin-bottom:14px">📝 '+(todayEntry?'Редактировать':'Новая запись')+'</div>';
-
-  // Date row — compact button picker
-  html+='<div style="margin-bottom:12px;display:flex;align-items:center;gap:8px"><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)">📅 Дата</div>';
-  html+=mdpBtn('slp-date-btn', today, 'var h=document.getElementById(\'slp-date\');if(h)h.value=v;');
-  html+='<input type="hidden" id="slp-date" value="'+today+'">';
-  html+='</div>';
-
-  // Bed / Wake side by side
-  html+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">';
-  html+='<div style="background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25);border-radius:14px;padding:12px">';
-  html+='<div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--red);margin-bottom:6px">🌛 Лёг спать</div>';
-  html+='<input type="time" id="slp-bed" value="'+(todayEntry?todayEntry.bedtime:'')+'" placeholder="23:00" style="color-scheme:dark;background:transparent;border:none;outline:none;font-size:22px;font-family:var(--font-mono);font-weight:800;color:var(--red);width:100%"></div>';
-  html+='<div style="background:rgba(15,221,170,.08);border:1px solid rgba(15,221,170,.25);border-radius:14px;padding:12px">';
-  html+='<div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--green);margin-bottom:6px">☀️ Проснулся</div>';
-  html+='<input type="time" id="slp-wake" value="'+(todayEntry?todayEntry.wakeup:'')+'" placeholder="07:00" style="color-scheme:dark;background:transparent;border:none;outline:none;font-size:22px;font-family:var(--font-mono);font-weight:800;color:var(--green);width:100%"></div>';
-  html+='</div>';
-
-  // Mood
-  html+='<div style="margin-bottom:14px"><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:8px">😴 Самочувствие</div>';
-  const moods=[{v:'energetic',e:'⚡',l:'Заряженный'},{v:'ok',e:'👌',l:'Нормально'},{v:'groggy',e:'🥱',l:'Разбитый'},{v:'tired',e:'😪',l:'Уставший'}];
-  html+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">';
-  moods.forEach(m=>{
-    const sel=todayEntry&&todayEntry.mood===m.v;
-    html+=`<button type="button" id="slpMoodBtn_${m.v}" onclick="slpPickMood('${m.v}')" style="padding:8px 6px;border-radius:11px;border:1.5px solid ${sel?'var(--p)':'var(--border)'};background:${sel?'var(--pdim)':'var(--card3)'};color:var(--text);cursor:pointer;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;font-family:var(--font-body);transition:.15s">
-      <span style="font-size:16px">${m.e}</span><span style="color:var(--text2)">${m.l}</span>
-    </button>`;
-  });
-  html+='</div><input type="hidden" id="slp-mood" value="'+(todayEntry&&todayEntry.mood?todayEntry.mood:'')+'"></div>';
-
-  html+='<div style="display:flex;gap:8px">';
-  html+='<button class="btn btnB" onclick="sleepSave()" style="font-weight:800;flex:1;padding:13px">💾 Сохранить</button>';
-  html+='<button class="btn btnG" onclick="document.getElementById(\'slp-add-form\').style.display=\'none\'" style="font-size:12px;padding:13px 16px">Отмена</button>';
-  html+='</div></div>';
-
-  // Score ring
-  html+=scoreRingHTML;
-
-  // Stats strip
-  html+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;margin-bottom:20px">'+statsCards+'</div>';
-
-  // Main chart card
-  html+='<div style="background:linear-gradient(145deg,var(--card),var(--bg));border:1px solid var(--border);border-radius:20px;padding:18px;margin-bottom:14px;overflow:hidden">';
-  html+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">';
-  html+='<div><div style="font-size:12px;font-weight:700;color:var(--text)">📈 Время отхода и подъёма</div><div style="font-size:10px;color:var(--muted);margin-top:1px">Последние 30 записей</div></div>';
-  html+='<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">';
-  html+='<div style="display:flex;align-items:center;gap:5px"><div style="width:20px;height:2px;background:var(--red);border-radius:2px"></div><span style="font-size:9px;color:var(--muted);font-weight:600">Лёг</span></div>';
-  html+='<div style="display:flex;align-items:center;gap:5px"><div style="width:20px;height:2px;background:var(--green);border-radius:2px"></div><span style="font-size:9px;color:var(--muted);font-weight:600">Встал</span></div>';
-  html+='<div style="display:flex;align-items:center;gap:5px"><div style="width:20px;height:1px;border-top:2px dashed rgba(240,171,48,.6);display:inline-block"></div><span style="font-size:9px;color:var(--muted);font-weight:600">Качество</span></div>';
-  html+='</div></div>';
-  html+='<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><canvas id="slp-main-chart" height="150" style="min-width:300px;width:100%;display:block"></canvas></div>';
-  html+='</div>';
-
-  // Two charts row
-  html+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px" class="slpChartGrid">';
-  html+='<div style="background:linear-gradient(145deg,var(--card),var(--bg));border:1px solid var(--border);border-radius:16px;padding:16px">';
-  html+='<div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:2px">⏱️ Продолжительность</div>';
-  html+='<div style="font-size:9px;color:var(--muted);margin-bottom:12px">Часов сна · цель 7–9ч</div>';
-  html+='<canvas id="slp-dur-chart" height="110" style="width:100%;display:block"></canvas></div>';
-  html+='<div style="background:linear-gradient(145deg,var(--card),var(--bg));border:1px solid var(--border);border-radius:16px;padding:16px">';
-  html+='<div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:2px">🎯 Sleep Score тренд</div>';
-  html+='<div style="font-size:9px;color:var(--muted);margin-bottom:12px">Комплексная оценка</div>';
-  html+='<canvas id="slp-score-chart" height="160" style="width:100%;display:block"></canvas></div>';
-  html+='</div>';
-
-  // Sleep heatmap
-  html+='<div style="background:linear-gradient(135deg,rgba(155,143,245,.05),rgba(34,204,232,.03));border:1px solid rgba(155,143,245,.15);border-radius:20px;padding:18px 20px;margin-bottom:14px">';
-  html+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">';
-  html+='<div><div style="font-size:12px;font-weight:700;color:var(--text)">🔥 Тепловая карта сна</div><div style="font-size:10px;color:var(--muted);margin-top:1px">Регулярность за 16 недель</div></div>';
-  html+='<div style="display:flex;gap:4px;align-items:center"><span style="font-size:8px;color:var(--muted)">меньше</span>'+heatLegend+'<span style="font-size:8px;color:var(--muted)">больше</span></div></div>';
-  html+='<div style="display:flex;gap:5px;align-items:flex-start">';
-  html+='<div style="display:flex;flex-direction:column;gap:2px;flex-shrink:0;padding-top:17px">';
-  html+='<div style="font-size:7px;color:var(--muted);font-weight:700;height:12px;line-height:12px">Пн</div>';
-  html+='<div style="height:12px"></div>';
-  html+='<div style="font-size:7px;color:var(--muted);font-weight:700;height:12px;line-height:12px">Ср</div>';
-  html+='<div style="height:12px"></div>';
-  html+='<div style="font-size:7px;color:var(--muted);font-weight:700;height:12px;line-height:12px">Пт</div>';
-  html+='<div style="height:12px"></div>';
-  html+='<div style="font-size:7px;color:var(--cyan);font-weight:700;height:12px;line-height:12px">Вс</div>';
-  html+='</div>';
-  html+='<div style="flex:1;min-width:0"><div id="slp-heatmap-months" style="margin-bottom:3px"></div>';
-  html+='<div id="slp-heatmap" style="width:100%"></div>';
-  html+='</div></div></div>';
-
-  // Analysis card
-  html+='<div style="background:linear-gradient(135deg,rgba(155,143,245,.06),rgba(34,204,232,.04));border:1px solid rgba(155,143,245,.15);border-radius:16px;padding:16px 20px;margin-bottom:14px">';
-  html+='<div style="font-size:11px;font-weight:700;color:var(--p);margin-bottom:14px;text-transform:uppercase;letter-spacing:.8px">🧠 Анализ режима сна</div>';
-  html+='<div id="slp-analysis"></div></div>';
-
-  // History
-  html+='<div style="background:linear-gradient(145deg,var(--card),var(--bg));border:1px solid var(--border);border-radius:16px;overflow:hidden">';
-  html+='<div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">';
-  html+='<div style="font-size:11px;font-weight:700;color:var(--text)">📋 История сна</div>';
-  html+='<div style="font-size:9px;color:var(--muted)">'+entries.length+' записей</div></div>';
-  html+='<div id="slp-history" style="max-height:420px;overflow-y:auto"></div></div>';
-
-  root.innerHTML=html;
-
-  requestAnimationFrame(function(){
-    slpDrawMainChart(entries);
-    slpDrawDurChart(entries);
-    slpDrawScoreChart(entries);
-    requestAnimationFrame(()=>slpRenderHeatmap(entries));
-    slpRenderAnalysis(entries);
-    slpRenderHistory(entries);
-    updateSleepQualityDisplay();
-  });
-}
 
 function slpToggleForm(){
   var f=document.getElementById('slp-add-form');
@@ -21828,24 +21431,6 @@ function pomSetTask(id){
 }
 
 /* ── Save session ── */
-function pomSaveSession(workMin){
-  const t=POM.taskId?tpD().find(x=>x.id===POM.taskId):null;
-  const plannedMin=pomTaskPlannedMin(t);
-  const eff=plannedMin>0?Math.round(workMin/plannedMin*100):null;
-  pomD().sessions.unshift({
-    id:uid(),
-    date:dk(new Date()),
-    taskId:POM.taskId||null,
-    taskName:t?t.text:'Без задачи',
-    workMin,
-    plannedMin,
-    efficiency:eff,
-    mode:'work',
-  });
-  // Keep last 200
-  if(pomD().sessions.length>200)pomD().sessions=pomD().sessions.slice(0,200);
-  saveD();
-}
 
 /* ── Shared audio helpers (notifications + ambient) ── */
 function _impulse(ac,sec,decay){
@@ -22518,307 +22103,6 @@ function pomUpdateCycles(){
 }
 
 /* ── MAIN RENDER ── */
-function renderPomodoro(){
-  const el=document.getElementById('pomodoro-content');
-  if(!el)return;
-
-  // Init timer if not started
-  if(POM.totalSeconds===0)pomInitMode('work');
-
-  const s=pomSettings();
-  const sessions=pomD().sessions;
-  const todaySessions=sessions.filter(s=>s.date===dk(new Date()));
-  const todayWork=todaySessions.filter(s=>s.mode==='work');
-  const todayMin=todayWork.reduce((a,b)=>a+b.workMin,0);
-  const todayCycles=todayWork.length;
-
-  // Linked task
-  const linkedTask=POM.taskId?tpD().find(t=>t.id===POM.taskId):null;
-  const plannedMin=pomTaskPlannedMin(linkedTask);
-  const taskActual=linkedTask?(linkedTask.actualDuration||0):0;
-  const eff=plannedMin>0&&taskActual>0?Math.round(taskActual/plannedMin*100):null;
-  const effColor=eff===null?'var(--muted)':eff>=90?'var(--green)':eff>=60?'var(--gold)':'var(--red)';
-
-  // Today's tasks (for selection)
-  const today=dk(new Date());
-  const todayTasks=tpD().filter(t=>{
-    if(t.done)return false;
-    if(t.deadline===today)return true;
-    if(!t.deadline)return true;
-    return false;
-  }).slice(0,12);
-
-  // Ring params
-  const r=88;const C=(2*Math.PI*r).toFixed(2);
-  let pct, offset;
-  if(POM.flowOvertime){
-    const maxOvertimeSec=30*60;
-    pct=Math.min(POM.overtimeSec/maxOvertimeSec,1);
-    offset=(C*(1-pct)).toFixed(2);
-  } else {
-    pct=POM.totalSeconds>0?POM.secondsLeft/POM.totalSeconds:0;
-    offset=(C*(1-pct)).toFixed(2);
-  }
-
-  // Sessions history (last 8)
-  const recentSess=sessions.slice(0,8);
-
-  el.innerHTML=`
-  <div class="pomWrap">
-    <!-- ── LEFT: TIMER ── -->
-    <div style="display:flex;flex-direction:column;gap:16px">
-
-      <!-- Ring card -->
-      <div class="pomRingWrap ${POM.flowOvertime?'flow-mode':POM.mode==='work'?'':POM.mode==='sbreak'?'break-mode':'long-mode'}" id="pom-ring-wrap">
-        <div class="pomModeBadge ${pomModeClass()}" id="pom-mode-badge">${pomModeName()}</div>
-
-        <!-- Flow overtime banner -->
-        <div id="pom-flow-banner" style="display:${POM.flowOvertime?'flex':'none'};align-items:center;gap:8px;padding:6px 14px;background:rgba(15,221,170,.1);border:1px solid rgba(15,221,170,.3);border-radius:20px;margin-bottom:12px;margin-top:-10px">
-          <span style="font-size:12px">🌊</span>
-          <span style="font-size:10.5px;font-weight:800;color:var(--green);letter-spacing:.3px">РЕЖИМ ПОТОКА — ты в зоне</span>
-          <span style="font-size:10px;color:rgba(15,221,170,.7)">·</span>
-          <span style="font-size:10px;color:rgba(15,221,170,.8);font-family:var(--font-mono)">нажми ⏸ чтобы завершить</span>
-        </div>
-
-        <!-- SVG Ring -->
-        <div class="pomRingSvg" style="position:relative;width:220px;height:220px;margin-bottom:8px">
-          <svg width="220" height="220" viewBox="0 0 220 220">
-            <circle class="pomRingBg" cx="110" cy="110" r="${r}" fill="none" stroke-width="10"/>
-            <circle id="pom-ring-fill" class="pomRingFill" cx="110" cy="110" r="${r}" fill="none" stroke-width="10"
-              stroke="${pomModeColor()}"
-              stroke-dasharray="${C}"
-              stroke-dashoffset="${offset}"
-              style="transform:rotate(-90deg);transform-origin:50% 50%;"/>
-          </svg>
-          <div class="pomTimerTxt">
-            <div class="pomTimerNum" id="pom-timer-num" style="color:${pomModeColor()}">${POM.flowOvertime?'+'+pomFmtTime(POM.overtimeSec):pomFmtTime(POM.secondsLeft)}</div>
-            <div class="pomTimerLbl" id="pom-timer-lbl">${POM.flowOvertime?'сверхурочно · останови когда готов':POM.mode==='work'?s.workMin+'м рабочий':POM.mode==='sbreak'?s.breakMin+'м перерыв':s.longMin+'м отдых'}</div>
-          </div>
-        </div>
-
-        <!-- Cycle dots -->
-        <div class="pomCycleDots" id="pom-cycle-dots">
-          ${(()=>{let h='';for(let i=0;i<s.cycles;i++){const done=i<POM.cyclesDone%s.cycles||(POM.cyclesDone>0&&POM.cyclesDone%s.cycles===0);const curr=POM.running&&POM.mode==='work'&&i===POM.cyclesDone%s.cycles;h+=`<div class="pomCycleDot${done?' done':curr?' current':''}"></div>`;}return h;})()}
-        </div>
-
-        <!-- Buttons -->
-        <div class="pomBtns">
-          <button class="pomBtn pomBtnSec" onclick="pomReset()" title="Сброс" style="font-size:16px">↺</button>
-          <button class="pomBtn pomBtnMain ${pomMainBtnClass()}" id="pom-main-btn" onclick="pomToggle()">
-            ${POM.running
-              ?'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>'
-              :'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>'}
-          </button>
-          <button class="pomBtn pomBtnSec" onclick="pomSkip()" title="Пропустить" style="font-size:14px">⏭</button>
-        </div>
-
-        <!-- Mode switcher -->
-        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:8px">
-          <button onclick="pomInitMode('work')" style="border:1px solid ${!POM.flowOvertime&&POM.mode==='work'?'rgba(255,79,114,.45)':'var(--border2)'};background:${!POM.flowOvertime&&POM.mode==='work'?'rgba(255,79,114,.12)':'var(--card2)'};color:${!POM.flowOvertime&&POM.mode==='work'?'var(--red)':'var(--text2)'};border-radius:20px;padding:5px 14px;font-size:10.5px;font-weight:700;cursor:pointer;transition:.15s">🍅 Фокус</button>
-          <button onclick="pomInitMode('sbreak')" style="border:1px solid ${POM.mode==='sbreak'?'rgba(15,221,170,.45)':'var(--border2)'};background:${POM.mode==='sbreak'?'rgba(15,221,170,.12)':'var(--card2)'};color:${POM.mode==='sbreak'?'var(--green)':'var(--text2)'};border-radius:20px;padding:5px 14px;font-size:10.5px;font-weight:700;cursor:pointer;transition:.15s">☕ Перерыв</button>
-          <button onclick="pomInitMode('lbreak')" style="border:1px solid ${POM.mode==='lbreak'?'rgba(91,149,255,.45)':'var(--border2)'};background:${POM.mode==='lbreak'?'rgba(91,149,255,.12)':'var(--card2)'};color:${POM.mode==='lbreak'?'var(--blue)':'var(--text2)'};border-radius:20px;padding:5px 14px;font-size:10.5px;font-weight:700;cursor:pointer;transition:.15s">🌿 Длинный</button>
-        </div>
-
-        <!-- Flow mode + Ambient pills row -->
-        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center">
-          <!-- Flow mode pill -->
-          <div onclick="pomOpenSettings()" style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;border:1px solid ${s.flowMode?'rgba(15,221,170,.35)':'var(--border)'};background:${s.flowMode?'rgba(15,221,170,.07)':'transparent'};transition:.2s" title="${s.flowMode?'Flow Mode включён':'Flow Mode выключен'}">
-            <span style="font-size:11px">🌊</span>
-            <span style="font-size:10px;font-weight:700;color:${s.flowMode?'var(--green)':'var(--muted)'}">${s.flowMode?'Flow ON':'Flow OFF'}</span>
-          </div>
-          <!-- Ambient sound pill -->
-          ${pomRenderAmbientPill(s)}
-        </div>
-      </div>
-
-      <!-- Linked task -->
-      <div style="background:linear-gradient(145deg,var(--card),var(--bg));border:1px solid var(--border);border-radius:18px;padding:18px 20px">
-        <div style="font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:6px">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
-          Связка с задачей
-        </div>
-        ${linkedTask?`
-          <div style="display:flex;align-items:flex-start;gap:10px;padding:12px;background:rgba(255,79,114,.06);border:1px solid rgba(255,79,114,.25);border-radius:12px;margin-bottom:10px">
-            <div style="width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0;margin-top:5px;box-shadow:0 0 8px rgba(255,79,114,.5)"></div>
-            <div style="flex:1;min-width:0">
-              <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(linkedTask.text)||'Без названия'}</div>
-              <div style="display:flex;gap:10px;flex-wrap:wrap">
-                ${plannedMin?`<span style="font-size:10px;color:var(--p);font-family:var(--font-mono)">📅 Запланировано: ${plannedMin}мин</span>`:''}
-                ${taskActual?`<span style="font-size:10px;color:var(--cyan);font-family:var(--font-mono)">⏳ Фактически: ${taskActual}мин</span>`:''}
-              </div>
-            </div>
-            <button onclick="pomSetTask(null)" style="border:none;background:none;color:rgba(255,255,255,.3);font-size:16px;cursor:pointer;flex-shrink:0;padding:0 2px;transition:.15s" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='rgba(255,255,255,.3)'">×</button>
-          </div>`:''}
-        <div style="font-size:10px;color:var(--muted);margin-bottom:8px">Задачи на сегодня — нажми для привязки:</div>
-        <div style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto">
-          ${todayTasks.length?todayTasks.map(t=>{
-            const isSel=POM.taskId===t.id;
-            const pm=pomTaskPlannedMin(t);
-            const lbls=getTaskLabels(t);
-            const col=lbls.length?lbls[0].color:'var(--border3)';
-            return`<div class="pomTaskCard${isSel?' sel':''}" onclick="pomSetTask('${t.id}')" style="border-left:3px solid ${col}">
-              <div style="display:flex;align-items:center;gap:8px">
-                <div style="flex:1;min-width:0">
-                  <div style="font-size:12px;font-weight:${isSel?700:500};color:${isSel?'var(--red)':'var(--text)'};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.text)||'Без названия'}</div>
-                  ${pm||t.actualDuration?`<div style="display:flex;gap:8px;margin-top:3px">
-                    ${pm?`<span style="font-size:9px;color:var(--p);font-family:var(--font-mono)">📅 ${pm}м</span>`:''}
-                    ${t.actualDuration?`<span style="font-size:9px;color:var(--cyan);font-family:var(--font-mono)">⏳ ${t.actualDuration}м</span>`:''}
-                  </div>`:''}
-                </div>
-                ${isSel?'<div style="width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0;box-shadow:0 0 6px rgba(255,79,114,.5)"></div>':''}
-              </div>
-            </div>`;
-          }).join(''):`<div style="text-align:center;padding:20px;font-size:11px;color:var(--muted)">Нет активных задач. Добавь задачи в раздел Задачи.</div>`}
-        </div>
-      </div>
-    </div>
-
-    <!-- ── RIGHT: STATS + HISTORY ── -->
-    <div style="display:flex;flex-direction:column;gap:16px">
-
-      <!-- Today stats + Goal + Streak -->
-      <div style="background:linear-gradient(145deg,var(--card),var(--bg));border:1px solid var(--border);border-radius:18px;padding:18px 20px">
-        <div style="font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between">
-          <span>📊 Сегодня</span>
-          ${pomCalcStreak()>0?`<span style="display:flex;align-items:center;gap:4px;background:rgba(255,171,0,.12);border:1px solid rgba(255,171,0,.3);border-radius:20px;padding:3px 10px;font-size:10px;font-weight:800;color:var(--gold)">🔥 ${pomCalcStreak()} дней подряд</span>`:''}
-        </div>
-        <div class="pomStatRow">
-          <div class="pomStat">
-            <div class="pomStatVal" style="color:var(--red)">${todayCycles}</div>
-            <div class="pomStatLbl">Циклов</div>
-          </div>
-          <div class="pomStat">
-            <div class="pomStatVal" style="color:var(--cyan)">${todayMin}</div>
-            <div class="pomStatLbl">Минут</div>
-          </div>
-          <div class="pomStat">
-            <div class="pomStatVal" style="color:var(--p)">${Math.floor(todayMin/60)}<span style="font-size:14px">ч</span>${todayMin%60}<span style="font-size:14px">м</span></div>
-            <div class="pomStatLbl">Итого</div>
-          </div>
-        </div>
-        ${(()=>{
-          const goal=s.dailyGoal||8;
-          const pct=Math.min(Math.round(todayCycles/goal*100),100);
-          const goalColor=pct>=100?'var(--green)':pct>=60?'var(--gold)':'var(--red)';
-          return `<div style="margin-top:14px">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-              <span style="font-size:10px;color:var(--muted);font-weight:700">🎯 Цель дня: ${todayCycles}/${goal} помидоров</span>
-              <span style="font-size:10px;font-weight:800;color:${goalColor};font-family:var(--font-mono)">${pct}%</span>
-            </div>
-            <div style="height:6px;background:var(--border2);border-radius:3px;overflow:hidden">
-              <div style="height:100%;width:${pct}%;background:${goalColor};border-radius:3px;transition:width .5s ease"></div>
-            </div>
-            ${pct>=100?'<div style="font-size:10px;color:var(--green);margin-top:5px;font-weight:700">🎉 Цель выполнена!</div>':''}
-          </div>`;
-        })()}
-      </div>
-
-      <!-- Efficiency gauge -->
-      <div class="pomEffGauge">
-        <div style="font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:6px">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="${effColor}" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Эффективность фокуса
-        </div>
-        ${eff!==null?`
-          <div style="display:flex;align-items:flex-end;gap:10px;margin-bottom:6px">
-            <div class="pomEffVal" style="color:${effColor}">${eff}%</div>
-            <div style="font-size:10px;color:var(--muted);padding-bottom:6px;line-height:1.4">${taskActual}м факт<br>${plannedMin}м план</div>
-          </div>
-          <div class="pomEffBar"><div class="pomEffFill" style="width:${Math.min(eff,100)}%;background:${effColor}"></div></div>
-          <div style="font-size:10px;color:var(--muted);margin-top:8px">${eff>=100?'🎯 Отличная работа — уложился в план!':eff>=80?'✅ Хорошая эффективность':eff>=60?'⚡ Средний фокус — можно лучше':'🔴 Значительный перерасход времени'}</div>
-        `:`
-          <div style="display:flex;align-items:center;gap:10px">
-            <div class="pomEffVal" style="color:var(--muted)">—</div>
-            <div style="font-size:11px;color:var(--muted);line-height:1.5">Привяжи задачу с<br>запланированным временем</div>
-          </div>
-          <div class="pomEffBar" style="margin-top:10px"><div class="pomEffFill" style="width:0%"></div></div>
-        `}
-      </div>
-
-      <!-- Settings preview -->
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px">
-        <div style="font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:10px">⚙ Текущие настройки</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-          <div style="display:flex;align-items:center;gap:6px">
-            <span style="font-size:14px">🍅</span>
-            <div><div style="font-size:14px;font-weight:800;color:var(--red);font-family:var(--font-mono)">${s.workMin}м</div><div style="font-size:9px;color:var(--muted)">Рабочий</div></div>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px">
-            <span style="font-size:14px">☕</span>
-            <div><div style="font-size:14px;font-weight:800;color:var(--green);font-family:var(--font-mono)">${s.breakMin}м</div><div style="font-size:9px;color:var(--muted)">Перерыв</div></div>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px">
-            <span style="font-size:14px">🌿</span>
-            <div><div style="font-size:14px;font-weight:800;color:var(--blue);font-family:var(--font-mono)">${s.longMin}м</div><div style="font-size:9px;color:var(--muted)">Длинный</div></div>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px">
-            <span style="font-size:14px">🔄</span>
-            <div><div style="font-size:14px;font-weight:800;color:var(--p);font-family:var(--font-mono)">${s.cycles}</div><div style="font-size:9px;color:var(--muted)">Циклов</div></div>
-          </div>
-        </div>
-        <button onclick="pomOpenSettings()" style="width:100%;margin-top:10px;background:var(--pdim);border:1px solid rgba(155,143,245,.25);color:var(--p);border-radius:9px;padding:7px;font-size:11px;font-weight:700;cursor:pointer;transition:.15s" onmouseover="this.style.background='var(--pdim2)'" onmouseout="this.style.background='var(--pdim)'">⚙ Изменить настройки</button>
-      </div>
-
-      <!-- Weekly chart -->
-      ${(()=>{
-        const last7=[],today2=new Date();
-        const dayNames=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
-        for(let i=6;i>=0;i--){
-          const d=new Date(today2);d.setDate(d.getDate()-i);
-          const k=dk(d);
-          const dayMin=sessions.filter(s=>s.date===k&&s.mode==='work').reduce((a,b)=>a+b.workMin,0);
-          last7.push({label:dayNames[d.getDay()],min:dayMin,isToday:i===0});
-        }
-        const maxMin=Math.max(...last7.map(d=>d.min),1);
-        return `<div style="background:linear-gradient(145deg,var(--card),var(--bg));border:1px solid var(--border);border-radius:18px;padding:16px 18px">
-          <div style="font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:14px">📈 Неделя (минут фокуса)</div>
-          <div style="display:flex;align-items:flex-end;gap:5px;height:64px">
-            ${last7.map(d=>{
-              const h=Math.round((d.min/maxMin)*60);
-              const col=d.isToday?'var(--red)':d.min>0?'var(--p)':'var(--border2)';
-              return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
-                <div style="font-size:8px;color:var(--muted);font-family:var(--font-mono)">${d.min?d.min:''}</div>
-                <div style="width:100%;height:${Math.max(h,d.min?3:1)}px;background:${col};border-radius:3px 3px 0 0;transition:.3s;min-height:${d.min?3:1}px"></div>
-                <div style="font-size:9px;font-weight:${d.isToday?800:600};color:${d.isToday?'var(--red)':'var(--muted)'}">${d.label}</div>
-              </div>`;
-            }).join('')}
-          </div>
-        </div>`;
-      })()}
-
-      <!-- История сессий -->
-      <div style="background:linear-gradient(145deg,var(--card),var(--bg));border:1px solid var(--border);border-radius:18px;overflow:hidden">
-        <div style="padding:16px 18px 12px;display:flex;align-items:center;justify-content:space-between">
-          <div style="font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--muted)">🕒 История сессий</div>
-          <div style="display:flex;gap:8px;align-items:center">
-            ${sessions.length?`<button onclick="pomExportCSV()" style="border:none;background:var(--pdim);color:var(--p);font-size:10px;font-weight:700;cursor:pointer;padding:4px 9px;border-radius:7px;border:1px solid rgba(155,143,245,.25);transition:.15s" onmouseover="this.style.background='var(--pdim2)'" onmouseout="this.style.background='var(--pdim)'">📥 CSV</button>`:''}
-            ${sessions.length?`<button onclick="(async()=>{if(await appConfirm('Очистить всю историю?',{title:'Очистить историю'})){pomD().sessions=[];saveD();renderPomodoro()}})()" style="border:none;background:none;color:rgba(255,255,255,.2);font-size:11px;cursor:pointer;transition:.15s" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='rgba(255,255,255,.2)'">🗑</button>`:''}
-          </div>
-        </div>
-        ${recentSess.length?`<div>
-          ${recentSess.map(sess=>{
-            const effStr=sess.efficiency!=null?sess.efficiency+'%':'—';
-            const effC=sess.efficiency==null?'var(--muted)':sess.efficiency>=80?'var(--green)':sess.efficiency>=60?'var(--gold)':'var(--red)';
-            return`<div class="pomHistItem">
-              <div class="pomHistDot" style="background:var(--red);box-shadow:0 0 5px rgba(255,79,114,.3)"></div>
-              <div style="flex:1;min-width:0">
-                <div style="font-size:11.5px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(sess.taskName||'Без задачи')}</div>
-                <div style="font-size:9.5px;color:var(--muted);margin-top:1px">${sess.date} · ${sess.workMin}м работы${sess.plannedMin?' · план '+sess.plannedMin+'м':''}</div>
-              </div>
-              <div style="font-size:12px;font-weight:800;color:${effC};font-family:var(--font-mono);flex-shrink:0">${effStr}</div>
-            </div>`;
-          }).join('')}
-        </div>`:`<div style="padding:24px;text-align:center;font-size:11px;color:var(--muted)">История пуста. Завершённые сессии появятся здесь.</div>`}
-      </div>
-
-    </div>
-  </div>`;
-
-  // Start ticking UI if already running
-  if(POM.running){
-    pomUpdateTimerDisplay();
-  }
-}
 
 /* ═══════════════════════════════════════════════════
    EXPORT / IMPORT ALL DATA
@@ -23188,15 +22472,7 @@ let _ntId=null,_ntMode='edit',_ntQ='',_ntTag='',_ntT=null;
 const ntCur=()=>notesD().find(n=>n.id===_ntId);
 const ntFind=t=>notesD().find(n=>(n.title||'').trim().toLowerCase()===String(t).trim().toLowerCase());
 const ntTags=b=>[...new Set([...(b||'').matchAll(/(^|\s)#([\p{L}\d_\/-]+)/gu)].map(m=>m[2]))];
-function ntSaveSoon(){clearTimeout(_ntT);_ntT=setTimeout(()=>{saveD();ntRenderList()},500)}
-function ntNew(links,title){
-  const n={id:uid(),title:title||'Новая заметка',body:'',pinned:false,links:links||[],created:Date.now(),updated:Date.now()};
-  notesD().unshift(n);_ntId=n.id;_ntMode='edit';saveD();renderNotes();
-  setTimeout(()=>{const i=document.querySelector('.ntTitle');if(i){i.focus();i.select()}},50);
-}
 function ntNewFor(type,id){if(typeof closeTaskModal==='function')try{closeTaskModal()}catch(e){};navigateTo('notes');ntNew([{t:type,id}])}
-function ntOpen(id){if(typeof closeTaskModal==='function')try{closeTaskModal()}catch(e){};_ntId=id;navigateTo('notes')}
-function ntGo(title){const n=ntFind(title);if(n){_ntId=n.id}else{ntNew([],title);return}renderNotes()}
 function ntChips(type,id){return notesD().filter(n=>(n.links||[]).some(l=>l.t===type&&l.id===id)).map(n=>`<span class="ntChip" onclick="ntOpen('${n.id}')">📝 ${esc(n.title||'Без названия')}</span>`).join('')}
 function ntInl(t){
   return t.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')
@@ -23204,26 +22480,9 @@ function ntInl(t){
    .replace(/\[\[([^\]]+)\]\]/g,(m,x)=>`<a class="ntLink${ntFind(x.replace(/&amp;/g,'&'))?'':' ntMiss'}" data-t="${x}">${x}</a>`)
    .replace(/(^|[\s>])#([\p{L}\d_\/-]+)/gu,'$1<span class="ntTag" data-tag="$2">#$2</span>');
 }
-function ntMd(src){
-  let out='',inC=false,list=false;const close=()=>{if(list){out+='</ul>';list=false}};
-  String(src||'').split('\n').forEach((raw,i)=>{
-    if(/^```/.test(raw)){close();out+=inC?'</pre>':'<pre>';inC=!inC;return}
-    if(inC){out+=esc(raw)+'\n';return}
-    const l=esc(raw);let m;
-    if(m=l.match(/^(#{1,3}) (.*)/)){close();out+=`<h${m[1].length}>${ntInl(m[2])}</h${m[1].length}>`}
-    else if(m=l.match(/^\s*[-*] \[([ xX])\] (.*)/)){close();const on=m[1]!==' ';out+=`<label class="ntChk${on?' on':''}"><input type="checkbox" ${on?'checked':''} onchange="ntToggleLn(${i},this.checked)"><span>${ntInl(m[2])}</span></label>`}
-    else if(m=l.match(/^\s*[-*] (.*)/)){if(!list){out+='<ul>';list=true}out+=`<li>${ntInl(m[1])}</li>`}
-    else if(m=l.match(/^&gt; ?(.*)/)){close();out+=`<blockquote>${ntInl(m[1])}</blockquote>`}
-    else if(/^---+$/.test(l)){close();out+='<hr>'}
-    else if(!l.trim()){close();out+='<div class="ntGap"></div>'}
-    else{close();out+=`<p>${ntInl(l)}</p>`}
-  });
-  close();if(inC)out+='</pre>';return out;
-}
 function ntToggleLn(i,c){const n=ntCur();if(!n)return;const ls=n.body.split('\n');ls[i]=ls[i].replace(/^(\s*[-*] \[)[ xX](\])/,'$1'+(c?'x':' ')+'$2');n.body=ls.join('\n');n.updated=Date.now();saveD();renderNotes()}
 function ntPin(){const n=ntCur();if(!n)return;n.pinned=!n.pinned;saveD();renderNotes()}
 function ntMode(m){_ntMode=m;ntRenderEditor()}
-async function ntDel(){const n=ntCur();if(!n||!await appConfirm('Удалить заметку «'+(n.title||'Без названия')+'»?'))return;notesD().splice(notesD().indexOf(n),1);_ntId=null;saveD();renderNotes()}
 function ntUnlink(i){const n=ntCur();if(!n)return;n.links.splice(i,1);saveD();ntRenderEditor()}
 function ntAttach(){
   const n=ntCur();if(!n)return;
@@ -23274,7 +22533,6 @@ function ntRenderEditor(){
   const pv=document.getElementById('ntPrev');
   if(pv)pv.onclick=e=>{const a=e.target.closest('[data-t]');if(a)return ntGo(a.dataset.t);const g=e.target.closest('[data-tag]');if(g){_ntTag=g.dataset.tag;ntRenderList()}};
 }
-function renderNotes(){if(!_ntId&&notesD().length)_ntId=notesD().slice().sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||b.updated-a.updated)[0].id;ntRenderList();ntRenderEditor()}
 
 // В окне задачи показываем привязанные заметки
 (function(){const o=window.openTaskModal;if(!o)return;window.openTaskModal=function(idx){
@@ -23379,29 +22637,12 @@ function ntCmd(c){
   else if(c==='link'){ntLinkPick();return}
   ntInput();
 }
-function ntMdShortcut(){
-  const s=getSelection();if(!s.rangeCount||!s.isCollapsed)return;const nd=s.anchorNode;if(!nd||nd.nodeType!==3||nd.textContent.length!==s.anchorOffset)return;
-  const c={'# ':'h1','## ':'h2','- ':'ul','* ':'ul','[] ':'todo','1. ':'ol','> ':'blockquote'}[nd.textContent.replace(/\u00a0/g,' ')];
-  if(c){nd.textContent='';ntCmd(c)}
-}
-function ntSlash(){
-  const s=getSelection();if(!s.rangeCount||!s.isCollapsed)return ntSlashHide();const nd=s.anchorNode;if(!nd||nd.nodeType!==3)return ntSlashHide();
-  const m=nd.textContent.slice(0,s.anchorOffset).match(/(?:^|\s)\/([^\s\/]*)$/);if(!m)return ntSlashHide();
-  const q=m[1].toLowerCase(),items=NT_CMDS.filter(c=>c[0].toLowerCase().includes(q));if(!items.length)return ntSlashHide();
-  let rc=s.getRangeAt(0).getBoundingClientRect();if(!rc.height)rc=nd.parentElement.getBoundingClientRect();
-  _ntSl={nd,off:s.anchorOffset,len:q.length+1,q,items,i:_ntSl&&_ntSl.q===q?_ntSl.i:0,x:rc.left,y:rc.bottom};ntSlashDraw();
-}
 function ntSlashDraw(){
   let m=document.getElementById('ntSlash');if(!m){m=document.createElement('div');m.id='ntSlash';document.body.appendChild(m)}
   m.style.left=Math.min(_ntSl.x,innerWidth-240)+'px';m.style.top=Math.min(_ntSl.y+4,innerHeight-290)+'px';
   m.innerHTML=_ntSl.items.map((c,k)=>`<div class="${k===_ntSl.i?'on':''}" onmousedown="event.preventDefault();ntSlashPick(${k})"><span>${c[2]}</span>${c[0]}</div>`).join('');
 }
 function ntSlashHide(){_ntSl=null;const m=document.getElementById('ntSlash');if(m)m.remove()}
-function ntSlashPick(k){
-  const sl=_ntSl;if(!sl)return;const c=sl.items[k];const r=document.createRange();
-  r.setStart(sl.nd,sl.off-sl.len);r.setEnd(sl.nd,sl.off);r.deleteContents();
-  const s=getSelection();s.removeAllRanges();r.collapse(true);s.addRange(r);ntSlashHide();ntCmd(c[1]);
-}
 function ntKey(e){
   if(_ntSl){
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();_ntSl.i=(_ntSl.i+(e.key==='ArrowDown'?1:-1)+_ntSl.items.length)%_ntSl.items.length;ntSlashDraw();return}
@@ -23447,11 +22688,6 @@ function ntDecorate(){
   if(!(n.body||'').trim())r.insertAdjacentHTML('beforebegin',`<div class="ntTpl"><span>Шаблон:</span>${NT_TPL.map((t,i)=>`<span class="ntChip" onclick="ntTpl(${i})">${t[0]}</span>`).join('')}</div>`);
   r.insertAdjacentHTML('afterend','<div class="ntStat" id="ntStat"></div>');ntStat();
 }
-function ntStat(){
-  const n=ntCur(),el=document.getElementById('ntStat');if(!n||!el)return;
-  const w=(n.body||'').trim().split(/\s+/).filter(Boolean).length;
-  el.textContent=`${w} слов · ~${Math.max(1,Math.round(w/200))} мин чтения · изменено ${new Date(n.updated).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`;
-}
 function ntCover(d){const n=ntCur();if(!n)return;n.cover=d<0?null:((n.cover==null?-1:n.cover)+1)%NT_COV.length;saveD();ntRenderEditor()}
 function ntIconPick(){
   const n=ntCur();if(!n)return;
@@ -23465,11 +22701,6 @@ function ntTpl(i){
   n.updated=Date.now();saveD();renderNotes();
 }
 function ntFocus(){const w=document.querySelector('.ntWrap');if(w)w.classList.toggle('ntFocus')}
-function ntExport(){
-  const n=ntCur(),r=document.getElementById('ntRich');if(!n||!r)return;
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['# '+n.title+'\n\n'+r.innerText],{type:'text/markdown'}));
-  a.download=(n.title||'note').replace(/[\\\/:*?"<>|]/g,'_')+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-}
 {const _r=ntRenderEditor;ntRenderEditor=function(){_r();ntDecorate()}}
 {const _i=ntInput;ntInput=function(){_i();ntStat()}}
 {const _l=ntRenderList;ntRenderList=function(){_l();document.querySelectorAll('#ntList .ntItem').forEach(el=>{
@@ -23561,14 +22792,6 @@ function ntGraph(){
 function ntOpenLink(t,id){if(t==='task'&&typeof openTaskModal==='function')openTaskModal(id);else navigateTo('goals')}
 
 /* ═══ NOTES v6 — вложенность (Tab / отступ) + надёжные тапы ═══ */
-function ntIndent(out){
-  const r=document.getElementById('ntRich');if(!r)return;r.focus();
-  const el=ntSelEl(),li=el&&el.closest('li');
-  if(li){document.execCommand(out?'outdent':'indent');
-    r.querySelectorAll('ul.ntTodo ul:not(.ntTodo)').forEach(u=>u.classList.add('ntTodo'))}
-  else if(!out)document.execCommand('insertText',false,'\u00a0\u00a0\u00a0\u00a0');
-  ntInput();
-}
 {const _c=ntCmd;ntCmd=function(c){if(c==='indent'||c==='outdent'){ntIndent(c==='outdent');return}return _c(c)}}
 {const _k=ntKey;ntKey=function(e){
   if(e.key==='Tab'&&!_ntSl){e.preventDefault();ntIndent(e.shiftKey);return}
@@ -26488,12 +25711,7 @@ mark();
 .glBox{margin-top:8px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--text2)}
 .glWarn{color:#f59e0b;font-weight:600}
 .glChips{display:flex;flex-wrap:wrap;gap:6px}
-.glChips button,.glNext button{border:1px solid var(--border);background:none;color:var(--text);border-radius:20px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
-.glNext{margin:12px 0;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--card)}
-.glNext h3{margin:0 0 8px;font-size:14px;color:var(--text)}
-.glRow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--border);font-size:13px;color:var(--text)}
-.glRow>span{flex:1;min-width:0;overflow-wrap:anywhere}
-.glRow small{display:block;color:var(--muted);font-size:11px}
+.glChips button{border:1px solid var(--border);background:none;color:var(--text);border-radius:20px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
 #glHabits{margin:12px 0}
 #glHabits label{display:inline-flex;align-items:center;gap:6px;margin:4px 12px 4px 0;font-size:13px;color:var(--text)}
 </style>
@@ -26561,31 +25779,10 @@ window.renderGoals=function(){
   return r;
 };
 
-/* ── главная: следующий шаг по каждой цели ── */
-function nextSteps(){
-  return; // шаги теперь входят в общий список «Сегодня»
-  const pane=document.getElementById('tab-dash');if(!pane)return;
-  let el=document.getElementById('glNext');
-  const rank={monthly:0,annual:1,longterm:2};
-  const rows=goalsD().filter(g=>!g.archived).sort((a,b)=>(rank[a.horizon]??1)-(rank[b.horizon]??1)).slice(0,5).map(g=>{
-    const ms=g.milestones||[];
-    const open=ms.map((m,i)=>[m,i]).filter(([m])=>!m.done).sort((a,b)=>(a[0].deadline||'9').localeCompare(b[0].deadline||'9'))[0];
-    return `<div class="glRow"><span>${esc(open?open[0].text:(ms.length?'Все шаги выполнены':'Нет шагов'))}<small>🎯 ${esc(g.title)}${open&&open[0].deadline?' · до '+open[0].deadline.split('-').reverse().join('.'):''}</small></span>`
-      +(open?`<button type="button" data-gl-done="${esc(g.id)}" data-i="${open[1]}">✓ Готово</button>`:`<button type="button" data-gl-open="${esc(g.id)}">Открыть</button>`)+'</div>';
-  });
-  if(!rows.length){el?.remove();return;}
-  if(!el){el=document.createElement('section');el.id='glNext';el.className='glNext';const head=pane.querySelector('.db-header');head?head.after(el):pane.prepend(el);}
-  el.innerHTML='<h3>Следующие шаги к целям</h3>'+rows.join('');
-}
-const rd=window.renderDash;
-window.renderDash=function(){const r=rd.apply(this,arguments);nextSteps();return r;};
-
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-gl-note],[data-gl-new],[data-gl-done],[data-gl-open]');if(!b)return;
+  const b=e.target.closest('[data-gl-note],[data-gl-new]');if(!b)return;
   e.stopPropagation();const d=b.dataset;
-  if(d.glDone){toggleMs(d.glDone,+d.i,true);renderDash();}
-  else if(d.glOpen)openGoalModal(d.glOpen);
-  else if(d.glNote){_ntId=d.glNote;_ntMob=true;_ntTrashView=false;navigateTo('notes');renderNotes();}
+  if(d.glNote){_ntId=d.glNote;_ntMob=true;_ntTrashView=false;navigateTo('notes');renderNotes();}
   else{
     const g=goalsD().find(x=>x.id===d.glNew);if(!g)return;
     navigateTo('notes');_ntTrashView=false;ntNew();
