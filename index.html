@@ -26178,7 +26178,26 @@ let images={};try{images=JSON.parse(localStorage.getItem('pp_news_img')||'{}')}c
 const imgOf=i=>safeUrl(i.img||images[i.link]||'');
 const cover=i=>{const src=imgOf(i),[,color,icon]=look(i.cat);
   return `<div class="nwCover" style="--c:${color}" data-link="${esc(i.link)}"><span>${icon}</span>${src!=='#'?`<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div>`;};
-function card(i,n,kind,read){
+let ruOn=false,ruBusy=false,TR={};
+try{ruOn=localStorage.getItem('pp_news_ru')==='1';TR=JSON.parse(localStorage.getItem('pp_news_tr')||'{}')}catch(e){}
+const T=i=>ruOn&&TR[i.id]?{...i,title:TR[i.id].title,text:TR[i.id].text||i.text}:i;
+async function translateMissing(ids){
+  const url=(cfg().url||'').replace(/\/+$/,'');if(!ruOn||!url||ruBusy)return;
+  let need=ids.filter(id=>!TR[id]);if(!need.length)return;ruBusy=true;
+  while(need.length&&ruOn){
+    const part=need.slice(0,6);need=need.slice(6);
+    try{
+      const d=await (await fetch(url+'/translate',{method:'POST',body:JSON.stringify({ids:part})})).json();
+      if(!d.tr){msg=d.error||'Перевод пока не работает: обновите код сервера (news-worker.js).';draw(true);break;}
+      Object.assign(TR,d.tr);
+      try{localStorage.setItem('pp_news_tr',JSON.stringify(Object.fromEntries(Object.entries(TR).slice(-300))))}catch(e){}
+      if(reader())showReader(readerAt,true);else draw(true);
+    }catch(e){msg='Не удалось перевести, попробуйте позже.';draw(true);break;}
+  }
+  ruBusy=false;
+}
+function card(raw,n,kind,read){
+  const i=T(raw);
   return `<article class="nwItem ${kind}${fresh.has(i.id)?' new':''}${read.has(i.id)?' read':''}" data-open="${n}" tabindex="0">${cover(i)}<div class="nwBody">
     <div class="nwKicker" style="color:${look(i.cat)[1]}">${esc(i.source)}<small>${ago(i.date)}</small></div>
     <h3>${esc(i.title)}</h3>${kind!=='small'&&i.text?`<p>${esc(i.text)}</p>`:''}</div></article>`;
@@ -26197,7 +26216,7 @@ async function fillImages(){
   try{localStorage.setItem('pp_news_img',JSON.stringify(Object.fromEntries(Object.entries(images).slice(-300))))}catch(e){}
   fetching=false;
 }
-function draw(){
+function draw(quiet){
   if(!pane.classList.contains('on'))return;
   if(pane.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   const c=cfg(),list=S.items.filter(i=>cat==='all'||i.cat===cat).slice(0,80),read=new Set(S.read);
@@ -26212,7 +26231,7 @@ function draw(){
   }else body=`<div class="nwCard">${busy?'Загружаю…':'Новостей пока нет.'}</div>`;
   const day=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
   pane.innerHTML=`<div class="nwWrap"><header class="nwMast"><div><h1>Новости</h1><div class="nwMeta">${day} · обновлено ${when(S.at)||'ещё нет'}</div></div>
-    <div class="nwTools"><button data-nw="refresh" title="Обновить">${busy?'…':'↻'}</button><button data-nw="digest">✨ Разбор дня</button><button data-nw="notify" class="${c.notify?'on':''}" title="${c.notify?'Уведомления включены':'Включить уведомления'}">🔔</button><button data-nw="setup" title="Сервер">⚙️</button></div></header>
+    <div class="nwTools"><button data-nw="refresh" title="Обновить">${busy?'…':'↻'}</button><button data-nw="ru" class="${ruOn?'on':''}" title="Перевод на русский">RU</button><button data-nw="digest">✨ Разбор дня</button><button data-nw="notify" class="${c.notify?'on':''}" title="${c.notify?'Уведомления включены':'Включить уведомления'}">🔔</button><button data-nw="setup" title="Сервер">⚙️</button></div></header>
   <nav class="nwTabs">${CATS.map(([k,l])=>`<button data-cat="${k}" class="${cat===k?'on':''}">${l}</button>`).join('')}</nav>
   ${setup?`<div class="nwCard" id="nwSetup">Адрес вашего сервера новостей (Cloudflare Worker):<input class="inp" type="url" placeholder="https://news.имя.workers.dev" value="${esc(c.url||'')}"><div class="nwAct"><button data-nw="save">Сохранить</button></div></div>`:''}
   ${!c.url?'<div class="nwCard">Сейчас показывается только Hacker News. Чтобы подключить остальные источники, добавьте адрес сервера в «⚙️».</div>':''}
@@ -26221,35 +26240,37 @@ function draw(){
   ${body}
   ${S.errors.length?`<div class="nwMeta">Сейчас не отвечают: ${esc(S.errors.join(', '))}</div>`:''}</div>`;
   pane._list=list;fillImages();
+  if(!quiet)translateMissing([...pane.querySelectorAll('[data-open]')].map(e=>list[+e.dataset.open].id));
 }
 
 /* режим чтения: одна новость на экран, листается стрелками и свайпом */
 let readerAt=-1,readerList=[];
 const reader=()=>document.getElementById('nwReader');
 function closeReader(){reader()?.remove();readerAt=-1;draw();}
-function showReader(n){
-  if(n<0||n>=readerList.length)return;readerAt=n;const i=readerList[n];
+function showReader(n,quiet){
+  if(n<0||n>=readerList.length)return;readerAt=n;const raw=readerList[n],i=T(raw),y=reader()?.scrollTop||0;if(!quiet)translateMissing([raw.id]);
   fresh.delete(i.id);if(!S.read.includes(i.id))S.read=[i.id,...S.read].slice(0,500);keep();badge();
   let el=reader();if(!el){el=document.createElement('div');el.id='nwReader';el.setAttribute('role','dialog');el.tabIndex=-1;document.body.appendChild(el);wire(el);
     let x=0,y=0;el.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
     el.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5)showReader(readerAt+(dx<0?1:-1))},{passive:true});}
   el.innerHTML=`<div class="nwRTop"><button data-nw="close">← К новостям</button><span>${n+1} из ${readerList.length}</span></div>
     <article class="nwArticle"><div class="nwKicker" style="color:${look(i.cat)[1]}">${look(i.cat)[0]} · ${esc(i.source)}<small>${ago(i.date)}</small></div>
-    <h1>${esc(i.title)}</h1>${cover(i)}<p class="nwLead">${esc(i.text||'Источник не передаёт описание. Откройте статью, чтобы прочитать.')}</p>
+    <h1>${esc(i.title)}</h1>${i.title!==raw.title?`<div class="nwMeta">Перевод ИИ. Оригинал: ${esc(raw.title)}</div>`:''}${cover(i)}<p class="nwLead">${esc(i.text||'Источник не передаёт описание. Откройте статью, чтобы прочитать.')}</p>
     <div class="nwAct"><a class="nwGo" href="${esc(safeUrl(i.link))}" target="_blank" rel="noopener noreferrer">Читать полностью ↗</a><button data-note="${n}">📝 В заметки</button><button data-task="${n}">✅ В задачи</button></div>
-    <div class="nwNav">${n?`<button data-go="${n-1}">← Предыдущая</button>`:'<span></span>'}${n<readerList.length-1?`<button data-go="${n+1}"><small>Дальше</small>${esc(readerList[n+1].title)}</button>`:''}</div></article>`;
-  el.scrollTop=0;el.focus();
+    <div class="nwNav">${n?`<button data-go="${n-1}">← Предыдущая</button>`:'<span></span>'}${n<readerList.length-1?`<button data-go="${n+1}"><small>Дальше</small>${esc(T(readerList[n+1]).title)}</button>`:''}</div></article>`;
+  el.scrollTop=quiet?y:0;el.focus();
 }
 function wire(root){root.addEventListener('click',async e=>{
   const b=e.target.closest('[data-nw],[data-cat],[data-open],[data-note],[data-task],[data-go]');if(!b)return;const d=b.dataset,c=cfg();
   if(d.cat){cat=d.cat;draw();window.scrollTo(0,0);}
   else if(d.open!==undefined){readerList=pane._list;showReader(+d.open);}
   else if(d.go!==undefined)showReader(+d.go);
-  else if(d.note!==undefined){const i=readerList[d.note];closeReader();navigateTo('notes');_ntTrashView=false;_ntFolder='Новости';G.noteFolders=G.noteFolders||[];if(!G.noteFolders.includes('Новости'))G.noteFolders.push('Новости');
+  else if(d.note!==undefined){const i=T(readerList[d.note]);closeReader();navigateTo('notes');_ntTrashView=false;_ntFolder='Новости';G.noteFolders=G.noteFolders||[];if(!G.noteFolders.includes('Новости'))G.noteFolders.push('Новости');
     ntNew();const n=ntCur();if(n){n.title=i.title;n.body=`${i.text}\n${i.link}`;n.html=`<p>${esc(i.text)}</p><p><a href="${esc(safeUrl(i.link))}">${esc(i.link)}</a></p>`;n.folder='Новости';saveD();renderNotes();}}
-  else if(d.task!==undefined){const i=readerList[d.task];closeReader();openTaskModal(null);const t=document.getElementById('tm-text');if(t)t.value='Изучить: '+i.title;}
+  else if(d.task!==undefined){const i=T(readerList[d.task]);closeReader();openTaskModal(null);const t=document.getElementById('tm-text');if(t)t.value='Изучить: '+i.title;}
   else if(d.nw==='close')closeReader();
   else if(d.nw==='refresh')load();
+  else if(d.nw==='ru'){if(!c.url){setup=true;draw();return;}ruOn=!ruOn;msg='';try{localStorage.setItem('pp_news_ru',ruOn?'1':'0')}catch(_){}draw();}
   else if(d.nw==='digest')makeDigest().then(()=>{const x=pane.querySelector('.nwDigest');if(x){x.open=true;x.scrollIntoView({block:'nearest'});}});
   else if(d.nw==='setup'){setup=!setup;draw();}
   else if(d.nw==='save'){const v=pane.querySelector('#nwSetup input').value.trim();if(v&&!/^https:\/\//.test(v)){msg='Адрес должен начинаться с https://';draw();return;}c.url=v;saveD();setup=false;S.seen=null;S.digest=null;fresh.clear();load();}
