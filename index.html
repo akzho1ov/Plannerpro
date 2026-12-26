@@ -26561,10 +26561,18 @@ async function sync(){
   try{
     const d=await call('/inbox',{});
     if(d.tasks?.length){
-      let added=0;
-      d.tasks.forEach(m=>{const id='tg-'+m.id.slice(5);if(tpD().some(t=>t.id===id))return;
-        tpD().push({id,text:m.text,deadline:m.date,done:false,time:'',labelIds:[],subtasks:[],goalId:''});added++;});
-      if(added){saveD();_refreshAllTaskViews();if(document.getElementById('tab-dash')?.classList.contains('on'))renderDash();ntToast(`Из Telegram добавлено задач: ${added}`);}
+      let added=0,notes=0;
+      d.tasks.forEach(m=>{const id='tg-'+m.id.slice(5);
+        if(m.kind==='note'){
+          G.notes=G.notes||[];if(G.notes.some(x=>x.id===id)||(G.notesTrash||[]).some(x=>x.id===id))return;
+          G.noteFolders=G.noteFolders||[];if(!G.noteFolders.includes('Telegram'))G.noteFolders.push('Telegram');
+          G.notes.unshift({id,title:m.text.split('\n')[0].slice(0,60),body:m.text,html:'<p>'+esc(m.text).replace(/\n/g,'<br>')+'</p>',folder:'Telegram',links:[],created:Date.now(),updated:Date.now()});notes++;
+        }else{
+          if(tpD().some(t=>t.id===id))return;
+          tpD().push({id,text:m.text,deadline:m.date,done:false,time:m.time||'',labelIds:[],subtasks:[],goalId:''});added++;
+        }});
+      if(added||notes){saveD();_refreshAllTaskViews();if(document.getElementById('tab-dash')?.classList.contains('on'))renderDash();
+        ntToast('Из Telegram: '+[added&&`задач ${added}`,notes&&`заметок ${notes}`].filter(Boolean).join(', '));}
       await syFlush(true).catch(()=>{});
       await call('/inbox/done',{ids:d.tasks.map(t=>t.id)});
     }
