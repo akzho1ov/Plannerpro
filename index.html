@@ -27099,7 +27099,9 @@ window.initApp=function(){const r=init.apply(this,arguments);setTimeout(()=>{sna
 
 /* кнопка в боковом меню (на телефоне — в «Ещё») */
 const side=document.querySelector('.navGroupBtn[data-tab="news"]');
-if(side){const b=side.cloneNode(false);b.removeAttribute('data-tab');b.removeAttribute('aria-controls');b.title='Резервные копии';b.innerHTML='<span>💾</span> <span>Копии</span>';b.onclick=openBackups;side.after(b);}
+if(side){const b=side.cloneNode(false);b.removeAttribute('data-tab');b.removeAttribute('aria-controls');b.title='Резервные копии';b.dataset.backup='1';b.innerHTML='<span>💾</span> <span>Копии</span>';side.after(b);}
+/* боковое меню копирует кнопки без обработчиков, поэтому слушаем нажатие на всей странице */
+document.addEventListener('click',e=>{if(e.target.closest('[data-backup]'))openBackups();},true);   // true: меню останавливает всплытие
 })();
 </script>
 </body>
