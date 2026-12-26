@@ -44,6 +44,7 @@ window._fbStorage = storage; // expose for use in functions
 let currentUser = null;
 
 // ── Offline persistence — data available without internet ──
+try{db.settings({experimentalAutoDetectLongPolling:true,merge:true});}catch(e){console.warn(e);}
 db.enablePersistence({synchronizeTabs:true}).catch(e=>{
   if(e.code==='failed-precondition'){
     // Multiple tabs open — only one can use persistence at a time, acceptable
@@ -7967,6 +7968,7 @@ auth.onAuthStateChanged(async(user)=>{
       const cached=localStorage.getItem(SKEY+'_cache');
       if(cached){
         G=JSON.parse(cached)||{};
+        _baseVer=G._ver||0;window.__bootBase=JSON.parse(cached)||{};   // на чём основаны локальные данные
         loaderStep('Загрузка...',70);
         _appReady=true;
         hideLoader();
@@ -25199,7 +25201,7 @@ async function syFlush(force){
       const snap=await tx.get(ref);
       const srv=snap.exists?snap.data():null,sv=srv?(srv._ver||0):0;
       let o=payload;merged=false;
-      if(srv&&sv!==_baseVer){o=syMerge(SYNC.baseSnap,payload,srv);merged=true;}
+      if(srv&&sv!==_baseVer){o=SYNC.baseSnap?syMerge(SYNC.baseSnap,payload,srv):syMerge(null,srv,payload);merged=true;}
       newVer=sv+1;o=Object.assign({},o,{_ver:newVer});out=o;SYNC.myVer=newVer;
       tx.set(ref,o);
     });
@@ -25248,7 +25250,7 @@ function backupServerData(data){
 function subscribeCloud(){
   if(!currentUser)return;
   if(_cloudListener){_cloudListener();_cloudListener=null;}
-  if(!SYNC.baseSnap&&!syDirty()){try{SYNC.baseSnap=syClone(G);}catch{}}   // чистое состояние кэша = база для будущего слияния
+  if(!SYNC.baseSnap&&!syDirty()){try{SYNC.baseSnap=window.__bootBase||syClone(G);}catch{}}   // чистое состояние кэша = база для будущего слияния
   if(!SYNC.baseSnap&&syDirty())SYNC.baseSnap=syLoadBase();
   if(syDirty())setTimeout(()=>syFlush(),2500);      // неотправленное с прошлой сессии — отправить, не дожидаясь снимка сервера
   syDot();loaderStep('Загрузка данных...',50);
@@ -25281,7 +25283,7 @@ function subscribeCloud(){
       if(syDirty()){      // есть локальные правки — объединяем, а не затираем
         const base=first?(syLoadBase()||SYNC.baseSnap):SYNC.baseSnap;
         try{syLsSet(SY_PRE,syNoPhoto(G));}catch{}
-        G=syMerge(base,G,inc);G._ver=srv;SYNC.merges++;
+        G=base?syMerge(base,G,inc):syMerge(null,inc,G);G._ver=srv;SYNC.merges++;
       } else {G=inc;}
       _baseVer=srv;SYNC.baseSnap=syClone(inc);SYNC.size=JSON.stringify(inc).length;
       syLsSet(SKEY+'_cache',JSON.stringify(G));
@@ -25677,11 +25679,11 @@ function sections(){
   return list.filter(([t])=>!seen.has(t)&&seen.add(t)&&$('tab-'+t));
 }
 const ADD=[['task','✅','Задача'],['goal','🎯','Цель'],['note','📝','Заметка']];
-const EXTRA=[['search','🔎','Поиск'],['guide','❔','Инструкция'],['backup','💾','Копии'],['logout','🚪','Выйти']];
+const EXTRA=[['search','🔎','Поиск'],['guide','❔','Инструкция'],['sync','🔄','Синхронизация'],['logout','🚪','Выйти']];
 const actions={
   task:()=>openTaskModal(null),goal:()=>openGoalModal(null),
   note:()=>{navigateTo('notes');ntNew()},
-  search:()=>openCmdPalette(),guide:()=>openGuideModal(),backup:()=>openBackups(),logout:()=>showUserMenu()
+  search:()=>openCmdPalette(),guide:()=>openGuideModal(),sync:()=>syOpenDiag(),logout:()=>showUserMenu()
 };
 const tile=(attr,[key,icon,label],on)=>`<button type="button" ${attr}="${key}" class="${on?'on':''}"><b>${icon}</b>${esc(label)}</button>`;
 function openSheet(kind){
@@ -25715,6 +25717,39 @@ mark();
 #glHabits{margin:12px 0}
 #glHabits label{display:inline-flex;align-items:center;gap:6px;margin:4px 12px 4px 0;font-size:13px;color:var(--text)}
 </style>
+<style>
+#syBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));z-index:9400;background:var(--card);color:var(--text);border:1px solid #f59e0b;border-radius:20px;padding:6px 14px;font-size:12px;white-space:nowrap;pointer-events:none}
+</style>
+<script>
+/* ═══ Синхронизация: ждём облако, показываем это, обновляем при возвращении в приложение ═══ */
+function whenSynced(fn){ if(_serverSynced)return fn(); const t=setInterval(()=>{if(_serverSynced){clearInterval(t);fn();}},400); }
+(function(){
+  let bar=null,since=Date.now(),hiddenAt=0;
+  setInterval(()=>{
+    const waiting=typeof currentUser!=='undefined'&&currentUser&&_appReady&&!_serverSynced;
+    if(!waiting){bar?.remove();bar=null;since=Date.now();return;}
+    if(Date.now()-since<1200)return;
+    if(!bar){bar=document.createElement('div');bar.id='syBar';bar.setAttribute('role','status');document.body.appendChild(bar);}
+    bar.textContent=navigator.onLine?'⏳ Получаю свежие данные из облака…':'📴 Нет сети: показаны данные этого устройства';
+  },500);
+  /* телефон «засыпает» и держит старое соединение: после паузы подписываемся заново */
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='hidden'){hiddenAt=Date.now();return;}
+    if(hiddenAt&&Date.now()-hiddenAt>30000&&currentUser&&!syDirty()&&!_isSaving){_serverSynced=false;try{subscribeCloud();}catch(e){console.warn(e);}}
+  });
+  /* резервные копии живут внутри окна синхронизации */
+  const diag=window.syOpenDiag;
+  window.syOpenDiag=function(){
+    const before=new Set(document.body.children);
+    const r=diag.apply(this,arguments);
+    const add=()=>{const ov=[...document.body.children].find(e=>!before.has(e)&&e.id!=='syBar');
+      if(!ov||ov.querySelector('[data-syb]'))return;
+      const b=document.createElement('button');b.type='button';b.className='btn btnE';b.dataset.syb='1';b.textContent='💾 Резервные копии';b.style.cssText='width:100%;margin:10px 0';
+      b.onclick=()=>{ov.remove();openBackups();};(ov.firstElementChild||ov).prepend(b);};
+    add();if(r&&r.then)r.then(add);return r;
+  };
+})();
+</script>
 <script>
 /* ═══ Сквозные связки: задачи и шаги → баллы; цель ↔ привычки и заметки; цель → главная ═══ */
 (function(){
@@ -25743,11 +25778,15 @@ window.saveD=function(){
 };
 const init=window.initApp;
 window.initApp=function(){
-  try{goalSync();stampDone();}catch(e){console.warn(e);}
-  ready=true;const r=init.apply(this,arguments);
-  // один раз включаем авто-баллы; потом настройка остаётся за пользователем
-  try{if(!rwD().autoLinked){rwCfg().auto=true;rwD().autoLinked=true;saveD();}}catch(e){console.warn(e);}
-  rewards();return r;
+  const r=init.apply(this,arguments);
+  whenSynced(()=>{
+    try{goalSync();stampDone();}catch(e){console.warn(e);}
+    ready=true;
+    // один раз включаем авто-баллы; потом настройка остаётся за пользователем
+    try{if(!rwD().autoLinked){rwCfg().auto=true;rwD().autoLinked=true;saveD();}}catch(e){console.warn(e);}
+    rewards();
+  });
+  return r;
 };
 
 /* ── карточка цели: предупреждения, привычки, заметки ── */
@@ -26422,11 +26461,6 @@ window.renderDash=function(){const r=rd.apply(this,arguments);remind();return r;
 const init=window.initApp;
 window.initApp=function(){const r=init.apply(this,arguments);setTimeout(()=>{snapshot().catch(e=>console.warn('[backup]',e));remind();},5000);return r;};
 
-/* кнопка в боковом меню (на телефоне — в «Ещё») */
-const side=document.querySelector('.navGroupBtn[data-tab="news"]');
-if(side){const b=side.cloneNode(false);b.removeAttribute('data-tab');b.removeAttribute('aria-controls');b.title='Резервные копии';b.dataset.backup='1';b.innerHTML='<span>💾</span> <span>Копии</span>';side.after(b);}
-/* боковое меню копирует кнопки без обработчиков, поэтому слушаем нажатие на всей странице */
-document.addEventListener('click',e=>{if(e.target.closest('[data-backup]'))openBackups();},true);   // true: меню останавливает всплытие
 })();
 </script>
 <style id="today-css">
@@ -26552,12 +26586,12 @@ function plan(){
   return {days,late,steps,habits};
 }
 async function sendPlan(){
-  if(!ready||!base()||!get(KEY))return;
+  if(!ready||!_serverSynced||!base()||!get(KEY))return;
   const body=plan(),mark=JSON.stringify(body);if(mark===get('pp_tg_plan'))return;   // без изменений не пишем: бережём лимит KV
   try{if((await call('/plan',{plan:body})).ok)set('pp_tg_plan',mark);}catch(e){}
 }
 async function sync(){
-  if(!ready||busy||!base()||!get(KEY))return;busy=true;
+  if(!ready||busy||!_serverSynced||!base()||!get(KEY))return;busy=true;
   try{
     const d=await call('/inbox',{});
     if(d.tasks?.length){
