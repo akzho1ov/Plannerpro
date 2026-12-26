@@ -26447,7 +26447,7 @@ function mark(){
 function sections(){
   const list=[];
   if(typeof MOB_GROUPS==='object')Object.values(MOB_GROUPS).forEach(g=>g.items.forEach(i=>list.push([i.tab,i.icon,i.label])));
-  list.push(['goalmap','🧠','Карта целей'],['finance','💰','Финансы'],['planner','🗓️','Планер']);
+  list.push(['news','📰','Новости'],['goalmap','🧠','Карта целей'],['finance','💰','Финансы'],['planner','🗓️','Планер']);
   // всё остальное, что есть в боковом меню компьютера
   document.querySelectorAll('#hNav [data-tab]').forEach(el=>list.push([el.dataset.tab,el.querySelector('.navDropIcon')?.textContent.trim()||'▫️',(el.querySelector('.navDropLabel')||el).textContent.trim()]));
   const seen=new Set(['dash','tasks','goals']);
@@ -26851,6 +26851,127 @@ function decorate(){
 }
 new MutationObserver(()=>{if(!queued){queued=true;requestAnimationFrame(decorate);}}).observe(document.body,{childList:true,subtree:true});
 decorate();
+})();
+</script>
+<style id="news-css">
+.nwBar{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.nwBar button,.nwAct button,.nwAct a{border:1px solid var(--border);background:none;color:var(--text);border-radius:20px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none}
+.nwBar button.on{background:rgba(155,143,245,.22);border-color:#9b8ff5}
+.nwCard{border:1px solid var(--border);border-radius:14px;background:var(--card);padding:12px 14px;margin-bottom:8px;color:var(--text)}
+.nwCard.new{border-left:4px solid #0fddaa}
+.nwCard.read{opacity:.65}
+.nwCard h3{margin:0 0 4px;font-size:15px;line-height:1.4;cursor:pointer;overflow-wrap:anywhere}
+.nwMeta{font-size:12px;color:var(--muted)}
+.nwText{font-size:14px;line-height:1.55;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.nwAct{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.nwBadge{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:10px;background:#f05050;color:#fff;font-size:11px;font-weight:700;text-align:center}
+#nwSetup input{width:100%;margin:8px 0}
+</style>
+<script>
+/* ═══ Новости ═══ */
+(function(){
+const CATS=[['all','Все'],['tech','Технологии'],['ai','ИИ'],['startup','Стартапы'],['yc','Y Combinator'],['finance','Рынки'],['economy','Экономика']];
+const LS='pp_news_v1';
+let S={items:[],read:[],seen:null,digest:null,at:0,errors:[]};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
+const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+let cat='all',open='',busy=false,msg='',fresh=new Set(),setup=false;
+const cfg=()=>{G.news=G.news||{url:'',notify:false};return G.news;};
+const safeUrl=u=>/^https?:\/\//.test(u)?u:'#';
+
+/* разделы и значок непрочитанного */
+const pane=document.createElement('div');pane.id='tab-news';pane.className='pane hInner';
+document.getElementById('tab-notes').after(pane);
+if(typeof TAB_GROUP==='object')TAB_GROUP.news='news';
+const side=document.querySelector('.navGroupBtn[data-tab="notes"]');
+let navBtn=null;
+if(side){navBtn=side.cloneNode(false);navBtn.dataset.tab='news';navBtn.title='Новости';navBtn.setAttribute('aria-controls','tab-news');navBtn.classList.remove('on');
+  navBtn.innerHTML='<span>📰</span> <span>Новости</span>';navBtn.onclick=()=>navigateTo('news');(side.closest('.navGroup')||side).after(navBtn);}
+const badge=()=>{if(navBtn)navBtn.innerHTML=`<span>📰</span> <span>Новости</span>${fresh.size?`<span class="nwBadge">${fresh.size}</span>`:''}`;};
+
+/* без своего сервера доступен только Hacker News (его API открыт для браузера) */
+async function hackerNews(){
+  const get=async(u,c,src)=>(await (await fetch(u)).json()).hits.filter(h=>h.title).map(h=>({id:'hn'+h.objectID,cat:c,source:src,title:h.title,
+    link:h.url||'https://news.ycombinator.com/item?id='+h.objectID,text:`${h.points||0} баллов, ${h.num_comments||0} комментариев`,date:h.created_at_i*1000}));
+  const [a,b]=await Promise.all([get('https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=30','tech','Hacker News'),
+    get('https://hn.algolia.com/api/v1/search_by_date?query=%22Launch%20HN%22&tags=story&hitsPerPage=15','yc','Launch HN')]);
+  return {items:[...a,...b].sort((x,y)=>y.date-x.date),errors:[]};
+}
+async function load(){
+  if(busy)return;busy=true;msg='';draw();
+  try{
+    const url=(cfg().url||'').replace(/\/+$/,'');
+    let data;
+    if(url){const r=await fetch(url+'/news');if(!r.ok)throw new Error(r.status);data=await r.json();}
+    else data=await hackerNews();
+    const list=(data.items||[]).filter(i=>i.title&&i.link);
+    const known=new Set(S.seen||[]);
+    const added=S.seen?list.filter(i=>!known.has(i.id)):[];
+    added.forEach(i=>fresh.add(i.id));
+    S.items=list;S.errors=data.errors||[];S.at=Date.now();S.seen=[...new Set([...list.map(i=>i.id),...(S.seen||[])])].slice(0,800);keep();
+    if(added.length)notify(added);
+  }catch(e){msg='Не удалось загрузить новости. Проверьте интернет и адрес сервера в настройках.';}
+  busy=false;badge();draw();
+}
+async function notify(added){
+  if(!cfg().notify||!('Notification' in window)||Notification.permission!=='granted')return;
+  const title=added.length===1?added[0].source:`Новых новостей: ${added.length}`,opt={body:added.slice(0,3).map(i=>i.title).join('\n'),tag:'pp-news'};
+  try{const reg=await navigator.serviceWorker?.getRegistration();if(reg){await reg.showNotification(title,opt);return;}}catch(e){}
+  try{const n=new Notification(title,opt);n.onclick=()=>{window.focus();navigateTo('news');n.close();};}catch(e){}
+}
+async function makeDigest(){
+  const url=(cfg().url||'').replace(/\/+$/,'');if(!url){setup=true;draw();return;}
+  busy=true;msg='';draw();
+  try{const d=await (await fetch(url+'/digest')).json();if(d.error)msg=d.error;else{S.digest=d;keep();}}
+  catch(e){msg='Разбор не получился. Попробуйте позже.';}
+  busy=false;draw();
+}
+const when=t=>t?new Date(t).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+function draw(){
+  if(!pane.classList.contains('on'))return;
+  if(pane.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+  const c=cfg(),list=S.items.filter(i=>cat==='all'||i.cat===cat).slice(0,80),read=new Set(S.read);
+  pane.innerHTML=`<h2 style="color:var(--text)">📰 Новости</h2>
+  <div class="nwBar"><button data-nw="refresh">${busy?'Загружаю…':'↻ Обновить'}</button><button data-nw="digest">✨ Разбор дня</button>
+    <button data-nw="notify" class="${c.notify?'on':''}">🔔 ${c.notify?'Уведомления включены':'Включить уведомления'}</button><button data-nw="setup">⚙️ Сервер</button></div>
+  ${setup?`<div class="nwCard" id="nwSetup">Адрес вашего сервера новостей (Cloudflare Worker):<input class="inp" type="url" placeholder="https://news.имя.workers.dev" value="${esc(c.url||'')}"><div class="nwAct"><button data-nw="save">Сохранить</button></div></div>`:''}
+  ${!c.url?'<div class="nwCard">Сейчас показывается только Hacker News. Чтобы подключить остальные источники и разбор на русском, добавьте адрес сервера в «⚙️ Сервер».</div>':''}
+  ${msg?`<div class="nwCard">${esc(msg)}</div>`:''}
+  ${S.digest?`<div class="nwCard"><div class="nwMeta">✨ Разбор от ИИ по заголовкам, ${when(S.digest.at)}. Проверяйте важное по источнику.</div><div class="nwText">${esc(S.digest.text)}</div></div>`:''}
+  <div class="nwBar">${CATS.map(([k,l])=>`<button data-cat="${k}" class="${cat===k?'on':''}">${l}</button>`).join('')}</div>
+  ${S.errors.length?`<div class="nwMeta">Сейчас не отвечают: ${esc(S.errors.join(', '))}</div>`:''}
+  ${list.map((i,n)=>`<article class="nwCard${fresh.has(i.id)?' new':''}${read.has(i.id)?' read':''}"><div class="nwMeta">${esc(i.source)} · ${when(i.date)}</div>
+    <h3 data-open="${n}" tabindex="0">${esc(i.title)}</h3>
+    ${open===i.id?`<div class="nwText">${esc(i.text||'Источник не передаёт описание.')}</div><div class="nwAct"><a href="${esc(safeUrl(i.link))}" target="_blank" rel="noopener noreferrer">Читать полностью ↗</a><button data-note="${n}">📝 В заметки</button><button data-task="${n}">✅ В задачи</button></div>`:''}</article>`).join('')
+    ||`<div class="nwCard">${busy?'Загружаю…':'Новостей пока нет.'}</div>`}
+  <div class="nwMeta">Обновлено: ${when(S.at)||'ещё нет'}</div>`;
+  pane._list=list;
+}
+pane.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-nw],[data-cat],[data-open],[data-note],[data-task]');if(!b)return;const d=b.dataset,c=cfg();
+  if(d.cat){cat=d.cat;draw();}
+  else if(d.open!==undefined){const i=pane._list[d.open];open=open===i.id?'':i.id;fresh.delete(i.id);if(!S.read.includes(i.id))S.read=[i.id,...S.read].slice(0,500);keep();badge();draw();}
+  else if(d.note!==undefined){const i=pane._list[d.note];navigateTo('notes');_ntTrashView=false;_ntFolder='Новости';G.noteFolders=G.noteFolders||[];if(!G.noteFolders.includes('Новости'))G.noteFolders.push('Новости');
+    ntNew();const n=ntCur();if(n){n.title=i.title;n.body=`${i.text}\n${i.link}`;n.html=`<p>${esc(i.text)}</p><p><a href="${esc(safeUrl(i.link))}">${esc(i.link)}</a></p>`;n.folder='Новости';saveD();renderNotes();}}
+  else if(d.task!==undefined){const i=pane._list[d.task];openTaskModal(null);const t=document.getElementById('tm-text');if(t)t.value='Изучить: '+i.title;}
+  else if(d.nw==='refresh')load();
+  else if(d.nw==='digest')makeDigest();
+  else if(d.nw==='setup'){setup=!setup;draw();}
+  else if(d.nw==='save'){const v=pane.querySelector('#nwSetup input').value.trim();if(v&&!/^https:\/\//.test(v)){msg='Адрес должен начинаться с https://';draw();return;}c.url=v;saveD();setup=false;S.seen=null;S.digest=null;fresh.clear();load();}
+  else if(d.nw==='notify'){
+    if(!c.notify){if(!('Notification' in window)){msg='Этот браузер не поддерживает уведомления.';draw();return;}
+      if(await Notification.requestPermission()!=='granted'){msg='Браузер запретил уведомления. Разрешите их в настройках сайта.';draw();return;}}
+    c.notify=!c.notify;saveD();draw();}
+});
+pane.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.open!==undefined)e.target.click();});
+
+const nav=window.navigateTo;
+window.navigateTo=function(t){const r=nav.apply(this,arguments);if(t==='news'){draw();if(Date.now()-S.at>10*60e3)load();}return r;};
+/* пока планнер открыт, проверяем новое каждые 15 минут */
+let started=false;
+const init=window.initApp;
+window.initApp=function(){const r=init.apply(this,arguments);if(!started){started=true;
+  setTimeout(()=>{load();if(location.hash==='#news')navigateTo('news');},3000);setInterval(load,15*60e3);}return r;};
 })();
 </script>
 </body>
