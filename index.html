@@ -26203,6 +26203,182 @@ button.gmStep:hover .gmStepMark{border-color:#36c7b0}
 /* Любое изменение задач (список, календарь, неделя, канбан) проходит через saveD */
 (function(){const save=window.saveD;window.saveD=function(){try{goalSync();}catch(e){console.warn('[goalSync]',e);}return save.apply(this,arguments);};})();
 </script>
+<style id="notes-tree">
+#ntTagBar:empty{display:none}
+.ntTreeBar{display:flex;gap:4px;width:100%}
+.ntTreeBar button{flex:1;height:34px;border:1px solid var(--border);background:none;color:var(--text);border-radius:9px;cursor:pointer;font:inherit;font-size:14px}
+.ntTreeBar button:hover,.ntTreeBar button.on{background:rgba(155,143,245,.16)}
+.ntRow{display:flex;align-items:center;gap:6px;min-height:32px;padding:2px 4px 2px 6px;border-radius:8px;cursor:pointer;font-size:13.5px;color:var(--text);user-select:none}
+.ntRow:hover,.ntRow.sel{background:rgba(150,158,190,.13)}
+.ntRow.on{background:rgba(155,143,245,.24);font-weight:700}
+.ntRow.drop{outline:2px dashed #9b8ff5;outline-offset:-2px}
+.ntRow:focus-visible{outline:2px solid #9b8ff5}
+.ntRowName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ntRowName small{color:var(--muted);margin-left:8px;font-weight:400}
+.ntChev{width:14px;flex:none;text-align:center;color:var(--muted)}
+.ntRowCnt{font-size:11px;color:var(--muted)}
+.ntRowBtn{flex:none;width:26px;height:26px;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:6px;opacity:0}
+.ntRow:hover .ntRowBtn,.ntRow:focus-within .ntRowBtn{opacity:1}
+@media(hover:none){.ntRowBtn{opacity:1}.ntRow{min-height:40px}}
+.ntKids{margin-left:12px;padding-left:6px;border-left:1px solid var(--border)}
+.ntMenu{position:fixed;z-index:10000;min-width:200px;max-height:60vh;overflow:auto;background:var(--card,#171a30);border:1px solid var(--border);border-radius:12px;padding:6px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.ntMenu button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--text);font:inherit;font-size:13px;padding:8px 10px;border-radius:8px;cursor:pointer}
+.ntMenu button:hover{background:rgba(155,143,245,.18)}
+.ntCrumbs{display:flex;flex-wrap:wrap;gap:4px;font-size:12px;color:var(--muted);margin-bottom:8px}
+.ntCrumbs button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:2px 4px}
+.ntCrumbs button:hover{color:var(--text);text-decoration:underline}
+</style>
+<script>
+/* ═══ Заметки: дерево папок как в Obsidian. Подпапка хранится как «Папка/Подпапка» ═══ */
+(function(){
+const KEY='pp_nt_open';
+let open=new Set();try{open=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify([...open]))}catch(e){}};
+const parts=p=>String(p||'').split('/').filter(Boolean);
+const parent=p=>parts(p).slice(0,-1).join('/');
+const leaf=p=>parts(p).pop()||'';
+const inside=(f,p)=>f===p||String(f||'').startsWith(p+'/');
+const reveal=p=>{const a=parts(p);a.forEach((_,i)=>open.add(a.slice(0,i+1).join('/')));keep();};
+
+window.ntFolders=function(){
+  const set=new Set();
+  [...(G.noteFolders||[]),...notesD().map(n=>n.folder)].forEach(f=>{const a=parts(f);a.forEach((_,i)=>set.add(a.slice(0,i+1).join('/')))});
+  return [...set].sort((a,b)=>a.localeCompare(b,'ru',{numeric:true}));
+};
+const title=n=>{
+  const t=(n.title||'').trim();
+  if(t&&t!=='Новая заметка')return t;
+  return (n.body||'').replace(/\u200b/g,'').trim().split('\n')[0].slice(0,40)||'Новая заметка';
+};
+const sorter=(a,b)=>{const s=ntSort();return s==='title'?title(a).localeCompare(title(b),'ru',{numeric:true}):s==='created'?b.created-a.created:b.updated-a.updated;};
+const noteRow=(n,path)=>`<div class="ntRow${n.id===_ntId?' on':''}" tabindex="0" draggable="true" data-note="${esc(n.id)}"><span class="ntChev"></span><span>${n.icon||'📄'}</span><span class="ntRowName">${esc(title(n))}${path&&n.folder?`<small>${esc(n.folder)}</small>`:''}</span>${n.pinned?'<span>📌</span>':''}<button class="ntRowBtn" data-menu aria-label="Действия с заметкой">⋯</button></div>`;
+
+function branch(root,folders,all){
+  const subs=folders.filter(f=>parent(f)===root).map(f=>{
+    const isOpen=open.has(f),cnt=all.filter(n=>inside(n.folder,f)).length;
+    return `<div class="ntRow${_ntFolder===f?' sel':''}" tabindex="0" draggable="true" data-folder="${esc(f)}" aria-expanded="${isOpen}"><span class="ntChev">${isOpen?'▾':'▸'}</span><span>${isOpen?'📂':'📁'}</span><span class="ntRowName">${esc(leaf(f))}</span><span class="ntRowCnt">${cnt}</span><button class="ntRowBtn" data-add aria-label="Новая заметка в папке">＋</button><button class="ntRowBtn" data-menu aria-label="Действия с папкой">⋯</button></div>`
+      +(isOpen?`<div class="ntKids">${branch(f,folders,all)||'<div class="ntRow"><span class="ntRowName"><small>Пусто</small></span></div>'}</div>`:'');
+  }).join('');
+  return subs+all.filter(n=>(n.folder||'').replace(/^\/|\/$/g,'')===root).sort(sorter).map(n=>noteRow(n)).join('');
+}
+
+const oldList=window.ntRenderList;
+window.ntRenderList=function(){
+  const el=document.getElementById('ntList'),bar=document.getElementById('ntTagBar');if(!el||!bar)return;
+  const tools=`<div class="ntTreeBar"><button data-act="note" title="Новая заметка">📝</button><button data-act="folder" title="Новая папка">📁＋</button><button data-act="collapse" title="Свернуть или развернуть всё">⇕</button><button data-act="trash" title="Корзина" class="${_ntTrashView?'on':''}">🗑 ${ntTrashD().length||''}</button></div>`;
+  if(_ntTrashView){oldList();bar.innerHTML=tools;return;}
+  const srt=document.getElementById('ntSort');if(srt&&srt.value!==ntSort())srt.value=ntSort();
+  const all=notesD(),tags=new Set();all.forEach(n=>ntTags(n.body).forEach(t=>tags.add(t)));
+  bar.innerHTML=tools+[...tags].sort().map(t=>`<span class="ntChip${t===_ntTag?' on':''}" data-tag="${esc(t)}">#${esc(t)}</span>`).join('');
+  const ft=document.getElementById('ntFolderTools');if(ft)ft.innerHTML='';
+  const q=_ntQ.trim().toLowerCase(),top=el.scrollTop;
+  if(q||_ntTag){
+    const found=all.filter(n=>(!_ntTag||ntTags(n.body).includes(_ntTag))&&(!q||(title(n)+' '+(n.body||'')+' '+(n.folder||'')).toLowerCase().includes(q))).sort(sorter);
+    el.innerHTML=found.map(n=>noteRow(n,true)).join('')||'<div class="ntEmpty">Ничего не найдено</div>';
+  }else{
+    const pins=all.filter(n=>n.pinned).sort(sorter);
+    el.innerHTML=(pins.length?'<div class="ntSec">📌 Закреплённые</div>'+pins.map(n=>noteRow(n)).join('')+'<div class="ntSec">Файлы</div>':'')
+      +(branch('',ntFolders(),all)||'<div class="ntEmpty">Заметок нет</div>')
+      +'<div class="ntRow" data-root><span class="ntRowName"><small>Перетащи сюда, чтобы убрать из папки</small></span></div>';
+  }
+  el.scrollTop=top;
+};
+
+const done=()=>{keep();saveD();renderNotes();};
+function addFolder(base){
+  const name=(prompt(base?'Новая папка внутри «'+leaf(base)+'»':'Название папки')||'').trim().replace(/\//g,'-');if(!name)return;
+  const full=base?base+'/'+name:name;G.noteFolders=G.noteFolders||[];
+  if(!ntFolders().includes(full))G.noteFolders.push(full);
+  reveal(full);_ntFolder=full;_ntTrashView=false;done();
+}
+function addNote(folder){_ntFolder=folder;_ntTrashView=false;_ntQ='';_ntTag='';const s=document.getElementById('ntSearch');if(s)s.value='';if(folder)reveal(folder);ntNew();}
+function movePrefix(from,to){          // переименование и перенос папки вместе с содержимым
+  if(to===from||inside(to,from))return;
+  if(to&&ntFolders().includes(to)){ntToast('Такая папка уже есть');return;}
+  const fix=f=>inside(f,from)?(to+String(f).slice(from.length)).replace(/^\//,''):f;
+  const all=ntFolders();
+  G.noteFolders=[...new Set(all.map(fix).filter(Boolean))];
+  notesD().forEach(n=>{n.folder=fix(n.folder||'')});
+  ntTrashD().forEach(n=>{n.folder=fix(n.folder||'')});
+  open=new Set([...open].map(fix));_ntFolder=fix(_ntFolder);done();
+}
+function moveNote(id,folder){const n=notesD().find(x=>x.id===id);if(!n)return;n.folder=folder;n.updated=Date.now();if(folder)reveal(folder);done();}
+
+function menu(x,y,items){
+  document.querySelector('.ntMenu')?.remove();
+  const m=document.createElement('div');m.className='ntMenu';
+  items.forEach(([label,fn])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=e=>{e.stopPropagation();m.remove();fn();};m.appendChild(b)});
+  document.body.appendChild(m);
+  m.style.left=Math.max(8,Math.min(x,innerWidth-m.offsetWidth-8))+'px';
+  m.style.top=Math.max(8,Math.min(y,innerHeight-m.offsetHeight-8))+'px';
+  setTimeout(()=>document.addEventListener('pointerdown',function off(e){if(!m.contains(e.target)){m.remove();document.removeEventListener('pointerdown',off)}else if(!m.isConnected)document.removeEventListener('pointerdown',off)}),0);
+}
+function rowMenu(row,x,y){
+  const id=row.dataset.note,f=row.dataset.folder;
+  const targets=(skip,go)=>menu(x,y,['',...ntFolders()].filter(t=>!skip(t)).map(t=>[t?'📁 '+t:'⬆ Без папки (в корень)',()=>go(t)]));
+  if(id){const n=notesD().find(z=>z.id===id);if(!n)return;
+    menu(x,y,[[n.pinned?'Открепить':'📌 Закрепить',()=>{n.pinned=!n.pinned;done()}],
+      ['➜ Переместить в…',()=>targets(t=>t===(n.folder||''),t=>moveNote(id,t))],
+      ['🗑 В корзину',()=>{_ntId=id;ntDel()}]]);
+  }else if(f){
+    menu(x,y,[['📝 Новая заметка',()=>addNote(f)],['📁 Новая подпапка',()=>addFolder(f)],
+      ['✎ Переименовать',()=>{const v=(prompt('Новое название папки',leaf(f))||'').trim().replace(/\//g,'-');if(v)movePrefix(f,parent(f)?parent(f)+'/'+v:v)}],
+      ['➜ Переместить в…',()=>targets(t=>inside(t,f)||t===parent(f),t=>movePrefix(f,t?t+'/'+leaf(f):leaf(f)))],
+      ['🗑 Удалить папку',async()=>{
+        if(!await appConfirm('Удалить папку «'+leaf(f)+'» и подпапки? Заметки из них перейдут на уровень выше.',{title:'Удалить папку',okText:'Удалить'}))return;
+        notesD().forEach(n=>{if(inside(n.folder,f))n.folder=parent(f)});
+        G.noteFolders=ntFolders().filter(z=>!inside(z,f));_ntFolder='';done();
+      }]]);
+  }
+}
+
+document.addEventListener('click',e=>{
+  const act=e.target.closest('#ntTagBar [data-act]');
+  if(act){const a=act.dataset.act;
+    if(a==='note')addNote(_ntFolder);
+    else if(a==='folder')addFolder('');
+    else if(a==='collapse'){open=open.size?new Set():new Set(ntFolders());_ntFolder='';keep();ntRenderList();}
+    else{_ntTrashView=!_ntTrashView;ntRenderList();}
+    return;}
+  const tag=e.target.closest('#ntTagBar [data-tag]');
+  if(tag){_ntTag=_ntTag===tag.dataset.tag?'':tag.dataset.tag;ntRenderList();return;}
+  const row=e.target.closest('#ntList .ntRow');if(!row)return;
+  const f=row.dataset.folder;
+  if(e.target.closest('[data-menu]')){const r=e.target.getBoundingClientRect();rowMenu(row,r.left,r.bottom+4);}
+  else if(e.target.closest('[data-add]'))addNote(f);
+  else if(f){open.has(f)?open.delete(f):open.add(f);_ntFolder=f;keep();ntRenderList();}
+  else if(row.dataset.note){_ntId=row.dataset.note;_ntFolder=notesD().find(n=>n.id===_ntId)?.folder||'';_ntMob=true;renderNotes();}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('#ntList .ntRow'))e.target.click();});
+document.addEventListener('contextmenu',e=>{const row=e.target.closest('#ntList .ntRow[data-note],#ntList .ntRow[data-folder]');if(row){e.preventDefault();rowMenu(row,e.clientX,e.clientY)}});
+
+let drag=null;
+const zone=e=>e.target.closest?.('#ntList .ntRow[data-folder],#ntList .ntRow[data-root]');
+document.addEventListener('dragstart',e=>{const r=e.target.closest?.('#ntList .ntRow');if(!r)return;drag={...r.dataset};e.dataTransfer.setData('text/plain','note-tree');});
+document.addEventListener('dragover',e=>{const z=drag&&zone(e);if(z){e.preventDefault();z.classList.add('drop')}});
+document.addEventListener('dragleave',e=>{zone(e)?.classList.remove('drop')});
+document.addEventListener('dragend',()=>{drag=null});
+document.addEventListener('drop',e=>{
+  const z=drag&&zone(e);if(!z)return;e.preventDefault();const to=z.dataset.folder||'',d=drag;drag=null;
+  if(d.note)moveNote(d.note,to);else if(d.folder&&!inside(to,d.folder))movePrefix(d.folder,to?to+'/'+leaf(d.folder):leaf(d.folder));
+});
+
+// путь папки над открытой заметкой
+const oldEd=window.ntRenderEditor;
+window.ntRenderEditor=function(){
+  oldEd.apply(this,arguments);
+  const page=document.querySelector('#ntEditor .ntPage')||document.getElementById('ntEditor'),n=ntCur();
+  if(!page||!n||!n.folder||page.querySelector('.ntCrumbs'))return;
+  const c=document.createElement('nav');c.className='ntCrumbs';
+  parts(n.folder).forEach((name,i,a)=>{
+    const b=document.createElement('button');b.type='button';b.textContent=(i?'› ':'📁 ')+name;
+    b.onclick=()=>{const p=a.slice(0,i+1).join('/');reveal(p);_ntFolder=p;_ntTrashView=false;_ntMob=false;renderNotes();};
+    c.appendChild(b);
+  });
+  page.prepend(c);
+};
+})();
+</script>
 </body>
 </html>
 
