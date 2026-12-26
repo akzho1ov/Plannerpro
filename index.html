@@ -26563,6 +26563,7 @@ window.renderGoals=function(){
 
 /* ── главная: следующий шаг по каждой цели ── */
 function nextSteps(){
+  return; // шаги теперь входят в общий список «Сегодня»
   const pane=document.getElementById('tab-dash');if(!pane)return;
   let el=document.getElementById('glNext');
   const rank={monthly:0,annual:1,longterm:2};
@@ -27102,6 +27103,94 @@ const side=document.querySelector('.navGroupBtn[data-tab="news"]');
 if(side){const b=side.cloneNode(false);b.removeAttribute('data-tab');b.removeAttribute('aria-controls');b.title='Резервные копии';b.dataset.backup='1';b.innerHTML='<span>💾</span> <span>Копии</span>';side.after(b);}
 /* боковое меню копирует кнопки без обработчиков, поэтому слушаем нажатие на всей странице */
 document.addEventListener('click',e=>{if(e.target.closest('[data-backup]'))openBackups();},true);   // true: меню останавливает всплытие
+})();
+</script>
+<style id="today-css">
+.tdBox{margin:12px 0;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--card);color:var(--text)}
+.tdTop{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tdTop h3{margin:0;font-size:16px}
+.tdBar{height:5px;border-radius:5px;background:rgba(150,158,190,.18);margin:8px 0;overflow:hidden}
+.tdBar i{display:block;height:100%;background:#0fddaa}
+.tdSec{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-top:10px}
+.tdRow{display:flex;align-items:center;gap:10px;min-height:42px;border-bottom:1px solid var(--border);font-size:14px}
+.tdRow input{width:20px;height:20px;flex:none;accent-color:#0fddaa;cursor:pointer}
+.tdRow button{flex:1;min-width:0;text-align:left;border:0;background:none;color:inherit;font:inherit;cursor:pointer;overflow-wrap:anywhere;padding:6px 0}
+.tdRow.done button{text-decoration:line-through;color:var(--muted)}
+.tdRow small{flex:none;font-size:11px;color:var(--muted)}
+.tdRow small.late{color:#f05050;font-weight:700}
+.tdAdd{display:flex;gap:6px;margin-top:10px}
+.tdAdd input{flex:1;min-width:0}
+</style>
+<script>
+/* ═══ «Сегодня»: задачи, шаги к целям и привычки одним списком ═══ */
+(function(){
+const today=()=>dk(t0());
+const short=d=>d.split('-').reverse().slice(0,2).join('.');
+/* привычки всегда текущего месяца, даже если в разделе открыт другой */
+function inNow(fn){const y=htY,m=htM,n=t0();htY=n.getFullYear();htM=n.getMonth();try{return fn(htD(),n.getDate())}finally{htY=y;htM=m;}}
+const taskDone=t=>t.repeat?(t.doneDates||[]).includes(today()):!!t.done;
+
+function collect(){
+  const day=today(),tasks=tpD();
+  const late=tasks.filter(t=>!t.repeat&&!t.done&&t.deadline&&t.deadline<day).sort((a,b)=>a.deadline.localeCompare(b.deadline));
+  const now=tasks.filter(t=>taskAppearsOnDate(t,day)).sort((a,b)=>taskDone(a)-taskDone(b)||String(a.time||'99').localeCompare(String(b.time||'99')));
+  const busy=new Set([...late,...now].map(t=>t.goalId).filter(Boolean));
+  const steps=[];
+  goalsD().filter(g=>!g.archived).forEach(g=>{
+    const ms=(g.milestones||[]).map((m,i)=>({g,m,i}));
+    const due=ms.filter(x=>!x.m.taskId&&(x.m.done?x.m.completedOn===day:x.m.deadline&&x.m.deadline<=day));
+    steps.push(...due);
+    /* у цели без дел на сегодня предлагаем следующий шаг */
+    if(!due.length&&!busy.has(g.id)){const n=ms.find(x=>!x.m.done&&!x.m.taskId);if(n)steps.push({...n,next:true});}
+  });
+  const habits=inNow((d,n)=>(d.habits||[]).map((h,i)=>({h,i,done:!!d.checks[`${i}_${n}`]})).filter(x=>x.h.name));
+  return {late,now,steps:steps.slice(0,8),habits};
+}
+const row=(kind,key,text,done,note,late)=>`<div class="tdRow${done?' done':''}"><input type="checkbox" data-td="${kind}" data-key="${esc(String(key))}"${done?' checked':''} aria-label="${esc(text)}"><button type="button" data-open="${kind}" data-key="${esc(String(key))}">${esc(text)}</button>${note?`<small class="${late?'late':''}">${esc(note)}</small>`:''}</div>`;
+function draw(){
+  const pane=document.getElementById('tab-dash');if(!pane)return;
+  let box=document.getElementById('tdBox');
+  const typed=box?.querySelector('.tdAdd input'),text=typed?.value||'',focus=typed&&document.activeElement===typed;
+  if(!box){box=document.createElement('section');box.id='tdBox';box.className='tdBox';const head=pane.querySelector('.db-header');head?head.after(box):pane.prepend(box);}
+  const d=collect();
+  const must=[...d.now.map(taskDone),...d.habits.map(h=>h.done)],ready=must.filter(Boolean).length;
+  const sec=(name,rows)=>rows.length?`<div class="tdSec">${name}</div>${rows.join('')}`:'';
+  box.innerHTML=`<div class="tdTop"><h3>Сегодня</h3><span>${must.length?`${ready} из ${must.length}`:''}</span></div>
+   <div class="tdBar"><i style="width:${must.length?ready/must.length*100:0}%"></i></div>`
+   +sec('Просрочено',d.late.slice(0,6).map(t=>row('task',t.id,t.text,false,short(t.deadline),true)))
+   +(d.late.length>6?`<div class="tdSec">и ещё просроченных: ${d.late.length-6}</div>`:'')
+   +sec('Задачи',d.now.map(t=>row('task',t.id,t.text,taskDone(t),t.time||'')))
+   +sec('Шаги к целям',d.steps.map(x=>row('step',x.g.id+'|'+x.i,x.m.text,x.m.done,x.next?'следующий · '+x.g.title.slice(0,18):x.g.title.slice(0,24))))
+   +sec('Привычки',d.habits.map(x=>row('habit',x.i,x.h.name,x.done,'')))
+   +(!d.late.length&&!d.now.length&&!d.steps.length&&!d.habits.length?'<div class="tdSec">На сегодня пусто</div>':'')
+   +'<div class="tdAdd"><input class="inp" placeholder="Новая задача на сегодня…" aria-label="Новая задача на сегодня"><button type="button" class="btn btnE" data-add>Добавить</button></div>';
+  const inp=box.querySelector('.tdAdd input');inp.value=text;if(focus)inp.focus();
+}
+function add(){
+  const inp=document.querySelector('#tdBox .tdAdd input'),text=inp.value.trim();if(!text)return;
+  tpD().push({id:uid(),text,deadline:today(),done:false,time:'',labelIds:[],subtasks:[],goalId:''});
+  inp.value='';saveD();_refreshAllTaskViews();draw();document.querySelector('#tdBox .tdAdd input').focus();
+}
+document.addEventListener('change',e=>{
+  const d=e.target.dataset;if(!d||!d.td)return;const on=e.target.checked;
+  if(d.td==='task'){
+    const i=tpD().findIndex(t=>String(t.id)===d.key),t=tpD()[i];if(!t)return;
+    if(!t.repeat)toggleT(i,on);
+    else{const set=new Set(t.doneDates||[]);on?set.add(today()):set.delete(today());t.doneDates=[...set];saveD();_refreshAllTaskViews();}
+  }else if(d.td==='step'){const [id,i]=d.key.split('|');toggleMs(id,+i,on);}
+  else inNow((_,day)=>toggleH(+d.key,day,on));
+  setTimeout(draw,0);
+});
+document.addEventListener('click',e=>{
+  if(e.target.closest('#tdBox [data-add]'))return add();
+  const b=e.target.closest('#tdBox [data-open]');if(!b)return;
+  if(b.dataset.open==='task')openTaskModal(tpD().find(t=>String(t.id)===b.dataset.key)?.id);
+  else if(b.dataset.open==='step')openGoalModal(b.dataset.key.split('|')[0]);
+  else navigateTo('habits');
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest?.('#tdBox .tdAdd'))add();});
+const rd=window.renderDash;
+window.renderDash=function(){const r=rd.apply(this,arguments);draw();return r;};
 })();
 </script>
 </body>
