@@ -13703,10 +13703,10 @@ function renderGoals(){
 
           <!-- Child goals from milestones -->
           ${(()=>{
-            const children=goalsD().filter(cg=>cg.parentGoalId===g.id);
+            const children=goalsD().filter(cg=>cg.parentGoalId===g.id&&!cg.archived);
             if(!children.length)return'';
             return`<div style="margin-bottom:12px">
-              <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:6px">🎯 Подцели (из шагов)</div>
+              <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:6px">🎯 Подцели</div>
               <div style="display:flex;flex-direction:column;gap:5px">
                 ${children.map(cg=>{
                   const cms=cg.milestones||[];
@@ -13865,7 +13865,7 @@ function openGoalModal(id){
   const g=id?goalsD().find(x=>x.id===id):null;
   document.getElementById('goalModalTitle').textContent=g?'Редактировать цель':'Новая цель';
   document.getElementById('goalTitleInp').value=g?g.title:'';
-  document.getElementById('goalWhyInp').value=g?g.why:'';
+  document.getElementById('goalWhyInp').value=g?(g.why||''):'';
   dpSetValue('goalDlInp',g?g.deadline:'');
   // Build milestone rows
   const msRows=document.getElementById('goalMsRows');
@@ -26613,6 +26613,244 @@ window.saveGoal=async function(){
   if(g){g.habits=picked;saveD();renderGoals();}
   return r;
 };
+})();
+</script>
+<style id="goal-tree">
+#glParent{margin:12px 0}
+.gtModes{display:flex;gap:6px;justify-content:center;margin:10px 0}
+.gtModes button,.gtNode button,.gtWeek button{border:1px solid var(--border);background:none;color:var(--text);border-radius:20px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer}
+.gtModes button.on{background:rgba(155,143,245,.22);border-color:#9b8ff5}
+.gtTree{text-align:left}
+.gtNode{border:1px solid var(--border);border-left:4px solid var(--c);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--card)}
+.gtHead{display:flex;gap:10px;align-items:baseline;color:var(--text);font-weight:800;font-size:14px}
+.gtHead span{flex:1;min-width:0;overflow-wrap:anywhere}
+.gtMeta{font-size:11px;color:var(--muted);margin:3px 0 8px}
+.gtKids{margin-left:14px;padding-left:10px;border-left:2px solid var(--border)}
+.gtAct{display:flex;flex-wrap:wrap;gap:6px}
+.gtWeek{margin-bottom:18px;font-size:12px;color:var(--text2)}
+.gtWeek h4{margin:0 0 6px;font-size:13px;color:var(--text)}
+.gtWeek div{border-bottom:1px solid var(--border);padding:8px 0}
+.gtWeek b{color:var(--text)}
+</style>
+<script>
+/* ═══ Дерево целей, время помодоро по целям, недельный обзор ═══ */
+(function(){
+const RANK={monthly:0,annual:1,longterm:2},NAME={monthly:'Месяц',annual:'Год',longterm:'Долгосрочная'},COLOR={monthly:'#63b3ed',annual:'#48c9a0',longterm:'#9b8ff5'};
+const rank=g=>RANK[g.horizon||'annual'];
+const active=()=>goalsD().filter(g=>!g.archived);
+const kids=g=>active().filter(c=>c.parentGoalId===g.id);
+const pct=g=>{const m=g.milestones||[],own=m.length?Math.round(m.filter(x=>x.done).length/m.length*100):null,k=kids(g).map(pct);const all=own===null?k:[own,...k];return all.length?Math.round(all.reduce((a,b)=>a+b,0)/all.length):0;};
+const sessions=()=>(G.pomodoro&&G.pomodoro.sessions)||[];
+const goalOf=s=>s.goalId||tpD().find(t=>t.id===s.taskId)?.goalId||'';
+const week=()=>{const m=getMon(t0());return Array.from({length:7},(_,i)=>{const d=new Date(m);d.setDate(d.getDate()+i);return dk(d)})};
+const fmt=min=>min>=60?`${Math.floor(min/60)} ч ${min%60?min%60+' мин':''}`.trim():`${min} мин`;
+const weekMin=(g,days)=>sessions().filter(s=>days.includes(s.date)&&goalOf(s)===g.id).reduce((a,s)=>a+(s.workMin||0),0);
+const totalMin=g=>Math.max(tpD().filter(t=>t.goalId===g.id).reduce((a,t)=>a+(t.actualDuration||0),0),sessions().filter(s=>goalOf(s)===g.id).reduce((a,s)=>a+(s.workMin||0),0));
+
+/* связи «цель → большая цель» всегда корректны; сессия помнит свою цель */
+const sync=window.goalSync;
+window.goalSync=function(){
+  sync.apply(this,arguments);if(!G||!G.goals)return;
+  G.goals.forEach(g=>{if(!g.parentGoalId||g.archived)return;const p=G.goals.find(x=>x.id===g.parentGoalId);if(!p||rank(p)<=rank(g))delete g.parentGoalId;});
+  sessions().forEach(s=>{if(!s.goalId&&s.taskId){const id=goalOf(s);if(id)s.goalId=id;}});
+};
+
+/* ── окно цели: выбор большой цели ── */
+function fillParent(value){
+  const box=document.getElementById('glParent');if(!box)return;
+  const sel=box.querySelector('select'),mine=RANK[document.getElementById('goalHorizonInp').value]??1;
+  const v=value??sel.value,list=active().filter(g=>g.id!==goalEditId&&rank(g)>mine);
+  sel.innerHTML='<option value="">— самостоятельная цель —</option>'+list.map(g=>`<option value="${esc(g.id)}">${NAME[g.horizon||'annual']}: ${esc(g.title)}</option>`).join('');
+  sel.value=list.some(g=>g.id===v)?v:'';box.style.display=mine<2?'':'none';
+}
+const om=window.openGoalModal;
+window.openGoalModal=function(id){
+  const r=om.apply(this,arguments),anchor=document.getElementById('goalCatInp');if(!anchor)return r;
+  if(!document.getElementById('glParent')){const b=document.createElement('div');b.id='glParent';b.innerHTML='<div class="mgpTitle">Часть большой цели</div><select class="inp sel"></select>';(anchor.closest('.fg,.field')||anchor).after(b);}
+  fillParent(goalsD().find(g=>g.id===id)?.parentGoalId||'');return r;
+};
+const sh=window.selGoalHorizon;
+window.selGoalHorizon=function(){const r=sh.apply(this,arguments);fillParent();return r;};
+const sg=window.saveGoal;
+window.saveGoal=async function(){
+  const parent=document.querySelector('#glParent select')?.value||'';
+  const editing=goalEditId,before=new Set(goalsD().map(g=>g.id));
+  const r=await sg.apply(this,arguments);
+  const g=goalsD().find(x=>editing?x.id===editing:!before.has(x.id));
+  if(g){if(parent)g.parentGoalId=parent;else delete g.parentGoalId;saveD();renderGoals();}
+  return r;
+};
+function newChild(pid){
+  const p=goalsD().find(g=>g.id===pid);if(!p)return;
+  openGoalModal(null);selGoalHorizon(rank(p)===2?'annual':'monthly');
+  const c=document.getElementById('goalCatInp');if(c&&p.cat)c.value=p.cat;fillParent(pid);
+}
+
+/* ── карточка цели: время и подцели ── */
+const rg=window.renderGoals;
+window.renderGoals=function(){
+  const r=rg.apply(this,arguments),days=week();
+  document.querySelectorAll('#tab-goals [onclick^="goalAddTask("]').forEach(btn=>{
+    const g=goalsD().find(x=>x.id===btn.getAttribute('onclick').split("'")[1]),box=btn.previousElementSibling;
+    if(!g||!box?.classList.contains('glBox')||box.dataset.tree)return;box.dataset.tree=1;
+    const p=goalsD().find(x=>x.id===g.parentGoalId),k=kids(g),t=totalMin(g),add=[];
+    if(p)add.push(`<div>↑ Часть цели: ${esc(p.title)}</div>`);
+    if(k.length){add.push(`<div>↓ Подцелей: ${k.length}, общий прогресс ${pct(g)}%</div>`);if(!(g.milestones||[]).length)box.querySelector('.glWarn')?.remove();}
+    if(t)add.push(`<div>⏱ Вложено: ${fmt(t)}, за неделю ${fmt(weekMin(g,days))}</div>`);
+    box.insertAdjacentHTML('afterbegin',add.join(''));
+  });
+  return r;
+};
+
+/* ── карта: вид «Дерево» ── */
+let mode='';try{mode=localStorage.getItem('pp_goal_map_mode')||''}catch(e){}
+function node(g){
+  const m=g.milestones||[],t=totalMin(g),h=g.horizon||'annual';
+  return `<div class="gtNode" style="--c:${COLOR[h]}"><div class="gtHead"><span>${esc(g.title)}</span><em>${pct(g)}%</em></div>
+    <div class="gtMeta">${NAME[h]}${g.cat?' · '+esc(g.cat):''} · шагов ${m.filter(x=>x.done).length}/${m.length}${t?' · ⏱ '+fmt(t):''}</div>
+    <div class="gtAct"><button type="button" data-gt-open="${esc(g.id)}">Открыть</button>${rank(g)?`<button type="button" data-gt-child="${esc(g.id)}">＋ Подцель</button>`:''}</div></div>`
+    +(kids(g).length?`<div class="gtKids">${kids(g).map(node).join('')}</div>`:'');
+}
+const rm=window.renderGoalMindMap;
+window.renderGoalMindMap=function(){
+  const r=rm.apply(this,arguments),svg=document.getElementById('goalMindSvg'),table=svg?.querySelector('.gmMatrixScroll');if(!table)return r;
+  const view=mode||(active().some(g=>g.parentGoalId)?'tree':'table');
+  table.insertAdjacentHTML('beforebegin',`<div class="gtModes"><button type="button" data-gt-mode="tree" class="${view==='tree'?'on':''}">🌳 Дерево</button><button type="button" data-gt-mode="table" class="${view==='table'?'on':''}">▦ По сферам</button></div>`);
+  if(view==='tree'){
+    const roots=active().filter(g=>!active().some(p=>p.id===g.parentGoalId)).sort((a,b)=>rank(b)-rank(a));
+    table.style.display='none';
+    svg.querySelectorAll('button[onclick*="_gmHideEmpty"]').forEach(x=>x.style.display='none');
+    table.insertAdjacentHTML('afterend',`<div class="gtTree">${roots.map(node).join('')||'<div class="gtMeta">Целей пока нет</div>'}</div>`);
+  }
+  return r;
+};
+
+/* ── обзор недели: что двигалось, что застряло ── */
+const wr=window.openWeeklyReview;
+window.openWeeklyReview=function(){
+  goalSync();const r=wr.apply(this,arguments),ov=document.getElementById('weeklyReviewOverlay');if(!ov)return r;
+  const days=week();
+  const rows=active().map(g=>{
+    const done=(g.milestones||[]).filter(m=>{if(!m.taskId)return m.done&&days.includes(m.completedOn);const t=tpD().find(x=>x.id===m.taskId);return t&&(t.repeat?(t.doneDates||[]).some(d=>days.includes(d)):t.done&&days.includes(t.completedOn));}).length;
+    const min=weekMin(g,days),next=(g.milestones||[]).find(m=>!m.done);
+    return {g,done,min,next,stuck:!done&&!min};
+  }).sort((a,b)=>b.stuck-a.stuck);
+  if(!rows.length)return r;
+  const html=`<div class="gtWeek"><h4>Цели за эту неделю: застряло ${rows.filter(x=>x.stuck).length} из ${rows.length}</h4>${rows.map(x=>`<div>${x.stuck?'⚠️':'✅'} <b>${esc(x.g.title)}</b><br>${x.stuck?'За неделю без движения':`Выполнено шагов: ${x.done}${x.min?', время: '+fmt(x.min):''}`}<br>${x.next?'Следующий шаг: '+esc(x.next.text):'Следующего шага нет'} <button type="button" data-gt-task="${esc(x.g.id)}">＋ Задача</button></div>`).join('')}</div>`;
+  const actions=[...ov.querySelectorAll('button')].pop()?.parentElement;actions?.insertAdjacentHTML('beforebegin',html);
+  return r;
+};
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-gt-mode],[data-gt-open],[data-gt-child],[data-gt-task]');if(!b)return;const d=b.dataset;
+  if(d.gtMode){mode=d.gtMode;try{localStorage.setItem('pp_goal_map_mode',mode)}catch(_){}renderGoalMindMap();}
+  else if(d.gtOpen)openGoalModal(d.gtOpen);
+  else if(d.gtChild)newChild(d.gtChild);
+  else{document.getElementById('weeklyReviewOverlay')?.remove();goalAddTask(d.gtTask);}
+});
+})();
+</script>
+<style id="sortable">
+.srtH{flex:none;width:28px;min-height:28px;padding:0;border:0;background:none;color:var(--muted);font-size:15px;cursor:grab;touch-action:none;user-select:none;border-radius:6px}
+.srtH:hover,.srtH:focus-visible{background:rgba(155,143,245,.18);color:var(--text)}
+.srtOn{outline:2px dashed #9b8ff5;background:rgba(155,143,245,.14)!important}
+body.srtDrag,body.srtDrag *{cursor:grabbing!important;user-select:none!important}
+#goalMsRows>.gMsRow{grid-template-columns:auto auto 1fr auto auto!important}
+@media(max-width:700px){.srtH{width:36px;min-height:40px}#goalMsRows>.gMsRow .gMsDl{width:112px!important}}
+</style>
+<script>
+/* ═══ Перетаскивание пунктов мышью и пальцем за ручку ⠿ (или стрелками ↑ ↓) ═══ */
+(function(){
+const q=s=>[...document.querySelectorAll(s)];
+/* переставляет только перетаскиваемые пункты, на те же места в массиве */
+function permute(arr,keys){const slots=[...keys].sort((a,b)=>a-b),old=keys.map(k=>arr[k]);slots.forEach((s,j)=>{arr[s]=old[j]});return slots;}
+const ix=el=>[...el.parentElement.children].indexOf(el);
+const simple=(sel,arr,render,save=true)=>({rows:()=>q(sel),key:ix,commit:keys=>{permute(arr(),keys);if(save)saveD();render();}});
+/* старые записи хранят ответы по номеру вопроса: запоминаем тексты до перестановки */
+const freeze=(entries,qs)=>(entries||[]).forEach(e=>{if(!e.qa&&e.answers)e.qa=qs.map((t,i)=>({q:String(t).split('\n')[0],a:e.answers[i]||''}));});
+const between=(s,a)=>{const m=String(s).match(a);return m?m[1]:''};
+
+const LISTS=[
+  /* шаги в окне цели: порядок берётся прямо с экрана при сохранении */
+  {rows:()=>q('#goalMsRows>.gMsRow'),key:ix,commit(){}},
+  /* шаги на карточке цели */
+  {rows:()=>q('#tab-goals input[onchange^="toggleMs("]').map(i=>i.closest('label')).filter(Boolean),
+   key:el=>+between(el.querySelector('input').getAttribute('onchange'),/,(\d+),/),
+   commit(keys,row){const id=between(row.querySelector('input').getAttribute('onchange'),/toggleMs\('([^']+)'/);
+     const g=goalsD().find(x=>x.id===id);if(g){permute(g.milestones,keys);saveD();renderGoals();}}},
+  simple('#tm-st-list>.stItem',()=>_tmSubtasks,()=>tmRenderSubtasks(),false),
+  simple('#rb-items-list>div',()=>_rbItems,()=>rbRenderItems(),false),
+  {rows:()=>q('#gym-pm-exlist>.gymExRow'),key:ix,commit(keys){permute(_gymPMEx,keys);gymRenderPMExList();}},
+  {rows:()=>q('#jQList>div'),key:ix,commit(keys){freeze(journalD(),jQuestionsD());permute(jQuestionsD(),keys);saveD();renderJQList();}},
+  {rows:()=>q('#kzQList>div'),key:ix,commit(keys){freeze(kzD().entries,kzD().questions);permute(kzD().questions,keys);saveD();kzRenderQList();kzRenderList();}},
+  /* привычки: вместе с названиями переезжают и отметки по дням */
+  {rows:()=>q('#htTbl tbody tr').filter(r=>r.querySelector('.htNameInp')),
+   key:el=>+between(el.querySelector('.htNameInp').getAttribute('oninput'),/updHN\((\d+)/),
+   host:el=>el.cells[0],
+   commit(keys){const d=htD(),slots=permute(d.habits,keys),to={};keys.forEach((old,j)=>{to[old]=slots[j]});
+     const next={};Object.entries(d.checks).forEach(([k,v])=>{const i=k.indexOf('_'),h=+k.slice(0,i);next[(h in to?to[h]:h)+k.slice(i)]=v;});
+     d.checks=next;saveD();renderHT();}},
+  /* награды: задания (внутри своей группы) и сами награды */
+  {rows:()=>q('#rw-edit-tasks .rwEditRow'),
+   key:el=>rwD().tasks.findIndex(t=>t.id===between(el.innerHTML,/rwOpenTaskModal\('([^']+)'/)),
+   group:el=>rwD().tasks.find(t=>t.id===between(el.innerHTML,/rwOpenTaskModal\('([^']+)'/))?.type,
+   commit(keys){permute(rwD().tasks,keys);saveD();rwRender();rwRenderEdit();}},
+  {rows:()=>q('#rw-edit-rewards .rwEditRow'),key:ix,commit(keys){permute(rwD().rewards,keys);saveD();rwRender();rwRenderEdit();}},
+  /* метки (в том числе сферы «Баланса») */
+  {rows:()=>q('button[onclick^="delLabelFromGroup("]').map(b=>b.parentElement),key:ix,
+   commit(keys,row){const gi=+between(row.innerHTML,/delLabelFromGroup\((\d+)/);
+     permute(labelGroupsD()[gi].labels,keys);saveD();renderLabelsEditorList();}}
+];
+
+const peersOf=(list,row)=>{const g=list.group?.(row);return list.rows().filter(r=>r.parentElement===row.parentElement&&(!list.group||list.group(r)===g));};
+function finish(list,row,before){
+  const keys=peersOf(list,row).map(r=>before.get(r));
+  if([...before.values()].some((k,i)=>k!==keys[i])){
+    try{list.commit(keys,row);}catch(e){console.warn('[sort]',e);}
+  }
+}
+const snapshot=(list,row)=>new Map(peersOf(list,row).map(r=>[r,list.key(r)]));
+function move(row,peer){peer.compareDocumentPosition(row)&Node.DOCUMENT_POSITION_PRECEDING?peer.after(row):peer.before(row);}
+
+function handle(list,row){
+  const h=document.createElement('button');h.type='button';h.className='srtH';h.textContent='⠿';
+  h.title='Перетащить';h.setAttribute('aria-label','Переместить пункт: стрелки вверх и вниз');
+  h.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();});
+  h.addEventListener('keydown',e=>{
+    const step=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0;if(!step)return;e.preventDefault();
+    const before=snapshot(list,row),p=peersOf(list,row),t=p[p.indexOf(row)+step];if(!t)return;
+    move(row,t);h.focus();finish(list,row,before);
+  });
+  h.addEventListener('pointerdown',e=>{
+    if(e.button>0)return;e.preventDefault();
+    const before=snapshot(list,row);let scroller=row.parentElement;
+    while(scroller&&!(scroller.scrollHeight>scroller.clientHeight+4&&/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)))scroller=scroller.parentElement;
+    scroller=scroller||document.scrollingElement;
+    row.classList.add('srtOn');document.body.classList.add('srtDrag');
+    const onMove=ev=>{
+      const y=ev.clientY;
+      if(y<80)scroller.scrollTop-=14;else if(y>innerHeight-80)scroller.scrollTop+=14;
+      const peer=peersOf(list,row).find(p=>{if(p===row)return false;const r=p.getBoundingClientRect();return y>=r.top&&y<=r.bottom;});
+      if(peer)move(row,peer);
+    };
+    const end=()=>{
+      document.removeEventListener('pointermove',onMove);document.removeEventListener('pointerup',end);document.removeEventListener('pointercancel',end);
+      row.classList.remove('srtOn');document.body.classList.remove('srtDrag');finish(list,row,before);
+    };
+    document.addEventListener('pointermove',onMove);document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+  });
+  return h;
+}
+let queued=false;
+function decorate(){
+  queued=false;
+  LISTS.forEach(list=>list.rows().forEach(row=>{
+    const host=list.host?list.host(row):row;
+    if(host&&!host.querySelector(':scope>.srtH'))host.prepend(handle(list,row));
+  }));
+}
+new MutationObserver(()=>{if(!queued){queued=true;requestAnimationFrame(decorate);}}).observe(document.body,{childList:true,subtree:true});
+decorate();
 })();
 </script>
 </body>
