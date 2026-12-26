@@ -26454,11 +26454,11 @@ function sections(){
   return list.filter(([t])=>!seen.has(t)&&seen.add(t)&&$('tab-'+t));
 }
 const ADD=[['task','✅','Задача'],['goal','🎯','Цель'],['note','📝','Заметка']];
-const EXTRA=[['search','🔎','Поиск'],['guide','❔','Инструкция'],['logout','🚪','Выйти']];
+const EXTRA=[['search','🔎','Поиск'],['guide','❔','Инструкция'],['backup','💾','Копии'],['logout','🚪','Выйти']];
 const actions={
   task:()=>openTaskModal(null),goal:()=>openGoalModal(null),
   note:()=>{navigateTo('notes');ntNew()},
-  search:()=>openCmdPalette(),guide:()=>openGuideModal(),logout:()=>showUserMenu()
+  search:()=>openCmdPalette(),guide:()=>openGuideModal(),backup:()=>openBackups(),logout:()=>showUserMenu()
 };
 const tile=(attr,[key,icon,label],on)=>`<button type="button" ${attr}="${key}" class="${on?'on':''}"><b>${icon}</b>${esc(label)}</button>`;
 function openSheet(kind){
@@ -26972,6 +26972,134 @@ let started=false;
 const init=window.initApp;
 window.initApp=function(){const r=init.apply(this,arguments);if(!started){started=true;
   setTimeout(()=>{load();if(location.hash==='#news')navigateTo('news');},3000);setInterval(load,15*60e3);}return r;};
+})();
+</script>
+<style id="backup-css">
+#bkOv{position:fixed;inset:0;z-index:9500;background:rgba(5,6,16,.75);display:flex;align-items:center;justify-content:center;padding:12px}
+.bkBox{width:100%;max-width:460px;max-height:90dvh;overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;color:var(--text)}
+.bkBox h3{margin:14px 0 6px;font-size:13px}
+.bkTop{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:16px}
+.bkBox button,.bkBox label.bkFile,.bkRemind button{border:1px solid var(--border);background:none;color:var(--text);border-radius:10px;padding:9px 12px;font:inherit;font-size:13px;cursor:pointer}
+.bkMain{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.bkMain>*{width:100%;text-align:center;box-sizing:border-box}
+.bkRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px}
+.bkNote{font-size:12px;color:var(--muted);line-height:1.5}
+.bkRemind{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:1px solid #f59e0b;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13px;color:var(--text)}
+</style>
+<script>
+/* ═══ Резервные копии: файл, копии на устройстве и в облаке, восстановление ═══ */
+(function(){
+const LAST='pp_bk_file';
+const day=()=>dk(new Date());
+const kept=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+/* IndexedDB: полные копии вместе с фото (в localStorage они не помещаются) */
+function idb(mode,fn){return new Promise((ok,no)=>{
+  const req=indexedDB.open('pp_backups',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('c');
+  req.onerror=()=>no(req.error);
+  req.onsuccess=()=>{const db_=req.result,tx=db_.transaction('c',mode),out=fn(tx.objectStore('c'));
+    tx.oncomplete=()=>{db_.close();ok(out&&out.result)};tx.onerror=()=>{db_.close();no(tx.error)};};
+});}
+const uidKey=()=>(typeof currentUser!=='undefined'&&currentUser?currentUser.uid:'local')+'|';
+const allKeys=async()=>(await idb('readonly',s=>s.getAllKeys())).filter(k=>k.startsWith(uidKey())).sort().reverse();
+const count=d=>({tasks:(d.tasks||[]).length,goals:(d.goals||[]).length,notes:(d.notes||[]).length});
+const summary=d=>{const c=count(d);return `задач: ${c.tasks}, целей: ${c.goals}, заметок: ${c.notes}`;};
+const hasData=d=>Object.values(count(d)).some(n=>n>0);
+
+async function snapshot(kind){
+  if(!G||!hasData(G))return;
+  const key=uidKey()+(kind==='undo'?'undo':'day|'+day());
+  if(kind!=='undo'&&(await allKeys()).includes(key))return;
+  await idb('readwrite',s=>s.put(JSON.stringify(G),key));
+  const days=(await allKeys()).filter(k=>k.includes('|day|'));
+  if(days.length>7)await idb('readwrite',s=>{days.slice(7).forEach(k=>s.delete(k))});
+}
+function download(){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(G)],{type:'application/json'}));
+  a.download=`plannerpro-backup-${day()}.json`;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  try{localStorage.setItem(LAST,String(Date.now()))}catch(e){}
+  document.querySelector('.bkRemind')?.remove();
+}
+/* в лёгких копиях вместо фото пустая строка: берём фото из текущих данных */
+function keepPhotos(next,cur){
+  if(!next||!cur||typeof next!=='object')return;
+  Object.keys(next).forEach(k=>{
+    const v=next[k];
+    const old=Array.isArray(next)&&v&&v.id!=null?[].concat(cur).find(x=>x&&x.id===v.id):cur[k];
+    if(v===''&&typeof old==='string'&&old.startsWith('data:'))next[k]=old;else keepPhotos(v,old);
+  });
+}
+async function restore(text,label){
+  let data;try{data=JSON.parse(text)}catch(e){return say('Файл повреждён или это не копия планнера.')}
+  if(data&&data.data&&!data.tasks&&typeof data.data==='object')data=data.data;
+  if(!data||Array.isArray(data)||!['tasks','goals','notes','labelGroups','rewardSys'].some(k=>k in data))return say('В файле нет данных планнера.');
+  const ok=await appConfirm(`Копия «${label}»: ${summary(data)}.\nСейчас в планнере: ${summary(G)}.\nТекущие данные будут заменены. Перед этим сохранится точка отмены.`,{title:'Восстановить данные',okText:'Восстановить'});
+  if(!ok)return;
+  try{await snapshot('undo')}catch(e){
+    if(!await appConfirm('Не удалось сохранить точку отмены. Сначала лучше скачать текущий файл. Всё равно восстановить?',{title:'Нет точки отмены',okText:'Восстановить'}))return;}
+  keepPhotos(data,G);
+  data._ver=G._ver;G=data;saveD();
+  say('Восстанавливаю…');
+  try{await Promise.race([syFlush(true),new Promise(r=>setTimeout(r,8000))])}catch(e){}
+  location.reload();
+}
+function say(t){const el=document.getElementById('bkMsg');if(el)el.textContent=t;else if(typeof ntToast==='function')ntToast(t);}
+
+async function cloudList(){
+  if(typeof currentUser==='undefined'||!currentUser)return [];
+  const q=await db.collection('users').doc(currentUser.uid).collection('backups').get();
+  return q.docs.map(d=>d.data()).filter(d=>d.json).sort((a,b)=>b.day.localeCompare(a.day)).slice(0,10);
+}
+async function openBackups(){
+  document.getElementById('bkOv')?.remove();
+  const ov=document.createElement('div');ov.id='bkOv';
+  ov.innerHTML=`<div class="bkBox" role="dialog" aria-label="Резервные копии"><div class="bkTop"><span>💾 Резервные копии</span><button data-bk="close" aria-label="Закрыть">✕</button></div>
+   <div class="bkNote">${summary(G)}</div>
+   <div class="bkMain"><button data-bk="file">⬇ Скачать всё одним файлом</button><label class="bkFile">⬆ Восстановить из файла<input type="file" accept=".json,application/json" hidden></label></div>
+   <div class="bkNote" id="bkMsg">Храните файл вне этого устройства, например в Google Drive. Восстанавливайте только свои файлы: в файле все личные записи.</div>
+   <div id="bkUndo"></div><h3>На этом устройстве (с фото)</h3><div id="bkLocal" class="bkNote">Загружаю…</div>
+   <h3>В облаке (без фото)</h3><div id="bkCloud" class="bkNote">Загружаю…</div></div>`;
+  document.body.appendChild(ov);
+  const row=(label,attr)=>`<div class="bkRow"><span>${esc(label)}</span><button ${attr}>Восстановить</button></div>`;
+  const nice=d=>d.split('-').reverse().join('.');
+  ov.addEventListener('click',async e=>{
+    if(e.target===ov)return ov.remove();
+    const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+    if(d.bk==='close')ov.remove();
+    else if(d.bk==='file')download();
+    else if(d.local)restore(await idb('readonly',s=>s.get(d.local)),d.label);
+    else if(d.cloud!==undefined)restore(ov._cloud[d.cloud].json,'облако, '+nice(ov._cloud[d.cloud].day));
+  });
+  ov.querySelector('input[type=file]').addEventListener('change',async e=>{const f=e.target.files[0];if(f)restore(await f.text(),f.name);e.target.value='';});
+  try{
+    const keys=await allKeys(),undo=keys.find(k=>k.endsWith('|undo'));
+    if(undo)ov.querySelector('#bkUndo').innerHTML=row('Как было до последнего восстановления',`data-local="${esc(undo)}" data-label="до восстановления"`);
+    ov.querySelector('#bkLocal').innerHTML=keys.filter(k=>k.includes('|day|')).map(k=>{const t=nice(k.split('|').pop());return row(t,`data-local="${esc(k)}" data-label="${t}"`)}).join('')||'Копий пока нет, первая появится при следующем запуске с данными.';
+  }catch(e){ov.querySelector('#bkLocal').textContent='Браузер не даёт хранить копии. Пользуйтесь файлом.';}
+  try{ov._cloud=await cloudList();ov.querySelector('#bkCloud').innerHTML=ov._cloud.map((c,i)=>row(nice(c.day),`data-cloud="${i}"`)).join('')||'Облачных копий пока нет.';}
+  catch(e){ov.querySelector('#bkCloud').textContent='Нет доступа к облачным копиям (проверьте правила Firebase).';}
+}
+window.openBackups=openBackups;
+
+/* напоминание раз в неделю */
+function remind(){
+  const pane=document.getElementById('tab-dash');
+  if(!pane||pane.querySelector('.bkRemind')||!hasData(G)||Date.now()-(+kept(LAST)||0)<7*864e5||kept('pp_bk_later')===day())return;
+  const el=document.createElement('div');el.className='bkRemind';
+  el.innerHTML='<span>💾 Давно не скачивали копию данных.</span><span><button type="button" data-r="save">Скачать</button> <button type="button" data-r="later">Позже</button></span>';
+  el.addEventListener('click',e=>{const r=e.target.dataset.r;if(r==='save')download();else if(r==='later'){try{localStorage.setItem('pp_bk_later',day())}catch(_){}el.remove();}});
+  const head=pane.querySelector('.db-header');head?head.after(el):pane.prepend(el);
+}
+const rd=window.renderDash;
+window.renderDash=function(){const r=rd.apply(this,arguments);remind();return r;};
+const init=window.initApp;
+window.initApp=function(){const r=init.apply(this,arguments);setTimeout(()=>{snapshot().catch(e=>console.warn('[backup]',e));remind();},5000);return r;};
+
+/* кнопка в боковом меню (на телефоне — в «Ещё») */
+const side=document.querySelector('.navGroupBtn[data-tab="news"]');
+if(side){const b=side.cloneNode(false);b.removeAttribute('data-tab');b.removeAttribute('aria-controls');b.title='Резервные копии';b.innerHTML='<span>💾</span> <span>Копии</span>';b.onclick=openBackups;side.after(b);}
 })();
 </script>
 </body>
