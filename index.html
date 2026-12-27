@@ -26579,7 +26579,7 @@ const call=async(path,data)=>(await fetch(base()+path,{method:'POST',body:JSON.s
 function plan(){
   const days={},now=t0();
   for(let n=0;n<4;n++){const d=new Date(now);d.setDate(d.getDate()+n);const day=dk(d);
-    days[day]=tpD().filter(t=>taskAppearsOnDate(t,day)&&!(t.repeat?(t.doneDates||[]).includes(day):t.done)).slice(0,20).map(t=>({text:t.text,time:t.time||'',repeat:!!t.repeat}));}
+    days[day]=tpD().filter(t=>taskAppearsOnDate(t,day)&&!(t.repeat?(t.doneDates||[]).includes(day):t.done)).slice(0,20).map(t=>({id:String(t.id),text:t.text,time:t.time||'',repeat:!!t.repeat}));}
   const late=tpD().filter(t=>!t.repeat&&!t.done&&t.deadline&&t.deadline<dk(now)).slice(0,15).map(t=>t.text);
   const steps=goalsD().filter(g=>!g.archived).map(g=>{const m=(g.milestones||[]).find(x=>!x.done&&!x.taskId);return m?`${m.text} (${g.title})`:null}).filter(Boolean).slice(0,6);
   const habits=((G[`ht_${now.getFullYear()}_${now.getMonth()}`]||{}).habits||[]).map(x=>x.name).filter(Boolean).slice(0,20);
@@ -26594,9 +26594,9 @@ async function sync(){
   if(!ready||busy||!_serverSynced||!base()||!get(KEY))return;busy=true;
   try{
     const d=await call('/inbox',{});
-    if(d.tasks?.length){
-      let added=0,notes=0;
-      d.tasks.forEach(m=>{const id='tg-'+m.id.slice(5);
+    if(d.tasks?.length||d.actions?.length){
+      let added=0,notes=0,marked=0;
+      (d.tasks||[]).forEach(m=>{const id='tg-'+m.id.slice(5);
         if(m.kind==='note'){
           G.notes=G.notes||[];if(G.notes.some(x=>x.id===id)||(G.notesTrash||[]).some(x=>x.id===id))return;
           G.noteFolders=G.noteFolders||[];if(!G.noteFolders.includes('Telegram'))G.noteFolders.push('Telegram');
@@ -26605,10 +26605,18 @@ async function sync(){
           if(tpD().some(t=>t.id===id))return;
           tpD().push({id,text:m.text,deadline:m.date,done:false,time:m.time||'',labelIds:[],subtasks:[],goalId:''});added++;
         }});
-      if(added||notes){saveD();_refreshAllTaskViews();if(document.getElementById('tab-dash')?.classList.contains('on'))renderDash();
-        ntToast('Из Telegram: '+[added&&`задач ${added}`,notes&&`заметок ${notes}`].filter(Boolean).join(', '));}
+      /* нажатия кнопок в Telegram: после новых задач, чтобы отметить и только что пришедшие */
+      (d.actions||[]).forEach(a=>{
+        const t=tpD().find(x=>String(x.id)===a.task);if(!t)return;
+        if(a.type==='done'){
+          if(t.repeat){const set=new Set(t.doneDates||[]);set.add(a.date);t.doneDates=[...set];}else t.done=true;marked++;
+        }else if(a.type==='tomorrow'&&!t.repeat){
+          const next=new Date(a.date+'T12:00:00');next.setDate(next.getDate()+1);t.deadline=dk(next);marked++;
+        }});
+      if(added||notes||marked){saveD();_refreshAllTaskViews();if(document.getElementById('tab-dash')?.classList.contains('on'))renderDash();
+        ntToast('Из Telegram: '+[added&&`задач ${added}`,notes&&`заметок ${notes}`,marked&&`отметок ${marked}`].filter(Boolean).join(', '));}
       await syFlush(true).catch(()=>{});
-      await call('/inbox/done',{ids:d.tasks.map(t=>t.id)});
+      await call('/inbox/done',{ids:[...(d.tasks||[]).map(t=>t.id),...(d.actions||[]).map(a=>a.key)]});
     }
     await sendPlan();
   }catch(e){console.warn('[telegram]',e);}
