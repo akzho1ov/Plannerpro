@@ -25262,7 +25262,8 @@ function subscribeCloud(){
     }
     syDot();
   },4000);
-  _cloudListener=db.collection('users').doc(currentUser.uid).onSnapshot(snap=>{
+  const ref=db.collection('users').doc(currentUser.uid);
+  const onData=snap=>{
     clearTimeout(_connectTimeout);
     if(snap.metadata.fromCache){
       if(!_appReady){ if(snap.exists&&!syDirty())G=snap.data(); _appReady=true;hideLoader();initApp(); }
@@ -25292,12 +25293,18 @@ function subscribeCloud(){
       if(syDirty())syFlush();
     }
     syDot();
-  },err=>{
+  };
+  // includeMetadataChanges: иначе при неизменившихся данных подтверждение от сервера не приходит вовсе
+  _cloudListener=ref.onSnapshot({includeMetadataChanges:true},onData,err=>{
     clearTimeout(_connectTimeout);console.warn('Snapshot error',err.code,err.message);
     if(err.code==='permission-denied'||err.code==='unauthenticated')SYNC.err='нет доступа';
     if(!_appReady){try{const c=localStorage.getItem(SKEY+'_cache');if(c)G=JSON.parse(c);}catch{}_appReady=true;hideLoader();initApp();}
     syDot();
   });
+  [7000,20000].forEach(ms=>setTimeout(async()=>{
+    if(_serverSynced||!currentUser||_isSaving)return;
+    try{const snap=await ref.get({source:'server'});if(!_serverSynced)onData(snap);}catch(e){console.warn('[sync] прямой запрос:',e.code||e.message);}
+  },ms));
 }
 
 /* ── панель диагностики ── */
@@ -25730,7 +25737,8 @@ function whenSynced(fn){ if(_serverSynced)return fn(); const t=setInterval(()=>{
     if(!waiting){bar?.remove();bar=null;since=Date.now();return;}
     if(Date.now()-since<1200)return;
     if(!bar){bar=document.createElement('div');bar.id='syBar';bar.setAttribute('role','status');document.body.appendChild(bar);}
-    bar.textContent=navigator.onLine?'⏳ Получаю свежие данные из облака…':'📴 Нет сети: показаны данные этого устройства';
+    bar.textContent=!navigator.onLine?'📴 Нет сети: показаны данные этого устройства'
+      :Date.now()-since>25000?'⚠️ Облако не отвечает: проверьте интернет или блокировщик':'⏳ Получаю свежие данные из облака…';
   },500);
   /* телефон «засыпает» и держит старое соединение: после паузы подписываемся заново */
   document.addEventListener('visibilitychange',()=>{
