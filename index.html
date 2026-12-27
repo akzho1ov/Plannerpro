@@ -4916,7 +4916,7 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
 
           <!-- 2. Планирование (теперь прямая кнопка → Задачи, виды переключаются внутри раздела) -->
           <div class="navGroup" data-group="planning">
-            <button class="navGroupBtn" data-tab="calendar" role="tab" aria-selected="false" aria-controls="tab-calendar" title="Планирование">
+            <button class="navGroupBtn" data-tab="tasks" role="tab" aria-selected="false" aria-controls="tab-tasks" title="Планирование">
               <svg class="navGroupIcon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="2" width="14" height="16" rx="2"/><path d="M7 6h6M7 10h6M7 14h4" stroke-linecap="round"/></svg>
               Планирование
             </button>
@@ -5635,7 +5635,11 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
         </div>
       </div>
     </div>
-    <div class="paneHeadCenter"></div>
+    <div class="paneHeadCenter"><div class="tvSwitch tvSwitch--inline planner-calendar-switch" role="tablist" aria-label="Виды планирования">
+        <button class="tvSwitchBtn on" data-tab="tasks" onclick="navigateTo('tasks')"><span class="tvIco">✅</span>Список</button>
+        <button class="tvSwitchBtn" data-tab="calendar" onclick="navigateTo('calendar')"><span class="tvIco">📆</span>Календарь</button>
+        <button class="tvSwitchBtn" data-tab="kanban" onclick="navigateTo('kanban')"><span class="tvIco">🗂</span>Канбан</button>
+      </div></div>
     <div class="paneHeadActions planning-head-actions">
       <button class="btn btnG tpToggleDoneBtn" style="font-size:11px;padding:8px 12px" onclick="tpToggleDone()">🙈 Готовые</button>
     </div>
@@ -5729,6 +5733,7 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
     <div class="paneHeadActions planner-calendar-actions">
       <button class="btn btnG planner-labels-btn" type="button" onclick="openLabelsModal()" title="Управление метками">🏷 Метки</button>
       <div class="tvSwitch tvSwitch--inline planner-calendar-switch" role="tablist" aria-label="Виды планирования">
+        <button class="tvSwitchBtn" data-tab="tasks" onclick="navigateTo('tasks')"><span class="tvIco">✅</span>Список</button>
         <button class="tvSwitchBtn on" data-tab="calendar" onclick="navigateTo('calendar')"><span class="tvIco">📆</span>Календарь</button>
         <button class="tvSwitchBtn" data-tab="kanban" onclick="navigateTo('kanban')"><span class="tvIco">🗂</span>Канбан</button>
       </div>
@@ -5777,6 +5782,7 @@ body.sidebar-collapsed .sidebarUtility kbd{display:none}
     <div class="paneHeadActions planning-head-actions" id="kbBoardBarWrap">
       <button class="btn btnG planning-labels-btn" type="button" onclick="openLabelsModal()" title="Управление метками">🏷 Метки</button>
       <div class="tvSwitch tvSwitch--inline planning-view-switch" role="tablist" aria-label="Виды планирования">
+        <button class="tvSwitchBtn" data-tab="tasks" onclick="navigateTo('tasks')"><span class="tvIco">✅</span>Список</button>
         <button class="tvSwitchBtn" data-tab="calendar" onclick="navigateTo('calendar')"><span class="tvIco">📆</span>Календарь</button>
         <button class="tvSwitchBtn on" data-tab="kanban" onclick="navigateTo('kanban')"><span class="tvIco">🗂</span>Канбан</button>
       </div>
@@ -26594,7 +26600,16 @@ function plan(){
   const today=dk(now),month=G[`ht_${now.getFullYear()}_${now.getMonth()}`]||{};
   const done=tpD().filter(t=>t.repeat?(t.doneDates||[]).includes(today):(t.done&&t.completedOn===today)).slice(0,20).map(t=>t.text);
   const habitsLeft=(month.habits||[]).map((x,i)=>month.checks?.[`${i}_${now.getDate()}`]?'':x.name).filter(Boolean).slice(0,20);
-  return {date:today,days,late,steps,habits,done,habitsLeft};
+  /* неделя с понедельника по сегодня */
+  const mon=getMon(t0()),dates=[];for(let d=new Date(mon);dk(d)<=today;d.setDate(d.getDate()+1))dates.push(new Date(d));
+  const keys=dates.map(dk);
+  const doneDays=t=>t.repeat?(t.doneDates||[]).filter(d=>keys.includes(d)).length:(t.done&&keys.includes(t.completedOn)?1:0);
+  const week={from:keys[0],tasks:tpD().reduce((a,t)=>a+doneDays(t),0),
+    goals:goalsD().filter(g=>!g.archived).slice(0,12).map(g=>({title:g.title,
+      done:(g.milestones||[]).filter(m=>{const t=m.taskId&&tpD().find(x=>x.id===m.taskId);return t?doneDays(t)>0:!m.taskId&&m.done&&keys.includes(m.completedOn);}).length,
+      next:(g.milestones||[]).find(m=>!m.done)?.text||''})),
+    habits:habits.map(name=>{let n=0;dates.forEach(d=>{const mo=G[`ht_${d.getFullYear()}_${d.getMonth()}`];const i=mo?.habits?.findIndex(x=>x.name===name);if(i>=0&&mo.checks?.[`${i}_${d.getDate()}`])n++;});return {name,done:n,of:dates.length};})};
+  return {date:today,days,late,steps,habits,done,habitsLeft,week};
 }
 async function sendPlan(){
   if(!ready||!_serverSynced||!base()||!get(KEY))return;
